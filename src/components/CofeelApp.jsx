@@ -1698,60 +1698,56 @@ export default function CofeelApp(){
   const sp={user,events,setEvents,contributions,setContributions,users,setUsers,groups,setGroups,notifications,setNotifications,personalObjs,setPersonalObjs,addNotif,setSheet};
 
   return (
-    <div className="outer">
-      <div className="phone">
-        <div className="notch"><div className="np"><div className="np-c"/><div className="np-s"/></div></div>
-        <div className="pscreen">
-          {/* TOPBAR */}
-          <div className="tb">
-            {page==="home"
-              ? <div className="tb-logo"><div className="tb-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <text x="2" y="17" fontFamily="Playfair Display,serif" fontWeight="700" fontSize="16" fill="#06080F">C</text>
-                    <path d="M17 7.5c-.8-1.2-2.2-1.5-3.2-.5L13 7.8l-.8-.8c-1-.9-2.4-.7-3.2.5-.7 1.1-.4 2.5.6 3.4L13 14l3.4-3.1c1-.9 1.3-2.3.6-3.4z" fill="#EF4444"/>
-                  </svg>
-                </div><span className="tb-name">Cofeel</span></div>
-              : <span className="tb-title">{PAGES[page]}</span>
-            }
-            <div className="tbr">
-              <div className="upill" onClick={()=>setPage("more")}>
-                <Av init={user.avatar} color={RC[user.role]} size={26}/>
-                <span className="upill-n">{user.name.split(" ")[0]}</span>
-              </div>
-              <div className="ib" style={{position:"relative"}} onClick={()=>setPage("more")}>
-                🔔{unreadN>0&&<div className="nd"/>}
-              </div>
-              <div className="ib" onClick={()=>setUser(null)} title="Déconnexion">🚪</div>
+    <div className="cofeel-app">
+      <div className="pscreen">
+        {/* TOPBAR */}
+        <div className="tb">
+          {page==="home"
+            ? <div className="tb-logo"><div className="tb-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <text x="2" y="17" fontFamily="Playfair Display,serif" fontWeight="700" fontSize="16" fill="#06080F">C</text>
+                  <path d="M17 7.5c-.8-1.2-2.2-1.5-3.2-.5L13 7.8l-.8-.8c-1-.9-2.4-.7-3.2.5-.7 1.1-.4 2.5.6 3.4L13 14l3.4-3.1c1-.9 1.3-2.3.6-3.4z" fill="#EF4444"/>
+                </svg>
+              </div><span className="tb-name">Cofeel</span></div>
+            : <span className="tb-title">{PAGES[page]}</span>
+          }
+          <div className="tbr">
+            <div className="upill" onClick={()=>setPage("more")}>
+              <Av init={user.avatar} color={RC[user.role]} size={26}/>
+              <span className="upill-n">{user.name.split(" ")[0]}</span>
             </div>
-          </div>
-
-          {/* PAGES */}
-          {page==="home"      &&<Home        {...sp}/>}
-          {page==="events"    &&<Events      {...sp}/>}
-          {page==="mycontribs"&&<MyContribs {...sp}/>}
-          {page==="validate"  &&<Validate    {...sp}/>}
-          {page==="objectifs" &&<Objectifs   {...sp}/>}
-          {page==="reports"   &&<Reports     {...sp}/>}
-          {page==="more"      &&<More        {...sp}/>}
-
-          {/* SHEETS */}
-          {sheet?.type==="contribute"&&<ContributeSheet event={sheet.event} user={user} personalObjs={personalObjs} onClose={()=>setSheet(null)} onSubmit={handleContribute}/>}
-          {sheet?.type==="daily"&&<DailySheet event={sheet.event} contributions={contributions} users={users} onClose={()=>setSheet(null)} onValidate={handleDailyValidate}/>}
-          {sheet?.type==="objectives"&&<ObjectivesSheet event={sheet.event} onClose={()=>setSheet(null)} onSave={handleSaveObjectives}/>}
-          {sheet?.type==="personal_obj"&&<PersonalObjSheet user={user} events={events} personalObjs={personalObjs} setPersonalObjs={setPersonalObjs} onClose={()=>setSheet(null)}/>}
-
-          {/* BOTTOM NAV */}
-          <div className="bnav">
-            {NAV.map(n=>(
-              <div key={n.id} className={`bni${page===n.id?" on":""}`} onClick={()=>setPage(n.id)}>
-                {n.badge>0&&<div className="nbadge">{n.badge}</div>}
-                <div className="bni-ic">{n.ic}</div>
-                <div className="bni-lb" style={{color:page===n.id?"var(--gold)":"var(--muted)"}}>{n.lb}</div>
-              </div>
-            ))}
+            <div className="ib" style={{position:"relative"}} onClick={()=>setPage("more")}>
+              🔔{unreadN>0&&<div className="nd"/>}
+            </div>
+            <div className="ib" onClick={()=>setUser(null)} title="Déconnexion">🚪</div>
           </div>
         </div>
-        <div className="hbar"><div className="hpill"/></div>
+
+        {/* PAGES */}
+        {page==="home"      &&<Home        {...sp}/>}
+        {page==="events"    &&<Events      {...sp}/>}
+        {page==="mycontribs"&&<MyContribs {...sp}/>}
+        {page==="validate"  &&<Validate    {...sp}/>}
+        {page==="objectifs" &&<Objectifs   {...sp}/>}
+        {page==="reports"   &&<Reports     {...sp}/>}
+        {page==="more"      &&<More        {...sp}/>}
+
+        {/* SHEETS */}
+        {sheet?.type==="contribute"&&<ContributeSheet event={sheet.event} user={user} personalObjs={personalObjs} onClose={()=>setSheet(null)} onSubmit={handleContribute}/>}
+        {sheet?.type==="daily"&&<DailySheet event={sheet.event} contributions={contributions} users={users} onClose={()=>setSheet(null)} onValidate={handleDailyValidate}/>}
+        {sheet?.type==="objectives"&&<ObjectivesSheet event={sheet.event} onClose={()=>setSheet(null)} onSave={handleSaveObjectives}/>}
+        {sheet?.type==="personal_obj"&&<PersonalObjSheet user={user} events={events} personalObjs={personalObjs} setPersonalObjs={setPersonalObjs} onClose={()=>setSheet(null)}/>}
+
+        {/* BOTTOM NAV */}
+        <div className="bnav">
+          {NAV.map(n=>(
+            <div key={n.id} className={`bni${page===n.id?" on":""}`} onClick={()=>setPage(n.id)}>
+              {n.badge>0&&<div className="nbadge">{n.badge}</div>}
+              <div className="bni-ic">{n.ic}</div>
+              <div className="bni-lb" style={{color:page===n.id?"var(--gold)":"var(--muted)"}}>{n.lb}</div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
