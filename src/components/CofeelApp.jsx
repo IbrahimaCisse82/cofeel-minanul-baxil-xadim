@@ -1628,8 +1628,7 @@ function EditProfileForm({user,onSave}){
 // ══════════════════════════════════════════════════════════════════
 // APP ROOT
 // ══════════════════════════════════════════════════════════════════
-export default function App(){
-  useStyles();
+export default function CofeelApp(){
   const [user,setUser]=useState(null);
   const [page,setPage]=useState("home");
   const [users,setUsers]=useState(U0);
