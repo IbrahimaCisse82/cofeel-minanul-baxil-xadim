@@ -82,7 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email,
       password,
       options: {
-        data: { name, phone: normalized },
+        data: { name, phone },
       },
     });
     return { error: error ? new Error(error.message) : null };
