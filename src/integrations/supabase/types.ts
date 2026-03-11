@@ -14,16 +14,444 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      contributions: {
+        Row: {
+          amount: number
+          collector_ok: boolean
+          created_at: string
+          date: string
+          event_id: string
+          id: string
+          method: Database["public"]["Enums"]["payment_method"]
+          notes: string | null
+          objective_id: string | null
+          personal_obj_id: string | null
+          screenshot_name: string | null
+          status: Database["public"]["Enums"]["contribution_status"]
+          supervisor_ok: boolean
+          time: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          collector_ok?: boolean
+          created_at?: string
+          date?: string
+          event_id: string
+          id?: string
+          method?: Database["public"]["Enums"]["payment_method"]
+          notes?: string | null
+          objective_id?: string | null
+          personal_obj_id?: string | null
+          screenshot_name?: string | null
+          status?: Database["public"]["Enums"]["contribution_status"]
+          supervisor_ok?: boolean
+          time?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          collector_ok?: boolean
+          created_at?: string
+          date?: string
+          event_id?: string
+          id?: string
+          method?: Database["public"]["Enums"]["payment_method"]
+          notes?: string | null
+          objective_id?: string | null
+          personal_obj_id?: string | null
+          screenshot_name?: string | null
+          status?: Database["public"]["Enums"]["contribution_status"]
+          supervisor_ok?: boolean
+          time?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contributions_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contributions_objective_id_fkey"
+            columns: ["objective_id"]
+            isOneToOne: false
+            referencedRelation: "event_objectives"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contributions_personal_obj_id_fkey"
+            columns: ["personal_obj_id"]
+            isOneToOne: false
+            referencedRelation: "personal_objectives"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      daily_validations: {
+        Row: {
+          date: string
+          event_id: string
+          id: string
+          total: number
+          validated_at: string
+          validated_by: string
+        }
+        Insert: {
+          date: string
+          event_id: string
+          id?: string
+          total?: number
+          validated_at?: string
+          validated_by: string
+        }
+        Update: {
+          date?: string
+          event_id?: string
+          id?: string
+          total?: number
+          validated_at?: string
+          validated_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_validations_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_objectives: {
+        Row: {
+          collected: number
+          created_at: string
+          event_id: string
+          id: string
+          target_amount: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          collected?: number
+          created_at?: string
+          event_id: string
+          id?: string
+          target_amount?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          collected?: number
+          created_at?: string
+          event_id?: string
+          id?: string
+          target_amount?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_objectives_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      events: {
+        Row: {
+          collector_id: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          end_date: string
+          id: string
+          manager_id: string | null
+          start_date: string
+          status: Database["public"]["Enums"]["event_status"]
+          supervisor_id: string | null
+          title: string
+          total_collected: number
+          updated_at: string
+        }
+        Insert: {
+          collector_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          end_date: string
+          id?: string
+          manager_id?: string | null
+          start_date: string
+          status?: Database["public"]["Enums"]["event_status"]
+          supervisor_id?: string | null
+          title: string
+          total_collected?: number
+          updated_at?: string
+        }
+        Update: {
+          collector_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          end_date?: string
+          id?: string
+          manager_id?: string | null
+          start_date?: string
+          status?: Database["public"]["Enums"]["event_status"]
+          supervisor_id?: string | null
+          title?: string
+          total_collected?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "events_collector_id_fkey"
+            columns: ["collector_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_manager_id_fkey"
+            columns: ["manager_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_supervisor_id_fkey"
+            columns: ["supervisor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      groups: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          leader_id: string | null
+          name: string
+          type: Database["public"]["Enums"]["group_type"]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          leader_id?: string | null
+          name: string
+          type?: Database["public"]["Enums"]["group_type"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          leader_id?: string | null
+          name?: string
+          type?: Database["public"]["Enums"]["group_type"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fk_groups_leader"
+            columns: ["leader_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          icon: string | null
+          id: string
+          read: boolean
+          target_user_id: string | null
+          title: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          icon?: string | null
+          id?: string
+          read?: boolean
+          target_user_id?: string | null
+          title: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          icon?: string | null
+          id?: string
+          read?: boolean
+          target_user_id?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
+      personal_objectives: {
+        Row: {
+          created_at: string
+          event_id: string
+          id: string
+          note: string | null
+          target_amount: number
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_id: string
+          id?: string
+          note?: string | null
+          target_amount?: number
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          id?: string
+          note?: string | null
+          target_amount?: number
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_objectives_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          active: boolean
+          avatar: string | null
+          created_at: string
+          daara_id: string | null
+          email: string | null
+          group_id: string | null
+          id: string
+          name: string
+          phone: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          active?: boolean
+          avatar?: string | null
+          created_at?: string
+          daara_id?: string | null
+          email?: string | null
+          group_id?: string | null
+          id?: string
+          name: string
+          phone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          avatar?: string | null
+          created_at?: string
+          daara_id?: string | null
+          email?: string | null
+          group_id?: string | null
+          id?: string
+          name?: string
+          phone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_daara_id_fkey"
+            columns: ["daara_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_admin: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role:
+        | "super_admin"
+        | "admin"
+        | "dieuwrigne_universelle"
+        | "dieuwrigne_dynamique"
+        | "dieuwrigne_pilote"
+        | "dieuwrigne_polyvant"
+        | "dieuwrigne"
+        | "taloube"
+      contribution_status:
+        | "pending_collector"
+        | "pending_supervisor"
+        | "validated"
+        | "rejected"
+      event_status: "active" | "closed"
+      group_type: "groupe" | "daara"
+      payment_method: "wave" | "orange_money" | "especes" | "virement"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +578,26 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: [
+        "super_admin",
+        "admin",
+        "dieuwrigne_universelle",
+        "dieuwrigne_dynamique",
+        "dieuwrigne_pilote",
+        "dieuwrigne_polyvant",
+        "dieuwrigne",
+        "taloube",
+      ],
+      contribution_status: [
+        "pending_collector",
+        "pending_supervisor",
+        "validated",
+        "rejected",
+      ],
+      event_status: ["active", "closed"],
+      group_type: ["groupe", "daara"],
+      payment_method: ["wave", "orange_money", "especes", "virement"],
+    },
   },
 } as const
