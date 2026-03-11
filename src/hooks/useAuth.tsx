@@ -8,8 +8,8 @@ interface AuthContextType {
   session: Session | null;
   profile: ProfileWithRole | null;
   loading: boolean;
-  signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signUp: (email: string, password: string, name: string) => Promise<{ error: Error | null }>;
+  signIn: (phone: string, password: string) => Promise<{ error: Error | null }>;
+  signUp: (phone: string, password: string, name: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
 }
 
@@ -65,18 +65,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => subscription.unsubscribe();
   }, [fetchProfile]);
 
-  const signIn = async (email: string, password: string) => {
+  const normalizePhone = (phone: string): string => {
+    const digits = phone.replace(/\D/g, "");
+    if (digits.startsWith("221")) return `+${digits}`;
+    if (digits.startsWith("0")) return `+221${digits.slice(1)}`;
+    return `+221${digits}`;
+  };
+
+  const phoneToEmail = (phone: string): string =>
+    `${normalizePhone(phone).replace("+", "")}@cofeel.local`;
+
+  const signIn = async (phone: string, password: string) => {
+    const email = phoneToEmail(phone);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     return { error: error ? new Error(error.message) : null };
   };
 
-  const signUp = async (email: string, password: string, name: string) => {
+  const signUp = async (phone: string, password: string, name: string) => {
+    const normalized = normalizePhone(phone);
+    const email = phoneToEmail(phone);
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        data: { name },
-        emailRedirectTo: window.location.origin,
+        data: { name, phone: normalized },
       },
     });
     return { error: error ? new Error(error.message) : null };
