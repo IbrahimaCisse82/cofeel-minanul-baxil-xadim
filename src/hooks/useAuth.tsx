@@ -77,7 +77,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signUp = async (phone: string, password: string, name: string) => {
-    const normalized = normalizePhone(phone);
     const email = phoneToEmail(phone);
     const { error } = await supabase.auth.signUp({
       email,
