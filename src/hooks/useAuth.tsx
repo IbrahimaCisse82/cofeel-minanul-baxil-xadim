@@ -65,15 +65,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => subscription.unsubscribe();
   }, [fetchProfile]);
 
-  const normalizePhone = (phone: string): string => {
+  const phoneToEmail = (phone: string): string => {
     const digits = phone.replace(/\D/g, "");
-    if (digits.startsWith("221")) return `+${digits}`;
-    if (digits.startsWith("0")) return `+221${digits.slice(1)}`;
-    return `+221${digits}`;
+    return `${digits}@cofeel.local`;
   };
-
-  const phoneToEmail = (phone: string): string =>
-    `${normalizePhone(phone).replace("+", "")}@cofeel.local`;
 
   const signIn = async (phone: string, password: string) => {
     const email = phoneToEmail(phone);
