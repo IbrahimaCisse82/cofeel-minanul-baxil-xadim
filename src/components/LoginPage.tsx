@@ -82,14 +82,26 @@ export default function LoginPage() {
             )}
             <div className="fg" style={{ width: "100%" }}>
               <label className="fl">Numéro de Téléphone</label>
-              <input
-                className="fi"
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="77 123 45 67"
-                inputMode="numeric"
-              />
+              <div style={{ display: "flex", alignItems: "center", gap: 0 }}>
+                <span style={{
+                  display: "flex", alignItems: "center", gap: 4,
+                  padding: "0 10px", height: 40, background: "rgba(232,185,90,0.08)",
+                  border: "1px solid rgba(232,185,90,0.18)", borderRight: "none",
+                  borderRadius: "8px 0 0 8px", fontSize: 14, fontWeight: 600,
+                  color: "var(--gold)", whiteSpace: "nowrap", letterSpacing: 0.5
+                }}>
+                  🇸🇳 +221
+                </span>
+                <input
+                  className="fi"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="77 123 45 67"
+                  inputMode="numeric"
+                  style={{ borderRadius: "0 8px 8px 0", borderLeft: "none" }}
+                />
+              </div>
             </div>
             <div className="fg" style={{ width: "100%" }}>
               <label className="fl">Mot de Passe</label>
