@@ -5,7 +5,7 @@ import "./cofeel.css";
 export default function LoginPage() {
   const { signIn, signUp, loading } = useAuth();
   const [mode, setMode] = useState<"login" | "signup">("login");
-  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [error, setError] = useState("");
@@ -14,14 +14,15 @@ export default function LoginPage() {
 
   const handleSubmit = async () => {
     setError("");
+    if (!phone.trim()) { setError("Le numéro de téléphone est obligatoire"); return; }
     setSubmitting(true);
     try {
       if (mode === "login") {
-        const { error } = await signIn(email, password);
+        const { error } = await signIn(phone, password);
         if (error) setError(error.message);
       } else {
         if (!name.trim()) { setError("Le nom est obligatoire"); setSubmitting(false); return; }
-        const { error } = await signUp(email, password, name);
+        const { error } = await signUp(phone, password, name);
         if (error) setError(error.message);
         else setSignupDone(true);
       }
@@ -65,7 +66,7 @@ export default function LoginPage() {
 
         {signupDone ? (
           <div className="al al-s" style={{ width: "100%" }}>
-            ✅ Inscription réussie ! Vérifiez votre email pour confirmer votre compte, puis connectez-vous.
+            ✅ Inscription réussie ! Vous pouvez maintenant vous connecter.
             <br />
             <button className="btn bo" style={{ marginTop: 10 }} onClick={() => { setSignupDone(false); setMode("login"); }}>
               Se connecter
@@ -80,8 +81,15 @@ export default function LoginPage() {
               </div>
             )}
             <div className="fg" style={{ width: "100%" }}>
-              <label className="fl">Email</label>
-              <input className="fi" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="vous@example.com" />
+              <label className="fl">Numéro de Téléphone</label>
+              <input
+                className="fi"
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="77 123 45 67"
+                inputMode="numeric"
+              />
             </div>
             <div className="fg" style={{ width: "100%" }}>
               <label className="fl">Mot de Passe</label>
@@ -92,7 +100,7 @@ export default function LoginPage() {
 
             <button
               className="btn bg"
-              disabled={submitting || !email || !password}
+              disabled={submitting || !phone || !password}
               onClick={handleSubmit}
               style={{ width: "100%", opacity: submitting ? 0.6 : 1 }}
             >
