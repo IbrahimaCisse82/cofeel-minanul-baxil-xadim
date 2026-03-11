@@ -1668,12 +1668,8 @@ export default function CofeelApp(){
 
   if(!user){
     return (
-      <div className="outer">
-        <div className="phone">
-          <div className="notch"><div className="np"><div className="np-c"/><div className="np-s"/></div></div>
-          <div className="pscreen"><Login users={users} onLogin={(id)=>{setUser(users.find(u=>u.id===id));setPage("home");}}/></div>
-          <div className="hbar"><div className="hpill"/></div>
-        </div>
+      <div className="cofeel-app">
+        <div className="pscreen"><Login users={users} onLogin={(id)=>{setUser(users.find(u=>u.id===id));setPage("home");}}/></div>
       </div>
     );
   }
