@@ -23,12 +23,13 @@ export default function LoginPage() {
     if (!phone.trim()) { setError("Le numéro de téléphone est obligatoire"); return; }
     setSubmitting(true);
     try {
+      const fullPhone = COUNTRIES[countryIdx].code + phone.replace(/\D/g, "");
       if (mode === "login") {
-        const { error } = await signIn(phone, password);
+        const { error } = await signIn(fullPhone, password);
         if (error) setError(error.message);
       } else {
         if (!name.trim()) { setError("Le nom est obligatoire"); setSubmitting(false); return; }
-        const { error } = await signUp(phone, password, name);
+        const { error } = await signUp(fullPhone, password, name);
         if (error) setError(error.message);
         else setSignupDone(true);
       }
