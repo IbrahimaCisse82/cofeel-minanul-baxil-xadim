@@ -2,9 +2,15 @@ import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import "./cofeel.css";
 
+const COUNTRIES = [
+  { flag: "🇸🇳", code: "+221", placeholder: "77 123 45 67" },
+  { flag: "🇫🇷", code: "+33", placeholder: "6 12 34 56 78" },
+] as const;
+
 export default function LoginPage() {
   const { signIn, signUp, loading } = useAuth();
   const [mode, setMode] = useState<"login" | "signup">("login");
+  const [countryIdx, setCountryIdx] = useState(0);
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -17,12 +23,13 @@ export default function LoginPage() {
     if (!phone.trim()) { setError("Le numéro de téléphone est obligatoire"); return; }
     setSubmitting(true);
     try {
+      const fullPhone = COUNTRIES[countryIdx].code + phone.replace(/\D/g, "");
       if (mode === "login") {
-        const { error } = await signIn(phone, password);
+        const { error } = await signIn(fullPhone, password);
         if (error) setError(error.message);
       } else {
         if (!name.trim()) { setError("Le nom est obligatoire"); setSubmitting(false); return; }
-        const { error } = await signUp(phone, password, name);
+        const { error } = await signUp(fullPhone, password, name);
         if (error) setError(error.message);
         else setSignupDone(true);
       }
@@ -83,21 +90,26 @@ export default function LoginPage() {
             <div className="fg" style={{ width: "100%" }}>
               <label className="fl">Numéro de Téléphone</label>
               <div style={{ display: "flex", alignItems: "center", gap: 0 }}>
-                <span style={{
-                  display: "flex", alignItems: "center", gap: 4,
-                  padding: "0 10px", height: 40, background: "rgba(232,185,90,0.08)",
-                  border: "1px solid rgba(232,185,90,0.18)", borderRight: "none",
-                  borderRadius: "8px 0 0 8px", fontSize: 14, fontWeight: 600,
-                  color: "var(--gold)", whiteSpace: "nowrap", letterSpacing: 0.5
-                }}>
-                  🇸🇳 +221
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setCountryIdx((i) => (i + 1) % COUNTRIES.length)}
+                  style={{
+                    display: "flex", alignItems: "center", gap: 4,
+                    padding: "0 10px", height: 40, background: "rgba(232,185,90,0.08)",
+                    border: "1px solid rgba(232,185,90,0.18)", borderRight: "none",
+                    borderRadius: "8px 0 0 8px", fontSize: 14, fontWeight: 600,
+                    color: "var(--gold)", whiteSpace: "nowrap", letterSpacing: 0.5,
+                    cursor: "pointer"
+                  }}
+                >
+                  {COUNTRIES[countryIdx].flag} {COUNTRIES[countryIdx].code}
+                </button>
                 <input
                   className="fi"
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="77 123 45 67"
+                  placeholder={COUNTRIES[countryIdx].placeholder}
                   inputMode="numeric"
                   style={{ borderRadius: "0 8px 8px 0", borderLeft: "none" }}
                 />
