@@ -8,15 +8,12 @@ const COUNTRIES = [
 ] as const;
 
 export default function LoginPage() {
-  const { signIn, signUp, loading } = useAuth();
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const { signIn, loading } = useAuth();
   const [countryIdx, setCountryIdx] = useState(0);
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [signupDone, setSignupDone] = useState(false);
 
   const handleSubmit = async () => {
     setError("");
@@ -24,15 +21,8 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const fullPhone = COUNTRIES[countryIdx].code + phone.replace(/\D/g, "");
-      if (mode === "login") {
-        const { error } = await signIn(fullPhone, password);
-        if (error) setError(error.message);
-      } else {
-        if (!name.trim()) { setError("Le nom est obligatoire"); setSubmitting(false); return; }
-        const { error } = await signUp(fullPhone, password, name);
-        if (error) setError(error.message);
-        else setSignupDone(true);
-      }
+      const { error } = await signIn(fullPhone, password);
+      if (error) setError(error.message);
     } catch (e: any) {
       setError(e.message || "Erreur inconnue");
     }
@@ -71,85 +61,53 @@ export default function LoginPage() {
         </div>
         <div className="lsub">Plateforme de Collecte de Fonds YESSAL GUI</div>
 
-        {signupDone ? (
-          <div className="al al-s" style={{ width: "100%" }}>
-            ✅ Inscription réussie ! Vous pouvez maintenant vous connecter.
-            <br />
-            <button className="btn bo" style={{ marginTop: 10 }} onClick={() => { setSignupDone(false); setMode("login"); }}>
-              Se connecter
-            </button>
-          </div>
-        ) : (
-          <>
-            {mode === "signup" && (
-              <div className="fg" style={{ width: "100%" }}>
-                <label className="fl">Nom Complet</label>
-                <input className="fi" value={name} onChange={(e) => setName(e.target.value)} placeholder="Prénom Nom" />
-              </div>
-            )}
-            <div className="fg" style={{ width: "100%" }}>
-              <label className="fl">Numéro de Téléphone</label>
-              <div style={{ display: "flex", alignItems: "center", gap: 0 }}>
-                <button
-                  type="button"
-                  onClick={() => setCountryIdx((i) => (i + 1) % COUNTRIES.length)}
-                  style={{
-                    display: "flex", alignItems: "center", gap: 4,
-                    padding: "0 10px", height: 40, background: "rgba(232,185,90,0.08)",
-                    border: "1px solid rgba(232,185,90,0.18)", borderRight: "none",
-                    borderRadius: "8px 0 0 8px", fontSize: 14, fontWeight: 600,
-                    color: "var(--gold)", whiteSpace: "nowrap", letterSpacing: 0.5,
-                    cursor: "pointer"
-                  }}
-                >
-                  {COUNTRIES[countryIdx].flag} {COUNTRIES[countryIdx].code}
-                </button>
-                <input
-                  className="fi"
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder={COUNTRIES[countryIdx].placeholder}
-                  inputMode="numeric"
-                  style={{ borderRadius: "0 8px 8px 0", borderLeft: "none" }}
-                />
-              </div>
-            </div>
-            <div className="fg" style={{ width: "100%" }}>
-              <label className="fl">Mot de Passe</label>
-              <input className="fi" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
-            </div>
-
-            {error && <div className="al al-e" style={{ width: "100%" }}>❌ {error}</div>}
-
+        <div className="fg" style={{ width: "100%" }}>
+          <label className="fl">Numéro de Téléphone</label>
+          <div style={{ display: "flex", alignItems: "center", gap: 0 }}>
             <button
-              className="btn bg"
-              disabled={submitting || !phone || !password}
-              onClick={handleSubmit}
-              style={{ width: "100%", opacity: submitting ? 0.6 : 1 }}
+              type="button"
+              onClick={() => setCountryIdx((i) => (i + 1) % COUNTRIES.length)}
+              style={{
+                display: "flex", alignItems: "center", gap: 4,
+                padding: "0 10px", height: 40, background: "rgba(232,185,90,0.08)",
+                border: "1px solid rgba(232,185,90,0.18)", borderRight: "none",
+                borderRadius: "8px 0 0 8px", fontSize: 14, fontWeight: 600,
+                color: "var(--gold)", whiteSpace: "nowrap", letterSpacing: 0.5,
+                cursor: "pointer",
+              }}
             >
-              {submitting ? "Chargement..." : mode === "login" ? "Se Connecter →" : "S'inscrire →"}
+              {COUNTRIES[countryIdx].flag} {COUNTRIES[countryIdx].code}
             </button>
+            <input
+              className="fi"
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder={COUNTRIES[countryIdx].placeholder}
+              inputMode="numeric"
+              style={{ borderRadius: "0 8px 8px 0", borderLeft: "none" }}
+            />
+          </div>
+        </div>
+        <div className="fg" style={{ width: "100%" }}>
+          <label className="fl">Mot de Passe</label>
+          <input className="fi" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
+        </div>
 
-            <div style={{ marginTop: 16, fontSize: 12, color: "var(--muted)", textAlign: "center" }}>
-              {mode === "login" ? (
-                <>
-                  Pas encore de compte ?{" "}
-                  <span style={{ color: "var(--gold)", cursor: "pointer", fontWeight: 600 }} onClick={() => setMode("signup")}>
-                    S'inscrire
-                  </span>
-                </>
-              ) : (
-                <>
-                  Déjà un compte ?{" "}
-                  <span style={{ color: "var(--gold)", cursor: "pointer", fontWeight: 600 }} onClick={() => setMode("login")}>
-                    Se connecter
-                  </span>
-                </>
-              )}
-            </div>
-          </>
-        )}
+        {error && <div className="al al-e" style={{ width: "100%" }}>❌ {error}</div>}
+
+        <button
+          className="btn bg"
+          disabled={submitting || !phone || !password}
+          onClick={handleSubmit}
+          style={{ width: "100%", opacity: submitting ? 0.6 : 1 }}
+        >
+          {submitting ? "Chargement..." : "Se Connecter →"}
+        </button>
+
+        <div style={{ marginTop: 16, fontSize: 12, color: "var(--muted)", textAlign: "center" }}>
+          L'inscription se fait uniquement par invitation.
+        </div>
 
         <div style={{ marginTop: 24, fontSize: 11, color: "var(--muted)", textAlign: "center" }}>
           Cofeel Minanul Baxil Xadim © 2025 · v2.0
