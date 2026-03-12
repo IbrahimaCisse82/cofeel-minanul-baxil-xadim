@@ -75,18 +75,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: error ? new Error(error.message) : null };
   };
 
-  const signUp = async (phone: string, password: string, name: string) => {
-    const email = phoneToEmail(phone);
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { name, phone },
-      },
-    });
-    return { error: error ? new Error(error.message) : null };
-  };
-
   const signOut = async () => {
     await supabase.auth.signOut();
     setProfile(null);
