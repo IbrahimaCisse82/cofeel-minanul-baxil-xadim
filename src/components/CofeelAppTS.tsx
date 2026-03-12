@@ -6,7 +6,7 @@ import {
   useCreateNotification, useUpdateContribution, useCreateEvent,
   useSaveObjectives, useCreatePersonalObjective, useDeletePersonalObjective,
   useMarkNotificationsRead, useCreateDailyValidation, useUpdateEvent,
-  useCreateGroup,
+  useCreateGroup, useInvitations, useCreateInvitation,
 } from "@/hooks/useCofeelData";
 import {
   fmt, pct, today, nowT, isAdmin, canManage, canCollect, canSupervise,
@@ -516,15 +516,53 @@ function ValidatePage({ user, contributions, events, profiles, onValidate, onRej
 }
 
 // ══════════════════════════════════════════════════════════════════
-// NOTIFICATIONS PAGE (simplified More)
+// NOTIFICATIONS & INVITATIONS PAGE (More)
 // ══════════════════════════════════════════════════════════════════
 
-function MorePage({ user, notifications, profiles, onMarkRead, onSignOut }: {
+function MorePage({ user, notifications, profiles, groups, invitations, onMarkRead, onSignOut, onCreateInvitation }: {
   user: ProfileWithRole; notifications: NotifType[]; profiles: ProfileWithRole[];
+  groups: Group[]; invitations: any[];
   onMarkRead: (ids: string[]) => void; onSignOut: () => void;
+  onCreateInvitation: (inv: any) => void;
 }) {
+  const [showInvite, setShowInvite] = useState(false);
+  const [invRole, setInvRole] = useState<AppRole>("taloube");
+  const [invGroupId, setInvGroupId] = useState("");
+  const [invName, setInvName] = useState("");
+  const [copiedToken, setCopiedToken] = useState("");
+
   const myN = notifications.sort((a, b) => b.created_at.localeCompare(a.created_at));
   const unread = myN.filter((n) => !n.read);
+
+  const admin = isAdmin(user.role);
+  // Leaders: check if user is leader of any group
+  const leaderGroups = groups.filter((g) => {
+    const leaderProfile = profiles.find((p) => p.id === g.leader_id);
+    return leaderProfile?.user_id === user.user_id;
+  });
+  const canInvite = admin || leaderGroups.length > 0;
+
+  const handleCreateInvite = () => {
+    onCreateInvitation({
+      role: invRole,
+      group_id: invGroupId || undefined,
+      created_by: user.user_id,
+      name: invName || undefined,
+    });
+    setInvName("");
+    setShowInvite(false);
+  };
+
+  const getInviteLink = (token: string) => {
+    const base = window.location.origin;
+    return `${base}/invite?token=${token}`;
+  };
+
+  const copyLink = (token: string) => {
+    navigator.clipboard.writeText(getInviteLink(token));
+    setCopiedToken(token);
+    setTimeout(() => setCopiedToken(""), 2000);
+  };
 
   return (
     <div className="screen">
@@ -539,6 +577,83 @@ function MorePage({ user, notifications, profiles, onMarkRead, onSignOut }: {
         </div>
 
         <button className="btn br" style={{ marginBottom: 14 }} onClick={onSignOut}>🚪 Se Déconnecter</button>
+
+        {/* INVITATION SECTION */}
+        {canInvite && (
+          <>
+            <div style={{ fontSize: 14, fontWeight: 800, marginBottom: 8, marginTop: 8 }}>📨 Invitations</div>
+            {!showInvite ? (
+              <button className="btn bg" style={{ marginBottom: 10, width: "100%" }} onClick={() => setShowInvite(true)}>
+                + Inviter un Membre
+              </button>
+            ) : (
+              <div className="card cp2" style={{ marginBottom: 10 }}>
+                <div className="fg">
+                  <label className="fl">Nom (optionnel)</label>
+                  <input className="fi" value={invName} onChange={(e) => setInvName(e.target.value)} placeholder="Nom du futur membre" />
+                </div>
+                {admin && (
+                  <div className="fg">
+                    <label className="fl">Rôle</label>
+                    <select className="fi" value={invRole} onChange={(e) => setInvRole(e.target.value as AppRole)}>
+                      {(Object.keys(ROLE_LABELS) as AppRole[]).map((r) => (
+                        <option key={r} value={r}>{ROLE_LABELS[r]}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                <div className="fg">
+                  <label className="fl">Groupe</label>
+                  <select className="fi" value={invGroupId} onChange={(e) => setInvGroupId(e.target.value)}>
+                    <option value="">— Aucun —</option>
+                    {(admin ? groups : leaderGroups).map((g) => (
+                      <option key={g.id} value={g.id}>{g.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <button className="btn bg sm" style={{ flex: 1 }} onClick={handleCreateInvite}>Créer le Lien</button>
+                  <button className="btn bo sm" onClick={() => setShowInvite(false)}>Annuler</button>
+                </div>
+              </div>
+            )}
+
+            {/* List recent invitations */}
+            {invitations.length > 0 && (
+              <div style={{ marginBottom: 16 }}>
+                {invitations.slice(0, 10).map((inv: any) => (
+                  <div key={inv.id} className="card cp2" style={{ marginBottom: 6, padding: "10px 12px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <div>
+                        <div style={{ fontSize: 13, fontWeight: 700 }}>
+                          {inv.name || "Sans nom"}{" "}
+                          <span style={{ fontSize: 10, color: inv.used ? "var(--green)" : "var(--gold)", fontWeight: 600 }}>
+                            {inv.used ? "✅ Utilisée" : "⏳ En attente"}
+                          </span>
+                        </div>
+                        <div style={{ fontSize: 11, color: "var(--muted)" }}>
+                          {ROLE_LABELS[inv.role as AppRole] || inv.role} · {relTime(inv.created_at)}
+                        </div>
+                      </div>
+                      {!inv.used && (
+                        <button
+                          className="btn bo xs"
+                          style={{ fontSize: 11 }}
+                          onClick={() => copyLink(inv.token)}
+                        >
+                          {copiedToken === inv.token ? "✓ Copié!" : "📋 Copier"}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {/* NOTIFICATIONS */}
+        <div style={{ fontSize: 14, fontWeight: 800, marginBottom: 8 }}>🔔 Notifications</div>
 
         {unread.length > 0 && (
           <button className="btn bo" style={{ padding: "9px", marginBottom: 10 }} onClick={() => onMarkRead(unread.map((n) => n.id))}>
@@ -581,6 +696,8 @@ export default function CofeelApp() {
   const { data: contributions = [] } = useContributions();
   const { data: personalObjs = [] } = usePersonalObjectives();
   const { data: notifications = [] } = useNotifications(authUser?.id);
+  const { data: invitations = [] } = useInvitations();
+  const createInvitation = useCreateInvitation();
 
   const createContribution = useCreateContribution();
   const createNotification = useCreateNotification();
@@ -673,7 +790,7 @@ export default function CofeelApp() {
         {page === "home" && <Home user={profile} profile={profile} events={events} contributions={contributions} personalObjs={personalObjs} setSheet={setSheet} />}
         {page === "events" && <EventsPage user={profile} events={events} profiles={profiles} setSheet={setSheet} onStatusChange={handleStatusChange} />}
         {page === "validate" && <ValidatePage user={profile} contributions={contributions} events={events} profiles={profiles} onValidate={handleValidate} onReject={handleReject} />}
-        {page === "more" && <MorePage user={profile} notifications={notifications} profiles={profiles} onMarkRead={(ids) => markRead.mutate(ids)} onSignOut={signOut} />}
+        {page === "more" && <MorePage user={profile} notifications={notifications} profiles={profiles} groups={groups} invitations={invitations} onMarkRead={(ids) => markRead.mutate(ids)} onSignOut={signOut} onCreateInvitation={(inv) => createInvitation.mutate(inv)} />}
 
         {/* SHEETS */}
         {sheet?.type === "contribute" && <ContributeSheet event={sheet.event} userId={authUser!.id} personalObjs={personalObjs} onClose={() => setSheet(null)} onSubmit={handleContribute} />}

@@ -267,34 +267,38 @@ export function useCreateDailyValidation() {
 }
 
 // ══════════════════════════════════════════════════════════════════
-// MEMBERS (admin)
+// INVITATIONS
 // ══════════════════════════════════════════════════════════════════
 
-export function useCreateMember() {
+export function useInvitations() {
+  return useQuery({
+    queryKey: ["invitations"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("invitations")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as any[];
+    },
+  });
+}
+
+export function useCreateInvitation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (data: { email: string; password: string; name: string; phone?: string; role: AppRole; group_id?: string; daara_id?: string }) => {
-      // Create auth user via signup
-      const { data: authData, error: authError } = await supabase.auth.signUp({
-        email: data.email,
-        password: data.password,
-        options: { data: { name: data.name } },
-      });
-      if (authError) throw authError;
-      if (!authData.user) throw new Error("Erreur lors de la création");
-
-      // Update profile with additional info
-      const { error: profileError } = await supabase
-        .from("profiles")
-        .update({ phone: data.phone, group_id: data.group_id || null, daara_id: data.daara_id || null })
-        .eq("user_id", authData.user.id);
-      if (profileError) throw profileError;
-
-      // Update role if not taloube (default)
-      if (data.role !== "taloube") {
-        await supabase.from("user_roles").update({ role: data.role }).eq("user_id", authData.user.id);
-      }
+    mutationFn: async (inv: {
+      role?: string; group_id?: string; daara_id?: string;
+      created_by: string; name?: string; phone?: string;
+    }) => {
+      const { data, error } = await supabase
+        .from("invitations")
+        .insert(inv as any)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["profiles"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["invitations"] }),
   });
 }

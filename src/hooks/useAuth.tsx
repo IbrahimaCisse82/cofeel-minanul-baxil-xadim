@@ -9,7 +9,6 @@ interface AuthContextType {
   profile: ProfileWithRole | null;
   loading: boolean;
   signIn: (phone: string, password: string) => Promise<{ error: Error | null }>;
-  signUp: (phone: string, password: string, name: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
 }
 
@@ -76,25 +75,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: error ? new Error(error.message) : null };
   };
 
-  const signUp = async (phone: string, password: string, name: string) => {
-    const email = phoneToEmail(phone);
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { name, phone },
-      },
-    });
-    return { error: error ? new Error(error.message) : null };
-  };
-
   const signOut = async () => {
     await supabase.auth.signOut();
     setProfile(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, profile, loading, signIn, signUp, signOut }}>
+    <AuthContext.Provider value={{ user, session, profile, loading, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );
