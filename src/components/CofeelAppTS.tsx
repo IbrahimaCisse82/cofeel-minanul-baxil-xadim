@@ -696,6 +696,8 @@ export default function CofeelApp() {
   const { data: contributions = [] } = useContributions();
   const { data: personalObjs = [] } = usePersonalObjectives();
   const { data: notifications = [] } = useNotifications(authUser?.id);
+  const { data: invitations = [] } = useInvitations();
+  const createInvitation = useCreateInvitation();
 
   const createContribution = useCreateContribution();
   const createNotification = useCreateNotification();
