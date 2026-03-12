@@ -790,7 +790,7 @@ export default function CofeelApp() {
         {page === "home" && <Home user={profile} profile={profile} events={events} contributions={contributions} personalObjs={personalObjs} setSheet={setSheet} />}
         {page === "events" && <EventsPage user={profile} events={events} profiles={profiles} setSheet={setSheet} onStatusChange={handleStatusChange} />}
         {page === "validate" && <ValidatePage user={profile} contributions={contributions} events={events} profiles={profiles} onValidate={handleValidate} onReject={handleReject} />}
-        {page === "more" && <MorePage user={profile} notifications={notifications} profiles={profiles} onMarkRead={(ids) => markRead.mutate(ids)} onSignOut={signOut} />}
+        {page === "more" && <MorePage user={profile} notifications={notifications} profiles={profiles} groups={groups} invitations={invitations} onMarkRead={(ids) => markRead.mutate(ids)} onSignOut={signOut} onCreateInvitation={(inv) => createInvitation.mutate(inv)} />}
 
         {/* SHEETS */}
         {sheet?.type === "contribute" && <ContributeSheet event={sheet.event} userId={authUser!.id} personalObjs={personalObjs} onClose={() => setSheet(null)} onSubmit={handleContribute} />}
