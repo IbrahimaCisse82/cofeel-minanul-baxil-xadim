@@ -71,7 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const email = phoneToEmail(phone);
     // First verify credentials by calling send-otp edge function
     const { data, error } = await supabase.functions.invoke("send-otp", {
-      body: { phone, email },
+      body: { phone, email, password },
     });
 
     if (error) return { error: new Error(error.message || "Erreur d'envoi du code") };
