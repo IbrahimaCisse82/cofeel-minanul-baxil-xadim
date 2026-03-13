@@ -7,6 +7,7 @@ import {
   useSaveObjectives, useCreatePersonalObjective, useDeletePersonalObjective,
   useMarkNotificationsRead, useCreateDailyValidation, useUpdateEvent,
   useCreateGroup, useInvitations, useCreateInvitation,
+  useUpdateProfile, useUpdateUserRole,
 } from "@/hooks/useCofeelData";
 import {
   fmt, pct, today, nowT, isAdmin, canManage, canCollect, canSupervise,
