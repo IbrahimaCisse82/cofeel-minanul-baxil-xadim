@@ -7,6 +7,7 @@ import {
   useSaveObjectives, useCreatePersonalObjective, useDeletePersonalObjective,
   useMarkNotificationsRead, useCreateDailyValidation, useUpdateEvent,
   useCreateGroup, useInvitations, useCreateInvitation,
+  useUpdateProfile, useUpdateUserRole,
 } from "@/hooks/useCofeelData";
 import {
   fmt, pct, today, nowT, isAdmin, canManage, canCollect, canSupervise,
@@ -516,14 +517,111 @@ function ValidatePage({ user, contributions, events, profiles, onValidate, onRej
 }
 
 // ══════════════════════════════════════════════════════════════════
+// MEMBERS MANAGEMENT (admin only)
+// ══════════════════════════════════════════════════════════════════
+
+function MembersPage({ user, profiles, groups, onBack }: {
+  user: ProfileWithRole; profiles: ProfileWithRole[]; groups: Group[];
+  onBack: () => void;
+}) {
+  const [search, setSearch] = useState("");
+  const [filterRole, setFilterRole] = useState<string>("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editRole, setEditRole] = useState<AppRole>("taloube");
+  const updateProfile = useUpdateProfile();
+  const updateRole = useUpdateUserRole();
+
+  const filtered = profiles.filter((p) => {
+    const matchSearch = !search || p.name.toLowerCase().includes(search.toLowerCase()) || (p.phone || "").includes(search);
+    const matchRole = !filterRole || p.role === filterRole;
+    return matchSearch && matchRole;
+  });
+
+  const handleToggleActive = (p: ProfileWithRole) => {
+    updateProfile.mutate({ id: p.id, active: !p.active });
+  };
+
+  const handleRoleChange = (p: ProfileWithRole) => {
+    updateRole.mutate({ userId: p.user_id, role: editRole });
+    setEditingId(null);
+  };
+
+  return (
+    <div className="screen">
+      <div className="pg">
+        <button className="btn bo sm" style={{ marginBottom: 12 }} onClick={onBack}>← Retour</button>
+        <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 12 }}>👥 Gestion des Membres</div>
+
+        <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+          <input className="fi" style={{ flex: 1 }} placeholder="🔍 Rechercher..." value={search} onChange={(e) => setSearch(e.target.value)} />
+          <select className="fi" style={{ width: 140 }} value={filterRole} onChange={(e) => setFilterRole(e.target.value)}>
+            <option value="">Tous les rôles</option>
+            {(Object.keys(ROLE_LABELS) as AppRole[]).map((r) => (
+              <option key={r} value={r}>{ROLE_LABELS[r]}</option>
+            ))}
+          </select>
+        </div>
+
+        <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 8 }}>{filtered.length} membre(s)</div>
+
+        {filtered.map((p) => {
+          const group = groups.find((g) => g.id === p.group_id);
+          const isEditing = editingId === p.id;
+          const isSelf = p.user_id === user.user_id;
+
+          return (
+            <div key={p.id} className="card cp2" style={{ marginBottom: 8, padding: "10px 12px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <Av init={p.avatar} color={ROLE_COLORS[p.role]} size={38} style={{ opacity: p.active ? 1 : 0.4 }} />
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 700, fontSize: 13, opacity: p.active ? 1 : 0.5 }}>
+                    {p.name}
+                    {!p.active && <span style={{ fontSize: 10, color: "#EF4444", marginLeft: 6 }}>Désactivé</span>}
+                  </div>
+                  <div style={{ fontSize: 11, color: "var(--muted)" }}>
+                    {p.phone || p.email || "—"}{group ? ` · ${group.name}` : ""}
+                  </div>
+                  <div style={{ marginTop: 3 }}><RoleBadge role={p.role} /></div>
+                </div>
+                {!isSelf && (
+                  <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                    <button className="btn bo xs" style={{ fontSize: 11 }} onClick={() => {
+                      if (isEditing) setEditingId(null);
+                      else { setEditRole(p.role); setEditingId(p.id); }
+                    }}>
+                      {isEditing ? "✕" : "✏️"}
+                    </button>
+                    <Toggle on={p.active} onToggle={() => handleToggleActive(p)} />
+                  </div>
+                )}
+              </div>
+              {isEditing && (
+                <div style={{ marginTop: 8, display: "flex", gap: 8, alignItems: "center" }}>
+                  <select className="fi" style={{ flex: 1, fontSize: 12 }} value={editRole} onChange={(e) => setEditRole(e.target.value as AppRole)}>
+                    {(Object.keys(ROLE_LABELS) as AppRole[]).map((r) => (
+                      <option key={r} value={r}>{ROLE_LABELS[r]}</option>
+                    ))}
+                  </select>
+                  <button className="btn bg xs" style={{ fontSize: 11 }} onClick={() => handleRoleChange(p)}>Valider</button>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════════════════════════════════════════
 // NOTIFICATIONS & INVITATIONS PAGE (More)
 // ══════════════════════════════════════════════════════════════════
 
-function MorePage({ user, notifications, profiles, groups, invitations, onMarkRead, onSignOut, onCreateInvitation }: {
+function MorePage({ user, notifications, profiles, groups, invitations, onMarkRead, onSignOut, onCreateInvitation, onOpenMembers }: {
   user: ProfileWithRole; notifications: NotifType[]; profiles: ProfileWithRole[];
   groups: Group[]; invitations: any[];
   onMarkRead: (ids: string[]) => void; onSignOut: () => void;
-  onCreateInvitation: (inv: any) => void;
+  onCreateInvitation: (inv: any) => void; onOpenMembers: () => void;
 }) {
   const [showInvite, setShowInvite] = useState(false);
   const [invRole, setInvRole] = useState<AppRole>("taloube");
@@ -577,6 +675,13 @@ function MorePage({ user, notifications, profiles, groups, invitations, onMarkRe
         </div>
 
         <button className="btn br" style={{ marginBottom: 14 }} onClick={onSignOut}>🚪 Se Déconnecter</button>
+
+        {/* MEMBERS MANAGEMENT */}
+        {admin && (
+          <button className="btn bg" style={{ marginBottom: 14, width: "100%" }} onClick={onOpenMembers}>
+            👥 Gérer les Membres
+          </button>
+        )}
 
         {/* INVITATION SECTION */}
         {canInvite && (
@@ -722,7 +827,7 @@ export default function CofeelApp() {
     return false;
   }).length;
 
-  const PAGES: Record<string, string> = { home: "Accueil", events: "Événements", validate: "Validation", more: "Menu" };
+  const PAGES: Record<string, string> = { home: "Accueil", events: "Événements", validate: "Validation", more: "Menu", members: "Membres" };
   const NAV = [
     { id: "home", ic: "🏠", lb: "Accueil", badge: 0 },
     { id: "events", ic: "🎯", lb: "Évènements", badge: 0 },
@@ -790,7 +895,8 @@ export default function CofeelApp() {
         {page === "home" && <Home user={profile} profile={profile} events={events} contributions={contributions} personalObjs={personalObjs} setSheet={setSheet} />}
         {page === "events" && <EventsPage user={profile} events={events} profiles={profiles} setSheet={setSheet} onStatusChange={handleStatusChange} />}
         {page === "validate" && <ValidatePage user={profile} contributions={contributions} events={events} profiles={profiles} onValidate={handleValidate} onReject={handleReject} />}
-        {page === "more" && <MorePage user={profile} notifications={notifications} profiles={profiles} groups={groups} invitations={invitations} onMarkRead={(ids) => markRead.mutate(ids)} onSignOut={signOut} onCreateInvitation={(inv) => createInvitation.mutate(inv)} />}
+        {page === "more" && <MorePage user={profile} notifications={notifications} profiles={profiles} groups={groups} invitations={invitations} onMarkRead={(ids) => markRead.mutate(ids)} onSignOut={signOut} onCreateInvitation={(inv) => createInvitation.mutate(inv)} onOpenMembers={() => setPage("members")} />}
+        {page === "members" && <MembersPage user={profile} profiles={profiles} groups={groups} onBack={() => setPage("more")} />}
 
         {/* SHEETS */}
         {sheet?.type === "contribute" && <ContributeSheet event={sheet.event} userId={authUser!.id} personalObjs={personalObjs} onClose={() => setSheet(null)} onSubmit={handleContribute} />}
