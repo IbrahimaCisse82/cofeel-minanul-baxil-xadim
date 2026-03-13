@@ -617,11 +617,11 @@ function MembersPage({ user, profiles, groups, onBack }: {
 // NOTIFICATIONS & INVITATIONS PAGE (More)
 // ══════════════════════════════════════════════════════════════════
 
-function MorePage({ user, notifications, profiles, groups, invitations, onMarkRead, onSignOut, onCreateInvitation }: {
+function MorePage({ user, notifications, profiles, groups, invitations, onMarkRead, onSignOut, onCreateInvitation, onOpenMembers }: {
   user: ProfileWithRole; notifications: NotifType[]; profiles: ProfileWithRole[];
   groups: Group[]; invitations: any[];
   onMarkRead: (ids: string[]) => void; onSignOut: () => void;
-  onCreateInvitation: (inv: any) => void;
+  onCreateInvitation: (inv: any) => void; onOpenMembers: () => void;
 }) {
   const [showInvite, setShowInvite] = useState(false);
   const [invRole, setInvRole] = useState<AppRole>("taloube");
