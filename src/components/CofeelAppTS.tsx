@@ -676,6 +676,13 @@ function MorePage({ user, notifications, profiles, groups, invitations, onMarkRe
 
         <button className="btn br" style={{ marginBottom: 14 }} onClick={onSignOut}>🚪 Se Déconnecter</button>
 
+        {/* MEMBERS MANAGEMENT */}
+        {admin && (
+          <button className="btn bg" style={{ marginBottom: 14, width: "100%" }} onClick={onOpenMembers}>
+            👥 Gérer les Membres
+          </button>
+        )}
+
         {/* INVITATION SECTION */}
         {canInvite && (
           <>
