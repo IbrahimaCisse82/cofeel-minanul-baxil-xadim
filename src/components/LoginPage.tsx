@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import "./cofeel.css";
 
@@ -8,25 +8,79 @@ const COUNTRIES = [
 ] as const;
 
 export default function LoginPage() {
-  const { signIn, loading } = useAuth();
+  const { sendOtp, verifyOtp, loading } = useAuth();
   const [countryIdx, setCountryIdx] = useState(0);
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  // OTP step
+  const [otpStep, setOtpStep] = useState(false);
+  const [otpDigits, setOtpDigits] = useState(["", "", "", "", "", ""]);
+  const [fullPhone, setFullPhone] = useState("");
+  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
   const handleSubmit = async () => {
     setError("");
     if (!phone.trim()) { setError("Le numéro de téléphone est obligatoire"); return; }
+    if (!password.trim()) { setError("Le mot de passe est obligatoire"); return; }
     setSubmitting(true);
     try {
-      const fullPhone = COUNTRIES[countryIdx].code + phone.replace(/\D/g, "");
-      const { error } = await signIn(fullPhone, password);
-      if (error) setError(error.message);
+      const fp = COUNTRIES[countryIdx].code + phone.replace(/\D/g, "");
+      setFullPhone(fp);
+      const { error } = await sendOtp(fp, password);
+      if (error) { setError(error.message); }
+      else { setOtpStep(true); }
     } catch (e: any) {
       setError(e.message || "Erreur inconnue");
     }
     setSubmitting(false);
+  };
+
+  const handleOtpChange = (idx: number, val: string) => {
+    if (!/^\d*$/.test(val)) return;
+    const newDigits = [...otpDigits];
+    newDigits[idx] = val.slice(-1);
+    setOtpDigits(newDigits);
+    if (val && idx < 5) {
+      inputRefs.current[idx + 1]?.focus();
+    }
+  };
+
+  const handleOtpKeyDown = (idx: number, e: React.KeyboardEvent) => {
+    if (e.key === "Backspace" && !otpDigits[idx] && idx > 0) {
+      inputRefs.current[idx - 1]?.focus();
+    }
+  };
+
+  const handleOtpPaste = (e: React.ClipboardEvent) => {
+    const paste = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+    if (paste.length === 6) {
+      setOtpDigits(paste.split(""));
+      inputRefs.current[5]?.focus();
+      e.preventDefault();
+    }
+  };
+
+  const handleVerify = async () => {
+    const code = otpDigits.join("");
+    if (code.length !== 6) { setError("Entrez le code à 6 chiffres"); return; }
+    setError("");
+    setSubmitting(true);
+    try {
+      const { error } = await verifyOtp(fullPhone, code, password);
+      if (error) { setError(error.message); }
+    } catch (e: any) {
+      setError(e.message || "Erreur inconnue");
+    }
+    setSubmitting(false);
+  };
+
+  const handleBack = () => {
+    setOtpStep(false);
+    setOtpDigits(["", "", "", "", "", ""]);
+    setError("");
   };
 
   if (loading) {
@@ -61,49 +115,116 @@ export default function LoginPage() {
         </div>
         <div className="lsub">Plateforme de Collecte de Fonds YESSAL GUI</div>
 
-        <div className="fg" style={{ width: "100%" }}>
-          <label className="fl">Numéro de Téléphone</label>
-          <div style={{ display: "flex", alignItems: "center", gap: 0 }}>
+        {!otpStep ? (
+          <>
+            <div className="fg" style={{ width: "100%" }}>
+              <label className="fl">Numéro de Téléphone</label>
+              <div style={{ display: "flex", alignItems: "center", gap: 0 }}>
+                <button
+                  type="button"
+                  onClick={() => setCountryIdx((i) => (i + 1) % COUNTRIES.length)}
+                  style={{
+                    display: "flex", alignItems: "center", gap: 4,
+                    padding: "0 10px", height: 40, background: "rgba(232,185,90,0.08)",
+                    border: "1px solid rgba(232,185,90,0.18)", borderRight: "none",
+                    borderRadius: "8px 0 0 8px", fontSize: 14, fontWeight: 600,
+                    color: "var(--gold)", whiteSpace: "nowrap", letterSpacing: 0.5,
+                    cursor: "pointer",
+                  }}
+                >
+                  {COUNTRIES[countryIdx].flag} {COUNTRIES[countryIdx].code}
+                </button>
+                <input
+                  className="fi"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder={COUNTRIES[countryIdx].placeholder}
+                  inputMode="numeric"
+                  style={{ borderRadius: "0 8px 8px 0", borderLeft: "none" }}
+                />
+              </div>
+            </div>
+            <div className="fg" style={{ width: "100%" }}>
+              <label className="fl">Mot de Passe</label>
+              <input className="fi" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
+            </div>
+
+            {error && <div className="al al-e" style={{ width: "100%" }}>❌ {error}</div>}
+
             <button
-              type="button"
-              onClick={() => setCountryIdx((i) => (i + 1) % COUNTRIES.length)}
-              style={{
-                display: "flex", alignItems: "center", gap: 4,
-                padding: "0 10px", height: 40, background: "rgba(232,185,90,0.08)",
-                border: "1px solid rgba(232,185,90,0.18)", borderRight: "none",
-                borderRadius: "8px 0 0 8px", fontSize: 14, fontWeight: 600,
-                color: "var(--gold)", whiteSpace: "nowrap", letterSpacing: 0.5,
-                cursor: "pointer",
+              className="btn bg"
+              disabled={submitting || !phone || !password}
+              onClick={handleSubmit}
+              style={{ width: "100%", opacity: submitting ? 0.6 : 1 }}
+            >
+              {submitting ? "Envoi du code..." : "Se Connecter →"}
+            </button>
+          </>
+        ) : (
+          <>
+            <div style={{ fontSize: 13, color: "var(--muted)", textAlign: "center", marginBottom: 4 }}>
+              Un code à 6 chiffres a été envoyé par SMS au
+            </div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: "var(--gold)", textAlign: "center", marginBottom: 16 }}>
+              {fullPhone}
+            </div>
+
+            <div style={{ display: "flex", gap: 8, justifyContent: "center", marginBottom: 16 }} onPaste={handleOtpPaste}>
+              {otpDigits.map((d, i) => (
+                <input
+                  key={i}
+                  ref={(el) => { inputRefs.current[i] = el; }}
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={1}
+                  value={d}
+                  onChange={(e) => handleOtpChange(i, e.target.value)}
+                  onKeyDown={(e) => handleOtpKeyDown(i, e)}
+                  style={{
+                    width: 44, height: 52, textAlign: "center", fontSize: 22, fontWeight: 800,
+                    background: "rgba(232,185,90,0.06)", border: d ? "2px solid var(--gold)" : "1px solid rgba(232,185,90,0.18)",
+                    borderRadius: 10, color: "var(--gold)", outline: "none",
+                    transition: "border 0.2s",
+                  }}
+                />
+              ))}
+            </div>
+
+            {error && <div className="al al-e" style={{ width: "100%" }}>❌ {error}</div>}
+
+            <button
+              className="btn bg"
+              disabled={submitting || otpDigits.join("").length !== 6}
+              onClick={handleVerify}
+              style={{ width: "100%", opacity: submitting ? 0.6 : 1 }}
+            >
+              {submitting ? "Vérification..." : "Valider le Code ✓"}
+            </button>
+
+            <button className="btn bo" style={{ width: "100%", marginTop: 8 }} onClick={handleBack}>
+              ← Retour
+            </button>
+
+            <button
+              className="btn link"
+              style={{ marginTop: 8, fontSize: 12, color: "var(--muted)" }}
+              disabled={submitting}
+              onClick={async () => {
+                setSubmitting(true);
+                setError("");
+                try {
+                  const { error } = await sendOtp(fullPhone, password);
+                  if (error) setError(error.message);
+                  else setOtpDigits(["", "", "", "", "", ""]);
+                } catch (e: any) { setError(e.message); }
+                setSubmitting(false);
               }}
             >
-              {COUNTRIES[countryIdx].flag} {COUNTRIES[countryIdx].code}
+              Renvoyer le code
             </button>
-            <input
-              className="fi"
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder={COUNTRIES[countryIdx].placeholder}
-              inputMode="numeric"
-              style={{ borderRadius: "0 8px 8px 0", borderLeft: "none" }}
-            />
-          </div>
-        </div>
-        <div className="fg" style={{ width: "100%" }}>
-          <label className="fl">Mot de Passe</label>
-          <input className="fi" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
-        </div>
-
-        {error && <div className="al al-e" style={{ width: "100%" }}>❌ {error}</div>}
-
-        <button
-          className="btn bg"
-          disabled={submitting || !phone || !password}
-          onClick={handleSubmit}
-          style={{ width: "100%", opacity: submitting ? 0.6 : 1 }}
-        >
-          {submitting ? "Chargement..." : "Se Connecter →"}
-        </button>
+          </>
+        )}
 
         <div style={{ marginTop: 16, fontSize: 12, color: "var(--muted)", textAlign: "center" }}>
           L'inscription se fait uniquement par invitation.

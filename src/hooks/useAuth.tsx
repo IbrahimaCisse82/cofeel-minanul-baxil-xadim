@@ -8,7 +8,8 @@ interface AuthContextType {
   session: Session | null;
   profile: ProfileWithRole | null;
   loading: boolean;
-  signIn: (phone: string, password: string) => Promise<{ error: Error | null }>;
+  sendOtp: (phone: string, password: string) => Promise<{ error: Error | null }>;
+  verifyOtp: (phone: string, code: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
 }
 
@@ -35,14 +36,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (_event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
 
         if (session?.user) {
-          // Use setTimeout to avoid potential deadlock with Supabase client
           setTimeout(() => fetchProfile(session.user.id), 0);
         } else {
           setProfile(null);
@@ -51,7 +50,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     );
 
-    // Then check for existing session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
@@ -69,10 +67,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return `${digits}@cofeel.local`;
   };
 
-  const signIn = async (phone: string, password: string) => {
+  const sendOtp = async (phone: string, password: string) => {
     const email = phoneToEmail(phone);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return { error: error ? new Error(error.message) : null };
+    // First verify credentials by calling send-otp edge function
+    const { data, error } = await supabase.functions.invoke("send-otp", {
+      body: { phone, email },
+    });
+
+    if (error) return { error: new Error(error.message || "Erreur d'envoi du code") };
+    if (data?.error) return { error: new Error(data.error) };
+    return { error: null };
+  };
+
+  const verifyOtp = async (phone: string, code: string, password: string) => {
+    const email = phoneToEmail(phone);
+    const { data, error } = await supabase.functions.invoke("verify-otp", {
+      body: { phone, code, email, password },
+    });
+
+    if (error) return { error: new Error(error.message || "Erreur de vérification") };
+    if (data?.error) return { error: new Error(data.error) };
+
+    // Set session from returned tokens
+    if (data?.access_token && data?.refresh_token) {
+      const { error: sessionErr } = await supabase.auth.setSession({
+        access_token: data.access_token,
+        refresh_token: data.refresh_token,
+      });
+      if (sessionErr) return { error: new Error(sessionErr.message) };
+    }
+
+    return { error: null };
   };
 
   const signOut = async () => {
@@ -81,7 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, profile, loading, signIn, signOut }}>
+    <AuthContext.Provider value={{ user, session, profile, loading, sendOtp, verifyOtp, signOut }}>
       {children}
     </AuthContext.Provider>
   );
