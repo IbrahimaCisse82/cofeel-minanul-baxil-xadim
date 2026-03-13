@@ -827,7 +827,7 @@ export default function CofeelApp() {
     return false;
   }).length;
 
-  const PAGES: Record<string, string> = { home: "Accueil", events: "Événements", validate: "Validation", more: "Menu" };
+  const PAGES: Record<string, string> = { home: "Accueil", events: "Événements", validate: "Validation", more: "Menu", members: "Membres" };
   const NAV = [
     { id: "home", ic: "🏠", lb: "Accueil", badge: 0 },
     { id: "events", ic: "🎯", lb: "Évènements", badge: 0 },
