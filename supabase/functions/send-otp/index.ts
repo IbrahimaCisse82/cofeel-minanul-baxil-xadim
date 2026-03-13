@@ -49,6 +49,17 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Verify password by attempting sign in, then sign out
+    const { error: signInErr } = await supabase.auth.signInWithPassword({ email, password });
+    if (signInErr) {
+      return new Response(JSON.stringify({ error: "Identifiants invalides" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    // Sign out immediately - we don't want to create a session yet
+    await supabase.auth.signOut();
+
     // Generate 6-digit OTP
     const code = String(Math.floor(100000 + Math.random() * 900000));
 
