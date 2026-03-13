@@ -13,9 +13,9 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { phone, email } = await req.json();
-    if (!phone || !email) {
-      return new Response(JSON.stringify({ error: "phone and email required" }), {
+    const { phone, email, password } = await req.json();
+    if (!phone || !email || !password) {
+      return new Response(JSON.stringify({ error: "phone, email and password required" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
