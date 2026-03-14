@@ -801,7 +801,7 @@ function MorePage({ user, notifications, profiles, groups, invitations, onMarkRe
 // ══════════════════════════════════════════════════════════════════
 
 export default function CofeelApp() {
-  const { user: authUser, profile, signOut } = useAuth();
+  const { user: authUser, profile, signOut, isDemo } = useAuth();
   const [page, setPage] = useState("home");
   const [sheet, setSheet] = useState<any>(null);
 
