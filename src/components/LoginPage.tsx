@@ -8,7 +8,7 @@ const COUNTRIES = [
 ] as const;
 
 export default function LoginPage() {
-  const { sendOtp, verifyOtp, loading } = useAuth();
+  const { sendOtp, verifyOtp, loading, enterDemo } = useAuth();
   const [countryIdx, setCountryIdx] = useState(0);
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
