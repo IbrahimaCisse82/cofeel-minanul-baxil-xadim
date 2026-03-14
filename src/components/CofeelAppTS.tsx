@@ -482,6 +482,7 @@ function ValidatePage({ user, contributions, events, profiles, onValidate, onRej
   return (
     <div className="screen" style={{ overflow: "hidden" }}>
       <div className="pg" style={{ overflow: "auto", height: "100%" }}>
+        <DailyValidationForm user={user} events={events} contributions={contributions} />
         <div style={{ padding: "8px 0 14px" }}>
           <div style={{ fontSize: 12, color: "var(--muted)" }}>Contributions à valider</div>
           <div style={{ fontSize: 24, fontWeight: 800, marginTop: 2 }}>{pending.length} en attente</div>
