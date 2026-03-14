@@ -883,6 +883,11 @@ export default function CofeelApp() {
   return (
     <div className="cofeel-app">
       <div className="pscreen">
+        {isDemo && (
+          <div style={{ background: "linear-gradient(90deg, #E8B95A, #F59E0B)", color: "#06080F", textAlign: "center", padding: "4px 8px", fontSize: 11, fontWeight: 700, letterSpacing: 0.5 }}>
+            🎮 MODE DÉMO — Les données sont en lecture seule
+          </div>
+        )}
         {/* TOPBAR */}
         <div className="tb">
           {page === "home"
