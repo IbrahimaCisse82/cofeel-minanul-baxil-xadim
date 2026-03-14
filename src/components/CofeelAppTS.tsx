@@ -16,6 +16,9 @@ import {
   type PersonalObjective, type Group, type Notification as NotifType,
   type AppRole, type PaymentMethod,
 } from "@/types/cofeel";
+import GroupsManager from "./GroupsManager";
+import ReportsPage from "./ReportsPage";
+import DailyValidationForm from "./DailyValidationForm";
 import "./cofeel.css";
 
 // ══════════════════════════════════════════════════════════════════
@@ -477,8 +480,9 @@ function ValidatePage({ user, contributions, events, profiles, onValidate, onRej
   });
 
   return (
-    <div className="screen">
-      <div className="pg">
+    <div className="screen" style={{ overflow: "hidden" }}>
+      <div className="pg" style={{ overflow: "auto", height: "100%" }}>
+        <DailyValidationForm user={user} events={events} contributions={contributions} />
         <div style={{ padding: "8px 0 14px" }}>
           <div style={{ fontSize: 12, color: "var(--muted)" }}>Contributions à valider</div>
           <div style={{ fontSize: 24, fontWeight: 800, marginTop: 2 }}>{pending.length} en attente</div>
@@ -617,11 +621,12 @@ function MembersPage({ user, profiles, groups, onBack }: {
 // NOTIFICATIONS & INVITATIONS PAGE (More)
 // ══════════════════════════════════════════════════════════════════
 
-function MorePage({ user, notifications, profiles, groups, invitations, onMarkRead, onSignOut, onCreateInvitation, onOpenMembers }: {
+function MorePage({ user, notifications, profiles, groups, invitations, onMarkRead, onSignOut, onCreateInvitation, onOpenMembers, onOpenGroups }: {
   user: ProfileWithRole; notifications: NotifType[]; profiles: ProfileWithRole[];
   groups: Group[]; invitations: any[];
   onMarkRead: (ids: string[]) => void; onSignOut: () => void;
   onCreateInvitation: (inv: any) => void; onOpenMembers: () => void;
+  onOpenGroups: () => void;
 }) {
   const [showInvite, setShowInvite] = useState(false);
   const [invRole, setInvRole] = useState<AppRole>("taloube");
@@ -678,8 +683,13 @@ function MorePage({ user, notifications, profiles, groups, invitations, onMarkRe
 
         {/* MEMBERS MANAGEMENT */}
         {admin && (
-          <button className="btn bg" style={{ marginBottom: 14, width: "100%" }} onClick={onOpenMembers}>
+          <button className="btn bg" style={{ marginBottom: 8, width: "100%" }} onClick={onOpenMembers}>
             👥 Gérer les Membres
+          </button>
+        )}
+        {admin && (
+          <button className="btn bg" style={{ marginBottom: 14, width: "100%" }} onClick={onOpenGroups}>
+            🏘️ Gérer les Groupes
           </button>
         )}
 
@@ -791,7 +801,7 @@ function MorePage({ user, notifications, profiles, groups, invitations, onMarkRe
 // ══════════════════════════════════════════════════════════════════
 
 export default function CofeelApp() {
-  const { user: authUser, profile, signOut } = useAuth();
+  const { user: authUser, profile, signOut, isDemo } = useAuth();
   const [page, setPage] = useState("home");
   const [sheet, setSheet] = useState<any>(null);
 
@@ -827,15 +837,19 @@ export default function CofeelApp() {
     return false;
   }).length;
 
-  const PAGES: Record<string, string> = { home: "Accueil", events: "Événements", validate: "Validation", more: "Menu", members: "Membres" };
+  const PAGES: Record<string, string> = { home: "Accueil", events: "Événements", validate: "Validation", reports: "Rapports", more: "Menu", members: "Membres", groups: "Groupes" };
   const NAV = [
     { id: "home", ic: "🏠", lb: "Accueil", badge: 0 },
     { id: "events", ic: "🎯", lb: "Évènements", badge: 0 },
     { id: "validate", ic: "✅", lb: "Valider", badge: pendingV },
+    { id: "reports", ic: "📊", lb: "Rapports", badge: 0 },
     { id: "more", ic: "☰", lb: "Plus", badge: unreadN },
   ];
 
+  const demoAlert = () => { alert("🎮 Mode Démo : cette action n'est pas disponible."); };
+
   const handleContribute = (data: any) => {
+    if (isDemo) { demoAlert(); setSheet(null); return; }
     createContribution.mutate(data);
     const ev = sheet?.event;
     if (ev) {
@@ -869,6 +883,11 @@ export default function CofeelApp() {
   return (
     <div className="cofeel-app">
       <div className="pscreen">
+        {isDemo && (
+          <div style={{ background: "linear-gradient(90deg, #E8B95A, #F59E0B)", color: "#06080F", textAlign: "center", padding: "4px 8px", fontSize: 11, fontWeight: 700, letterSpacing: 0.5 }}>
+            🎮 MODE DÉMO — Les données sont en lecture seule
+          </div>
+        )}
         {/* TOPBAR */}
         <div className="tb">
           {page === "home"
@@ -894,9 +913,11 @@ export default function CofeelApp() {
         {/* PAGES */}
         {page === "home" && <Home user={profile} profile={profile} events={events} contributions={contributions} personalObjs={personalObjs} setSheet={setSheet} />}
         {page === "events" && <EventsPage user={profile} events={events} profiles={profiles} setSheet={setSheet} onStatusChange={handleStatusChange} />}
-        {page === "validate" && <ValidatePage user={profile} contributions={contributions} events={events} profiles={profiles} onValidate={handleValidate} onReject={handleReject} />}
-        {page === "more" && <MorePage user={profile} notifications={notifications} profiles={profiles} groups={groups} invitations={invitations} onMarkRead={(ids) => markRead.mutate(ids)} onSignOut={signOut} onCreateInvitation={(inv) => createInvitation.mutate(inv)} onOpenMembers={() => setPage("members")} />}
+        {page === "validate" && <ValidatePage user={profile} events={events} contributions={contributions} profiles={profiles} onValidate={handleValidate} onReject={handleReject} />}
+        {page === "reports" && <ReportsPage profiles={profiles} events={events} contributions={contributions} />}
+        {page === "more" && <MorePage user={profile} notifications={notifications} profiles={profiles} groups={groups} invitations={invitations} onMarkRead={(ids) => markRead.mutate(ids)} onSignOut={signOut} onCreateInvitation={(inv) => createInvitation.mutate(inv)} onOpenMembers={() => setPage("members")} onOpenGroups={() => setPage("groups")} />}
         {page === "members" && <MembersPage user={profile} profiles={profiles} groups={groups} onBack={() => setPage("more")} />}
+        {page === "groups" && <GroupsManager groups={groups} profiles={profiles} onBack={() => setPage("more")} />}
 
         {/* SHEETS */}
         {sheet?.type === "contribute" && <ContributeSheet event={sheet.event} userId={authUser!.id} personalObjs={personalObjs} onClose={() => setSheet(null)} onSubmit={handleContribute} />}

@@ -5,6 +5,9 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const MAX_ATTEMPTS = 3;
+const BLOCK_DURATION_MINUTES = 15;
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -23,20 +26,57 @@ Deno.serve(async (req) => {
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, serviceKey);
 
-    // Check OTP
+    // Get latest OTP for this phone
     const { data: otpRow } = await supabase
       .from("otp_codes")
       .select("*")
       .eq("phone", phone)
-      .eq("code", code)
       .eq("used", false)
-      .gte("expires_at", new Date().toISOString())
       .order("created_at", { ascending: false })
       .limit(1)
       .single();
 
     if (!otpRow) {
-      return new Response(JSON.stringify({ error: "Code invalide ou expiré" }), {
+      return new Response(JSON.stringify({ error: "Aucun code en attente. Veuillez en demander un nouveau." }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Check if blocked
+    if (otpRow.blocked_until && new Date(otpRow.blocked_until) > new Date()) {
+      const remainingMin = Math.ceil((new Date(otpRow.blocked_until).getTime() - Date.now()) / 60000);
+      return new Response(JSON.stringify({ error: `Trop de tentatives. Réessayez dans ${remainingMin} minute(s).` }), {
+        status: 429,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Check if expired
+    if (new Date(otpRow.expires_at) < new Date()) {
+      return new Response(JSON.stringify({ error: "Code expiré. Veuillez en demander un nouveau." }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Check code
+    if (otpRow.code !== code) {
+      const newAttempts = (otpRow.attempts || 0) + 1;
+      const updates: any = { attempts: newAttempts };
+
+      if (newAttempts >= MAX_ATTEMPTS) {
+        updates.blocked_until = new Date(Date.now() + BLOCK_DURATION_MINUTES * 60000).toISOString();
+      }
+
+      await supabase.from("otp_codes").update(updates).eq("id", otpRow.id);
+
+      const remaining = MAX_ATTEMPTS - newAttempts;
+      const msg = remaining > 0
+        ? `Code invalide. ${remaining} tentative(s) restante(s).`
+        : `Trop de tentatives. Bloqué pendant ${BLOCK_DURATION_MINUTES} minutes.`;
+
+      return new Response(JSON.stringify({ error: msg }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
