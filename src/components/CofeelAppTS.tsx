@@ -16,6 +16,9 @@ import {
   type PersonalObjective, type Group, type Notification as NotifType,
   type AppRole, type PaymentMethod,
 } from "@/types/cofeel";
+import GroupsManager from "./GroupsManager";
+import ReportsPage from "./ReportsPage";
+import DailyValidationForm from "./DailyValidationForm";
 import "./cofeel.css";
 
 // ══════════════════════════════════════════════════════════════════
