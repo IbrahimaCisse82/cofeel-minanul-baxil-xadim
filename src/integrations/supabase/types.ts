@@ -366,6 +366,8 @@ export type Database = {
       }
       otp_codes: {
         Row: {
+          attempts: number
+          blocked_until: string | null
           code: string
           created_at: string
           expires_at: string
@@ -374,6 +376,8 @@ export type Database = {
           used: boolean
         }
         Insert: {
+          attempts?: number
+          blocked_until?: string | null
           code: string
           created_at?: string
           expires_at?: string
@@ -382,6 +386,8 @@ export type Database = {
           used?: boolean
         }
         Update: {
+          attempts?: number
+          blocked_until?: string | null
           code?: string
           created_at?: string
           expires_at?: string
