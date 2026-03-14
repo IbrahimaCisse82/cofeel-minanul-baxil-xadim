@@ -20,6 +20,19 @@ export default function LoginPage() {
   const [otpDigits, setOtpDigits] = useState(["", "", "", "", "", ""]);
   const [fullPhone, setFullPhone] = useState("");
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const [cooldown, setCooldown] = useState(0);
+  const cooldownRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const startCooldown = () => {
+    setCooldown(60);
+    if (cooldownRef.current) clearInterval(cooldownRef.current);
+    cooldownRef.current = setInterval(() => {
+      setCooldown((prev) => {
+        if (prev <= 1) { clearInterval(cooldownRef.current!); return 0; }
+        return prev - 1;
+      });
+    }, 1000);
+  };
 
   const handleSubmit = async () => {
     setError("");
@@ -31,7 +44,7 @@ export default function LoginPage() {
       setFullPhone(fp);
       const { error } = await sendOtp(fp, password);
       if (error) { setError(error.message); }
-      else { setOtpStep(true); }
+      else { setOtpStep(true); startCooldown(); }
     } catch (e: any) {
       setError(e.message || "Erreur inconnue");
     }
@@ -208,20 +221,20 @@ export default function LoginPage() {
 
             <button
               className="btn link"
-              style={{ marginTop: 8, fontSize: 12, color: "var(--muted)" }}
-              disabled={submitting}
+              style={{ marginTop: 8, fontSize: 12, color: cooldown > 0 ? "var(--muted)" : "var(--gold)" }}
+              disabled={submitting || cooldown > 0}
               onClick={async () => {
                 setSubmitting(true);
                 setError("");
                 try {
                   const { error } = await sendOtp(fullPhone, password);
                   if (error) setError(error.message);
-                  else setOtpDigits(["", "", "", "", "", ""]);
+                  else { setOtpDigits(["", "", "", "", "", ""]); startCooldown(); }
                 } catch (e: any) { setError(e.message); }
                 setSubmitting(false);
               }}
             >
-              Renvoyer le code
+              {cooldown > 0 ? `Renvoyer le code (${cooldown}s)` : "Renvoyer le code"}
             </button>
           </>
         )}
