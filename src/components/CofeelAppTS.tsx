@@ -830,11 +830,12 @@ export default function CofeelApp() {
     return false;
   }).length;
 
-  const PAGES: Record<string, string> = { home: "Accueil", events: "Événements", validate: "Validation", more: "Menu", members: "Membres" };
+  const PAGES: Record<string, string> = { home: "Accueil", events: "Événements", validate: "Validation", reports: "Rapports", more: "Menu", members: "Membres", groups: "Groupes" };
   const NAV = [
     { id: "home", ic: "🏠", lb: "Accueil", badge: 0 },
     { id: "events", ic: "🎯", lb: "Évènements", badge: 0 },
     { id: "validate", ic: "✅", lb: "Valider", badge: pendingV },
+    { id: "reports", ic: "📊", lb: "Rapports", badge: 0 },
     { id: "more", ic: "☰", lb: "Plus", badge: unreadN },
   ];
 
