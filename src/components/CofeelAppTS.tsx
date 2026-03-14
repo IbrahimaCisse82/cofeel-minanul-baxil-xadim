@@ -846,7 +846,10 @@ export default function CofeelApp() {
     { id: "more", ic: "☰", lb: "Plus", badge: unreadN },
   ];
 
+  const demoAlert = () => { alert("🎮 Mode Démo : cette action n'est pas disponible."); };
+
   const handleContribute = (data: any) => {
+    if (isDemo) { demoAlert(); setSheet(null); return; }
     createContribution.mutate(data);
     const ev = sheet?.event;
     if (ev) {
