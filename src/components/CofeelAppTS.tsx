@@ -898,9 +898,16 @@ export default function CofeelApp() {
         {/* PAGES */}
         {page === "home" && <Home user={profile} profile={profile} events={events} contributions={contributions} personalObjs={personalObjs} setSheet={setSheet} />}
         {page === "events" && <EventsPage user={profile} events={events} profiles={profiles} setSheet={setSheet} onStatusChange={handleStatusChange} />}
-        {page === "validate" && <ValidatePage user={profile} contributions={contributions} events={events} profiles={profiles} onValidate={handleValidate} onReject={handleReject} />}
-        {page === "more" && <MorePage user={profile} notifications={notifications} profiles={profiles} groups={groups} invitations={invitations} onMarkRead={(ids) => markRead.mutate(ids)} onSignOut={signOut} onCreateInvitation={(inv) => createInvitation.mutate(inv)} onOpenMembers={() => setPage("members")} />}
+        {page === "validate" && (
+          <div className="screen"><div className="pg">
+            <DailyValidationForm user={profile} events={events} contributions={contributions} />
+            <ValidatePage user={profile} contributions={contributions} events={events} profiles={profiles} onValidate={handleValidate} onReject={handleReject} />
+          </div></div>
+        )}
+        {page === "reports" && <ReportsPage profiles={profiles} events={events} contributions={contributions} />}
+        {page === "more" && <MorePage user={profile} notifications={notifications} profiles={profiles} groups={groups} invitations={invitations} onMarkRead={(ids) => markRead.mutate(ids)} onSignOut={signOut} onCreateInvitation={(inv) => createInvitation.mutate(inv)} onOpenMembers={() => setPage("members")} onOpenGroups={() => setPage("groups")} />}
         {page === "members" && <MembersPage user={profile} profiles={profiles} groups={groups} onBack={() => setPage("more")} />}
+        {page === "groups" && <GroupsManager groups={groups} profiles={profiles} onBack={() => setPage("more")} />}
 
         {/* SHEETS */}
         {sheet?.type === "contribute" && <ContributeSheet event={sheet.event} userId={authUser!.id} personalObjs={personalObjs} onClose={() => setSheet(null)} onSubmit={handleContribute} />}
