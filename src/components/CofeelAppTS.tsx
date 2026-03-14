@@ -682,8 +682,13 @@ function MorePage({ user, notifications, profiles, groups, invitations, onMarkRe
 
         {/* MEMBERS MANAGEMENT */}
         {admin && (
-          <button className="btn bg" style={{ marginBottom: 14, width: "100%" }} onClick={onOpenMembers}>
+          <button className="btn bg" style={{ marginBottom: 8, width: "100%" }} onClick={onOpenMembers}>
             👥 Gérer les Membres
+          </button>
+        )}
+        {admin && (
+          <button className="btn bg" style={{ marginBottom: 14, width: "100%" }} onClick={onOpenGroups}>
+            🏘️ Gérer les Groupes
           </button>
         )}
 
