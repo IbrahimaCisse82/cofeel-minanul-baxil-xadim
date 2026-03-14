@@ -8,9 +8,11 @@ interface AuthContextType {
   session: Session | null;
   profile: ProfileWithRole | null;
   loading: boolean;
+  isDemo: boolean;
   sendOtp: (phone: string, password: string) => Promise<{ error: Error | null }>;
   verifyOtp: (phone: string, code: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
+  enterDemo: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
