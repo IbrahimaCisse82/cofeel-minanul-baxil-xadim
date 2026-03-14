@@ -221,20 +221,20 @@ export default function LoginPage() {
 
             <button
               className="btn link"
-              style={{ marginTop: 8, fontSize: 12, color: "var(--muted)" }}
-              disabled={submitting}
+              style={{ marginTop: 8, fontSize: 12, color: cooldown > 0 ? "var(--muted)" : "var(--gold)" }}
+              disabled={submitting || cooldown > 0}
               onClick={async () => {
                 setSubmitting(true);
                 setError("");
                 try {
                   const { error } = await sendOtp(fullPhone, password);
                   if (error) setError(error.message);
-                  else setOtpDigits(["", "", "", "", "", ""]);
+                  else { setOtpDigits(["", "", "", "", "", ""]); startCooldown(); }
                 } catch (e: any) { setError(e.message); }
                 setSubmitting(false);
               }}
             >
-              Renvoyer le code
+              {cooldown > 0 ? `Renvoyer le code (${cooldown}s)` : "Renvoyer le code"}
             </button>
           </>
         )}
