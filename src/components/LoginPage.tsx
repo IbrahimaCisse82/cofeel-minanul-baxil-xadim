@@ -243,7 +243,15 @@ export default function LoginPage() {
           L'inscription se fait uniquement par invitation.
         </div>
 
-        <div style={{ marginTop: 24, fontSize: 11, color: "var(--muted)", textAlign: "center" }}>
+        <button
+          className="btn bo"
+          onClick={enterDemo}
+          style={{ width: "100%", marginTop: 12, fontSize: 13, borderColor: "rgba(232,185,90,0.25)" }}
+        >
+          🎮 Mode Démo
+        </button>
+
+        <div style={{ marginTop: 16, fontSize: 11, color: "var(--muted)", textAlign: "center" }}>
           Cofeel Minanul Baxil Xadim © 2025 · v2.0
         </div>
       </div>
