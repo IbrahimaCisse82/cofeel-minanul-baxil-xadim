@@ -44,7 +44,7 @@ export default function LoginPage() {
       setFullPhone(fp);
       const { error } = await sendOtp(fp, password);
       if (error) { setError(error.message); }
-      else { setOtpStep(true); }
+      else { setOtpStep(true); startCooldown(); }
     } catch (e: any) {
       setError(e.message || "Erreur inconnue");
     }
