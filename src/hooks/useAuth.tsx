@@ -8,9 +8,11 @@ interface AuthContextType {
   session: Session | null;
   profile: ProfileWithRole | null;
   loading: boolean;
+  isDemo: boolean;
   sendOtp: (phone: string, password: string) => Promise<{ error: Error | null }>;
   verifyOtp: (phone: string, code: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
+  enterDemo: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -20,6 +22,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<ProfileWithRole | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isDemo, setIsDemo] = useState(false);
 
   const fetchProfile = useCallback(async (userId: string) => {
     const [profileRes, roleRes] = await Promise.all([
@@ -101,12 +104,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
+    if (isDemo) {
+      setIsDemo(false);
+      setUser(null);
+      setSession(null);
+      setProfile(null);
+      return;
+    }
     await supabase.auth.signOut();
     setProfile(null);
   };
 
+  const enterDemo = () => {
+    const demoUser = { id: "demo-user-id", email: "demo@cofeel.local" } as User;
+    const demoSession = { access_token: "demo", refresh_token: "demo", user: demoUser } as Session;
+    const demoProfile: ProfileWithRole = {
+      id: "demo-profile-id",
+      user_id: "demo-user-id",
+      name: "Utilisateur Démo",
+      email: "demo@cofeel.local",
+      phone: "+221770000000",
+      avatar: "UD",
+      active: true,
+      group_id: null,
+      daara_id: null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      role: "admin" as AppRole,
+    };
+    setUser(demoUser);
+    setSession(demoSession);
+    setProfile(demoProfile);
+    setIsDemo(true);
+    setLoading(false);
+  };
+
   return (
-    <AuthContext.Provider value={{ user, session, profile, loading, sendOtp, verifyOtp, signOut }}>
+    <AuthContext.Provider value={{ user, session, profile, loading, isDemo, sendOtp, verifyOtp, signOut, enterDemo }}>
       {children}
     </AuthContext.Provider>
   );
