@@ -313,9 +313,11 @@ export function useCreateDailyValidation() {
 // ══════════════════════════════════════════════════════════════════
 
 export function useInvitations() {
+  const { isDemo } = useAuth();
   return useQuery({
-    queryKey: ["invitations"],
+    queryKey: ["invitations", isDemo],
     queryFn: async () => {
+      if (isDemo) return DEMO_INVITATIONS;
       const { data, error } = await supabase
         .from("invitations")
         .select("*")
