@@ -213,9 +213,11 @@ export function useUpdateContribution() {
 // ══════════════════════════════════════════════════════════════════
 
 export function usePersonalObjectives() {
+  const { isDemo } = useAuth();
   return useQuery({
-    queryKey: ["personal_objectives"],
+    queryKey: ["personal_objectives", isDemo],
     queryFn: async () => {
+      if (isDemo) return DEMO_PERSONAL_OBJECTIVES;
       const { data, error } = await supabase.from("personal_objectives").select("*");
       if (error) throw error;
       return data as PersonalObjective[];
