@@ -1,5 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  DEMO_PROFILES, DEMO_GROUPS, DEMO_EVENTS, DEMO_CONTRIBUTIONS,
+  DEMO_PERSONAL_OBJECTIVES, DEMO_NOTIFICATIONS, DEMO_INVITATIONS,
+} from "@/data/demoData";
 import type {
   Profile, Group, EventRow, EventObjective, Contribution,
   PersonalObjective, Notification, DailyValidation,
@@ -12,9 +17,11 @@ import type {
 // ══════════════════════════════════════════════════════════════════
 
 export function useProfiles() {
+  const { isDemo } = useAuth();
   return useQuery({
-    queryKey: ["profiles"],
+    queryKey: ["profiles", isDemo],
     queryFn: async (): Promise<ProfileWithRole[]> => {
+      if (isDemo) return DEMO_PROFILES;
       const [profiles, roles] = await Promise.all([
         supabase.from("profiles").select("*").order("name"),
         supabase.from("user_roles").select("*"),
@@ -63,9 +70,11 @@ export function useUpdateUserRole() {
 // ══════════════════════════════════════════════════════════════════
 
 export function useGroups() {
+  const { isDemo } = useAuth();
   return useQuery({
-    queryKey: ["groups"],
+    queryKey: ["groups", isDemo],
     queryFn: async () => {
+      if (isDemo) return DEMO_GROUPS;
       const { data, error } = await supabase.from("groups").select("*").order("name");
       if (error) throw error;
       return data as Group[];
@@ -90,9 +99,11 @@ export function useCreateGroup() {
 // ══════════════════════════════════════════════════════════════════
 
 export function useEvents() {
+  const { isDemo } = useAuth();
   return useQuery({
-    queryKey: ["events"],
+    queryKey: ["events", isDemo],
     queryFn: async (): Promise<EventWithObjectives[]> => {
+      if (isDemo) return DEMO_EVENTS;
       const { data, error } = await supabase
         .from("events")
         .select("*, event_objectives(*), daily_validations(*)")
@@ -155,9 +166,11 @@ export function useSaveObjectives() {
 // ══════════════════════════════════════════════════════════════════
 
 export function useContributions() {
+  const { isDemo } = useAuth();
   return useQuery({
-    queryKey: ["contributions"],
+    queryKey: ["contributions", isDemo],
     queryFn: async () => {
+      if (isDemo) return DEMO_CONTRIBUTIONS;
       const { data, error } = await supabase
         .from("contributions")
         .select("*")
@@ -200,9 +213,11 @@ export function useUpdateContribution() {
 // ══════════════════════════════════════════════════════════════════
 
 export function usePersonalObjectives() {
+  const { isDemo } = useAuth();
   return useQuery({
-    queryKey: ["personal_objectives"],
+    queryKey: ["personal_objectives", isDemo],
     queryFn: async () => {
+      if (isDemo) return DEMO_PERSONAL_OBJECTIVES;
       const { data, error } = await supabase.from("personal_objectives").select("*");
       if (error) throw error;
       return data as PersonalObjective[];
@@ -238,10 +253,12 @@ export function useDeletePersonalObjective() {
 // ══════════════════════════════════════════════════════════════════
 
 export function useNotifications(userId?: string) {
+  const { isDemo } = useAuth();
   return useQuery({
-    queryKey: ["notifications", userId],
+    queryKey: ["notifications", userId, isDemo],
     enabled: !!userId,
     queryFn: async () => {
+      if (isDemo) return DEMO_NOTIFICATIONS;
       const { data, error } = await supabase
         .from("notifications")
         .select("*")
@@ -296,9 +313,11 @@ export function useCreateDailyValidation() {
 // ══════════════════════════════════════════════════════════════════
 
 export function useInvitations() {
+  const { isDemo } = useAuth();
   return useQuery({
-    queryKey: ["invitations"],
+    queryKey: ["invitations", isDemo],
     queryFn: async () => {
+      if (isDemo) return DEMO_INVITATIONS;
       const { data, error } = await supabase
         .from("invitations")
         .select("*")
