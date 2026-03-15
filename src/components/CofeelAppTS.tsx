@@ -853,7 +853,7 @@ function MorePage({ user, notifications, profiles, groups, invitations, onMarkRe
                 {invitations.slice(0, 10).map((inv: any) => (
                   <div key={inv.id} className="card cp2" style={{ marginBottom: 6, padding: "10px 12px" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <div>
+                      <div style={{ flex: 1 }}>
                         <div style={{ fontSize: 13, fontWeight: 700 }}>
                           {inv.name || "Sans nom"}{" "}
                           <span style={{ fontSize: 10, color: inv.used ? "var(--green)" : "var(--gold)", fontWeight: 600 }}>
@@ -861,19 +861,37 @@ function MorePage({ user, notifications, profiles, groups, invitations, onMarkRe
                           </span>
                         </div>
                         <div style={{ fontSize: 11, color: "var(--muted)" }}>
+                          {inv.phone && <span>{inv.phone} · </span>}
                           {ROLE_LABELS[inv.role as AppRole] || inv.role} · {relTime(inv.created_at)}
                         </div>
                       </div>
-                      {!inv.used && (
+                    </div>
+                    {!inv.used && (
+                      <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
                         <button
                           className="btn bo xs"
-                          style={{ fontSize: 11 }}
+                          style={{ fontSize: 10 }}
+                          disabled={sendingSmS === inv.token}
+                          onClick={() => inv.phone && sendSms(inv.phone, getInviteLink(inv.token), inv.name)}
+                        >
+                          {sendingSmS === inv.token ? "⏳" : smsSent === inv.phone ? "✓ Envoyé" : "📱 SMS"}
+                        </button>
+                        <button
+                          className="btn xs"
+                          style={{ fontSize: 10, background: "#25D366", color: "#fff", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 700, padding: "4px 10px" }}
+                          onClick={() => inv.phone && openWhatsApp(inv.phone, getInviteLink(inv.token), inv.name)}
+                        >
+                          💬 WhatsApp
+                        </button>
+                        <button
+                          className="btn bo xs"
+                          style={{ fontSize: 10 }}
                           onClick={() => copyLink(inv.token)}
                         >
                           {copiedToken === inv.token ? "✓ Copié!" : "📋 Copier"}
                         </button>
-                      )}
-                    </div>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
