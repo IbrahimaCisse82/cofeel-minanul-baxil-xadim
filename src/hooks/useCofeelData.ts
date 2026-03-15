@@ -1,5 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  DEMO_PROFILES, DEMO_GROUPS, DEMO_EVENTS, DEMO_CONTRIBUTIONS,
+  DEMO_PERSONAL_OBJECTIVES, DEMO_NOTIFICATIONS, DEMO_INVITATIONS,
+} from "@/data/demoData";
 import type {
   Profile, Group, EventRow, EventObjective, Contribution,
   PersonalObjective, Notification, DailyValidation,
