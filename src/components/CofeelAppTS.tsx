@@ -621,44 +621,121 @@ function MembersPage({ user, profiles, groups, onBack }: {
 // NOTIFICATIONS & INVITATIONS PAGE (More)
 // ══════════════════════════════════════════════════════════════════
 
+const INVITE_COUNTRIES = [
+  { flag: "🇸🇳", code: "+221", placeholder: "77 123 45 67" },
+  { flag: "🇫🇷", code: "+33", placeholder: "6 12 34 56 78" },
+] as const;
+
 function MorePage({ user, notifications, profiles, groups, invitations, onMarkRead, onSignOut, onCreateInvitation, onOpenMembers, onOpenGroups }: {
   user: ProfileWithRole; notifications: NotifType[]; profiles: ProfileWithRole[];
   groups: Group[]; invitations: any[];
   onMarkRead: (ids: string[]) => void; onSignOut: () => void;
-  onCreateInvitation: (inv: any) => void; onOpenMembers: () => void;
+  onCreateInvitation: (inv: any) => Promise<any> | void; onOpenMembers: () => void;
   onOpenGroups: () => void;
 }) {
   const [showInvite, setShowInvite] = useState(false);
   const [invRole, setInvRole] = useState<AppRole>("taloube");
   const [invGroupId, setInvGroupId] = useState("");
   const [invName, setInvName] = useState("");
+  const [invPhone, setInvPhone] = useState("");
+  const [invCountryIdx, setInvCountryIdx] = useState(0);
   const [copiedToken, setCopiedToken] = useState("");
+  const [sendingSmS, setSendingSms] = useState("");
+  const [smsSent, setSmsSent] = useState("");
+  const [creating, setCreating] = useState(false);
 
   const myN = notifications.sort((a, b) => b.created_at.localeCompare(a.created_at));
   const unread = myN.filter((n) => !n.read);
 
   const admin = isAdmin(user.role);
-  // Leaders: check if user is leader of any group
   const leaderGroups = groups.filter((g) => {
     const leaderProfile = profiles.find((p) => p.id === g.leader_id);
     return leaderProfile?.user_id === user.user_id;
   });
   const canInvite = admin || leaderGroups.length > 0;
 
-  const handleCreateInvite = () => {
-    onCreateInvitation({
-      role: invRole,
-      group_id: invGroupId || undefined,
-      created_by: user.user_id,
-      name: invName || undefined,
-    });
+  const getFullPhone = () => {
+    const digits = invPhone.replace(/\D/g, "");
+    return digits ? INVITE_COUNTRIES[invCountryIdx].code + digits : "";
+  };
+
+  const handleCreateInvite = async () => {
+    const fullPhone = getFullPhone();
+    if (!fullPhone) return;
+    setCreating(true);
+    try {
+      const result = await onCreateInvitation({
+        role: invRole,
+        group_id: invGroupId || undefined,
+        created_by: user.user_id,
+        name: invName || undefined,
+        phone: fullPhone,
+      });
+      // After creation, auto-send via SMS
+      if (result?.token) {
+        const link = getInviteLink(result.token);
+        await sendSms(fullPhone, link, invName);
+      }
+    } catch (e) {
+      console.error("Invitation error:", e);
+    }
     setInvName("");
+    setInvPhone("");
     setShowInvite(false);
+    setCreating(false);
+  };
+
+  const handleCreateAndWhatsApp = async () => {
+    const fullPhone = getFullPhone();
+    if (!fullPhone) return;
+    setCreating(true);
+    try {
+      const result = await onCreateInvitation({
+        role: invRole,
+        group_id: invGroupId || undefined,
+        created_by: user.user_id,
+        name: invName || undefined,
+        phone: fullPhone,
+      });
+      if (result?.token) {
+        const link = getInviteLink(result.token);
+        openWhatsApp(fullPhone, link, invName);
+      }
+    } catch (e) {
+      console.error("Invitation error:", e);
+    }
+    setInvName("");
+    setInvPhone("");
+    setShowInvite(false);
+    setCreating(false);
   };
 
   const getInviteLink = (token: string) => {
     const base = window.location.origin;
     return `${base}/invite?token=${token}`;
+  };
+
+  const sendSms = async (phone: string, link: string, name?: string) => {
+    setSendingSms(phone);
+    try {
+      const { supabase } = await import("@/integrations/supabase/client");
+      const res = await supabase.functions.invoke("send-invitation-sms", {
+        body: { phone, inviteLink: link, name },
+      });
+      if (res.error) throw res.error;
+      setSmsSent(phone);
+      setTimeout(() => setSmsSent(""), 3000);
+    } catch (e) {
+      console.error("SMS send error:", e);
+    }
+    setSendingSms("");
+  };
+
+  const openWhatsApp = (phone: string, link: string, name?: string) => {
+    const greeting = name ? `Salam ${name} !` : "Salam !";
+    const text = `${greeting}\nVous êtes invité(e) à rejoindre Cofeel. Cliquez sur ce lien pour vous inscrire :\n${link}`;
+    const url = `https://wa.me/${phone.replace("+", "")}?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank");
   };
 
   const copyLink = (token: string) => {
@@ -707,6 +784,33 @@ function MorePage({ user, notifications, profiles, groups, invitations, onMarkRe
                   <label className="fl">Nom (optionnel)</label>
                   <input className="fi" value={invName} onChange={(e) => setInvName(e.target.value)} placeholder="Nom du futur membre" />
                 </div>
+                <div className="fg">
+                  <label className="fl">Numéro de Téléphone *</label>
+                  <div style={{ display: "flex", alignItems: "center", gap: 0 }}>
+                    <button
+                      type="button"
+                      onClick={() => setInvCountryIdx((i) => (i + 1) % INVITE_COUNTRIES.length)}
+                      style={{
+                        display: "flex", alignItems: "center", gap: 4,
+                        padding: "0 10px", height: 40, background: "rgba(232,185,90,0.08)",
+                        border: "1px solid rgba(232,185,90,0.18)", borderRight: "none",
+                        borderRadius: "8px 0 0 8px", fontSize: 14, fontWeight: 600,
+                        color: "var(--gold)", whiteSpace: "nowrap", cursor: "pointer",
+                      }}
+                    >
+                      {INVITE_COUNTRIES[invCountryIdx].flag} {INVITE_COUNTRIES[invCountryIdx].code}
+                    </button>
+                    <input
+                      className="fi"
+                      type="tel"
+                      value={invPhone}
+                      onChange={(e) => setInvPhone(e.target.value)}
+                      placeholder={INVITE_COUNTRIES[invCountryIdx].placeholder}
+                      inputMode="numeric"
+                      style={{ borderRadius: "0 8px 8px 0", borderLeft: "none" }}
+                    />
+                  </div>
+                </div>
                 {admin && (
                   <div className="fg">
                     <label className="fl">Rôle</label>
@@ -726,10 +830,20 @@ function MorePage({ user, notifications, profiles, groups, invitations, onMarkRe
                     ))}
                   </select>
                 </div>
-                <div style={{ display: "flex", gap: 8 }}>
-                  <button className="btn bg sm" style={{ flex: 1 }} onClick={handleCreateInvite}>Créer le Lien</button>
-                  <button className="btn bo sm" onClick={() => setShowInvite(false)}>Annuler</button>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <button className="btn bg sm" style={{ flex: 1, minWidth: 120 }} disabled={!invPhone.trim() || creating} onClick={handleCreateInvite}>
+                    {creating ? "Envoi..." : "📱 Envoyer par SMS"}
+                  </button>
+                  <button
+                    className="btn sm" 
+                    style={{ flex: 1, minWidth: 120, background: "#25D366", color: "#fff", border: "none", fontWeight: 700, borderRadius: 10, cursor: "pointer" }}
+                    disabled={!invPhone.trim() || creating}
+                    onClick={handleCreateAndWhatsApp}
+                  >
+                    {creating ? "Envoi..." : "💬 Envoyer par WhatsApp"}
+                  </button>
                 </div>
+                <button className="btn bo sm" style={{ marginTop: 8, width: "100%" }} onClick={() => setShowInvite(false)}>Annuler</button>
               </div>
             )}
 
@@ -739,7 +853,7 @@ function MorePage({ user, notifications, profiles, groups, invitations, onMarkRe
                 {invitations.slice(0, 10).map((inv: any) => (
                   <div key={inv.id} className="card cp2" style={{ marginBottom: 6, padding: "10px 12px" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <div>
+                      <div style={{ flex: 1 }}>
                         <div style={{ fontSize: 13, fontWeight: 700 }}>
                           {inv.name || "Sans nom"}{" "}
                           <span style={{ fontSize: 10, color: inv.used ? "var(--green)" : "var(--gold)", fontWeight: 600 }}>
@@ -747,19 +861,37 @@ function MorePage({ user, notifications, profiles, groups, invitations, onMarkRe
                           </span>
                         </div>
                         <div style={{ fontSize: 11, color: "var(--muted)" }}>
+                          {inv.phone && <span>{inv.phone} · </span>}
                           {ROLE_LABELS[inv.role as AppRole] || inv.role} · {relTime(inv.created_at)}
                         </div>
                       </div>
-                      {!inv.used && (
+                    </div>
+                    {!inv.used && (
+                      <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
                         <button
                           className="btn bo xs"
-                          style={{ fontSize: 11 }}
+                          style={{ fontSize: 10 }}
+                          disabled={sendingSmS === inv.token}
+                          onClick={() => inv.phone && sendSms(inv.phone, getInviteLink(inv.token), inv.name)}
+                        >
+                          {sendingSmS === inv.token ? "⏳" : smsSent === inv.phone ? "✓ Envoyé" : "📱 SMS"}
+                        </button>
+                        <button
+                          className="btn xs"
+                          style={{ fontSize: 10, background: "#25D366", color: "#fff", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 700, padding: "4px 10px" }}
+                          onClick={() => inv.phone && openWhatsApp(inv.phone, getInviteLink(inv.token), inv.name)}
+                        >
+                          💬 WhatsApp
+                        </button>
+                        <button
+                          className="btn bo xs"
+                          style={{ fontSize: 10 }}
                           onClick={() => copyLink(inv.token)}
                         >
                           {copiedToken === inv.token ? "✓ Copié!" : "📋 Copier"}
                         </button>
-                      )}
-                    </div>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -915,7 +1047,7 @@ export default function CofeelApp() {
         {page === "events" && <EventsPage user={profile} events={events} profiles={profiles} setSheet={setSheet} onStatusChange={handleStatusChange} />}
         {page === "validate" && <ValidatePage user={profile} events={events} contributions={contributions} profiles={profiles} onValidate={handleValidate} onReject={handleReject} />}
         {page === "reports" && <ReportsPage profiles={profiles} events={events} contributions={contributions} />}
-        {page === "more" && <MorePage user={profile} notifications={notifications} profiles={profiles} groups={groups} invitations={invitations} onMarkRead={(ids) => markRead.mutate(ids)} onSignOut={signOut} onCreateInvitation={(inv) => createInvitation.mutate(inv)} onOpenMembers={() => setPage("members")} onOpenGroups={() => setPage("groups")} />}
+        {page === "more" && <MorePage user={profile} notifications={notifications} profiles={profiles} groups={groups} invitations={invitations} onMarkRead={(ids) => markRead.mutate(ids)} onSignOut={signOut} onCreateInvitation={(inv) => createInvitation.mutateAsync(inv)} onOpenMembers={() => setPage("members")} onOpenGroups={() => setPage("groups")} />}
         {page === "members" && <MembersPage user={profile} profiles={profiles} groups={groups} onBack={() => setPage("more")} />}
         {page === "groups" && <GroupsManager groups={groups} profiles={profiles} onBack={() => setPage("more")} />}
 
