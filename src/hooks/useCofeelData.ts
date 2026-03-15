@@ -166,9 +166,11 @@ export function useSaveObjectives() {
 // ══════════════════════════════════════════════════════════════════
 
 export function useContributions() {
+  const { isDemo } = useAuth();
   return useQuery({
-    queryKey: ["contributions"],
+    queryKey: ["contributions", isDemo],
     queryFn: async () => {
+      if (isDemo) return DEMO_CONTRIBUTIONS;
       const { data, error } = await supabase
         .from("contributions")
         .select("*")
