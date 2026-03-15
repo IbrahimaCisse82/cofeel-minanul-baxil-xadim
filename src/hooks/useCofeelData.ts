@@ -17,9 +17,11 @@ import type {
 // ══════════════════════════════════════════════════════════════════
 
 export function useProfiles() {
+  const { isDemo } = useAuth();
   return useQuery({
-    queryKey: ["profiles"],
+    queryKey: ["profiles", isDemo],
     queryFn: async (): Promise<ProfileWithRole[]> => {
+      if (isDemo) return DEMO_PROFILES;
       const [profiles, roles] = await Promise.all([
         supabase.from("profiles").select("*").order("name"),
         supabase.from("user_roles").select("*"),
