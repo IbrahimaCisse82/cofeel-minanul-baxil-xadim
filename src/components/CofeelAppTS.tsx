@@ -784,6 +784,33 @@ function MorePage({ user, notifications, profiles, groups, invitations, onMarkRe
                   <label className="fl">Nom (optionnel)</label>
                   <input className="fi" value={invName} onChange={(e) => setInvName(e.target.value)} placeholder="Nom du futur membre" />
                 </div>
+                <div className="fg">
+                  <label className="fl">Numéro de Téléphone *</label>
+                  <div style={{ display: "flex", alignItems: "center", gap: 0 }}>
+                    <button
+                      type="button"
+                      onClick={() => setInvCountryIdx((i) => (i + 1) % INVITE_COUNTRIES.length)}
+                      style={{
+                        display: "flex", alignItems: "center", gap: 4,
+                        padding: "0 10px", height: 40, background: "rgba(232,185,90,0.08)",
+                        border: "1px solid rgba(232,185,90,0.18)", borderRight: "none",
+                        borderRadius: "8px 0 0 8px", fontSize: 14, fontWeight: 600,
+                        color: "var(--gold)", whiteSpace: "nowrap", cursor: "pointer",
+                      }}
+                    >
+                      {INVITE_COUNTRIES[invCountryIdx].flag} {INVITE_COUNTRIES[invCountryIdx].code}
+                    </button>
+                    <input
+                      className="fi"
+                      type="tel"
+                      value={invPhone}
+                      onChange={(e) => setInvPhone(e.target.value)}
+                      placeholder={INVITE_COUNTRIES[invCountryIdx].placeholder}
+                      inputMode="numeric"
+                      style={{ borderRadius: "0 8px 8px 0", borderLeft: "none" }}
+                    />
+                  </div>
+                </div>
                 {admin && (
                   <div className="fg">
                     <label className="fl">Rôle</label>
@@ -803,10 +830,20 @@ function MorePage({ user, notifications, profiles, groups, invitations, onMarkRe
                     ))}
                   </select>
                 </div>
-                <div style={{ display: "flex", gap: 8 }}>
-                  <button className="btn bg sm" style={{ flex: 1 }} onClick={handleCreateInvite}>Créer le Lien</button>
-                  <button className="btn bo sm" onClick={() => setShowInvite(false)}>Annuler</button>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <button className="btn bg sm" style={{ flex: 1, minWidth: 120 }} disabled={!invPhone.trim() || creating} onClick={handleCreateInvite}>
+                    {creating ? "Envoi..." : "📱 Envoyer par SMS"}
+                  </button>
+                  <button
+                    className="btn sm" 
+                    style={{ flex: 1, minWidth: 120, background: "#25D366", color: "#fff", border: "none", fontWeight: 700, borderRadius: 10, cursor: "pointer" }}
+                    disabled={!invPhone.trim() || creating}
+                    onClick={handleCreateAndWhatsApp}
+                  >
+                    {creating ? "Envoi..." : "💬 Envoyer par WhatsApp"}
+                  </button>
                 </div>
+                <button className="btn bo sm" style={{ marginTop: 8, width: "100%" }} onClick={() => setShowInvite(false)}>Annuler</button>
               </div>
             )}
 
