@@ -99,9 +99,11 @@ export function useCreateGroup() {
 // ══════════════════════════════════════════════════════════════════
 
 export function useEvents() {
+  const { isDemo } = useAuth();
   return useQuery({
-    queryKey: ["events"],
+    queryKey: ["events", isDemo],
     queryFn: async (): Promise<EventWithObjectives[]> => {
+      if (isDemo) return DEMO_EVENTS;
       const { data, error } = await supabase
         .from("events")
         .select("*, event_objectives(*), daily_validations(*)")
