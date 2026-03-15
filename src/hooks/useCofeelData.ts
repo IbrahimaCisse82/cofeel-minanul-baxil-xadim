@@ -70,9 +70,11 @@ export function useUpdateUserRole() {
 // ══════════════════════════════════════════════════════════════════
 
 export function useGroups() {
+  const { isDemo } = useAuth();
   return useQuery({
-    queryKey: ["groups"],
+    queryKey: ["groups", isDemo],
     queryFn: async () => {
+      if (isDemo) return DEMO_GROUPS;
       const { data, error } = await supabase.from("groups").select("*").order("name");
       if (error) throw error;
       return data as Group[];
