@@ -253,10 +253,12 @@ export function useDeletePersonalObjective() {
 // ══════════════════════════════════════════════════════════════════
 
 export function useNotifications(userId?: string) {
+  const { isDemo } = useAuth();
   return useQuery({
-    queryKey: ["notifications", userId],
+    queryKey: ["notifications", userId, isDemo],
     enabled: !!userId,
     queryFn: async () => {
+      if (isDemo) return DEMO_NOTIFICATIONS;
       const { data, error } = await supabase
         .from("notifications")
         .select("*")
