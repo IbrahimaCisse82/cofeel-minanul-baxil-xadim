@@ -621,44 +621,121 @@ function MembersPage({ user, profiles, groups, onBack }: {
 // NOTIFICATIONS & INVITATIONS PAGE (More)
 // ══════════════════════════════════════════════════════════════════
 
+const INVITE_COUNTRIES = [
+  { flag: "🇸🇳", code: "+221", placeholder: "77 123 45 67" },
+  { flag: "🇫🇷", code: "+33", placeholder: "6 12 34 56 78" },
+] as const;
+
 function MorePage({ user, notifications, profiles, groups, invitations, onMarkRead, onSignOut, onCreateInvitation, onOpenMembers, onOpenGroups }: {
   user: ProfileWithRole; notifications: NotifType[]; profiles: ProfileWithRole[];
   groups: Group[]; invitations: any[];
   onMarkRead: (ids: string[]) => void; onSignOut: () => void;
-  onCreateInvitation: (inv: any) => void; onOpenMembers: () => void;
+  onCreateInvitation: (inv: any) => Promise<any> | void; onOpenMembers: () => void;
   onOpenGroups: () => void;
 }) {
   const [showInvite, setShowInvite] = useState(false);
   const [invRole, setInvRole] = useState<AppRole>("taloube");
   const [invGroupId, setInvGroupId] = useState("");
   const [invName, setInvName] = useState("");
+  const [invPhone, setInvPhone] = useState("");
+  const [invCountryIdx, setInvCountryIdx] = useState(0);
   const [copiedToken, setCopiedToken] = useState("");
+  const [sendingSmS, setSendingSms] = useState("");
+  const [smsSent, setSmsSent] = useState("");
+  const [creating, setCreating] = useState(false);
 
   const myN = notifications.sort((a, b) => b.created_at.localeCompare(a.created_at));
   const unread = myN.filter((n) => !n.read);
 
   const admin = isAdmin(user.role);
-  // Leaders: check if user is leader of any group
   const leaderGroups = groups.filter((g) => {
     const leaderProfile = profiles.find((p) => p.id === g.leader_id);
     return leaderProfile?.user_id === user.user_id;
   });
   const canInvite = admin || leaderGroups.length > 0;
 
-  const handleCreateInvite = () => {
-    onCreateInvitation({
-      role: invRole,
-      group_id: invGroupId || undefined,
-      created_by: user.user_id,
-      name: invName || undefined,
-    });
+  const getFullPhone = () => {
+    const digits = invPhone.replace(/\D/g, "");
+    return digits ? INVITE_COUNTRIES[invCountryIdx].code + digits : "";
+  };
+
+  const handleCreateInvite = async () => {
+    const fullPhone = getFullPhone();
+    if (!fullPhone) return;
+    setCreating(true);
+    try {
+      const result = await onCreateInvitation({
+        role: invRole,
+        group_id: invGroupId || undefined,
+        created_by: user.user_id,
+        name: invName || undefined,
+        phone: fullPhone,
+      });
+      // After creation, auto-send via SMS
+      if (result?.token) {
+        const link = getInviteLink(result.token);
+        await sendSms(fullPhone, link, invName);
+      }
+    } catch (e) {
+      console.error("Invitation error:", e);
+    }
     setInvName("");
+    setInvPhone("");
     setShowInvite(false);
+    setCreating(false);
+  };
+
+  const handleCreateAndWhatsApp = async () => {
+    const fullPhone = getFullPhone();
+    if (!fullPhone) return;
+    setCreating(true);
+    try {
+      const result = await onCreateInvitation({
+        role: invRole,
+        group_id: invGroupId || undefined,
+        created_by: user.user_id,
+        name: invName || undefined,
+        phone: fullPhone,
+      });
+      if (result?.token) {
+        const link = getInviteLink(result.token);
+        openWhatsApp(fullPhone, link, invName);
+      }
+    } catch (e) {
+      console.error("Invitation error:", e);
+    }
+    setInvName("");
+    setInvPhone("");
+    setShowInvite(false);
+    setCreating(false);
   };
 
   const getInviteLink = (token: string) => {
     const base = window.location.origin;
     return `${base}/invite?token=${token}`;
+  };
+
+  const sendSms = async (phone: string, link: string, name?: string) => {
+    setSendingSms(phone);
+    try {
+      const { supabase } = await import("@/integrations/supabase/client");
+      const res = await supabase.functions.invoke("send-invitation-sms", {
+        body: { phone, inviteLink: link, name },
+      });
+      if (res.error) throw res.error;
+      setSmsSent(phone);
+      setTimeout(() => setSmsSent(""), 3000);
+    } catch (e) {
+      console.error("SMS send error:", e);
+    }
+    setSendingSms("");
+  };
+
+  const openWhatsApp = (phone: string, link: string, name?: string) => {
+    const greeting = name ? `Salam ${name} !` : "Salam !";
+    const text = `${greeting}\nVous êtes invité(e) à rejoindre Cofeel. Cliquez sur ce lien pour vous inscrire :\n${link}`;
+    const url = `https://wa.me/${phone.replace("+", "")}?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank");
   };
 
   const copyLink = (token: string) => {
