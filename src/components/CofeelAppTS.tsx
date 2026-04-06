@@ -19,6 +19,9 @@ import {
 import GroupsManager from "./GroupsManager";
 import ReportsPage from "./ReportsPage";
 import DailyValidationForm from "./DailyValidationForm";
+import ProfilePage from "./ProfilePage";
+import { ContributionEvolutionChart, PaymentMethodChart, GoalsProgressChart } from "./DashboardCharts";
+import { useTheme, ThemeToggleButton } from "./ThemeToggle";
 import "./cofeel.css";
 
 // ══════════════════════════════════════════════════════════════════
@@ -171,6 +174,11 @@ function Home({ user, profile, events, contributions, personalObjs, setSheet }: 
             })
           }
         </div>
+
+        {/* DASHBOARD CHARTS */}
+        <ContributionEvolutionChart contributions={contributions} />
+        <PaymentMethodChart contributions={contributions} />
+        <GoalsProgressChart events={events} personalObjs={personalObjs} contributions={contributions} userId={user.user_id} />
 
         <div style={{ marginBottom: 14 }}>
           <div className="sech"><span className="sect">Mes Contributions Récentes</span></div>
@@ -936,6 +944,7 @@ export default function CofeelApp() {
   const { user: authUser, profile, signOut, isDemo } = useAuth();
   const [page, setPage] = useState("home");
   const [sheet, setSheet] = useState<any>(null);
+  const { theme, toggleTheme } = useTheme();
 
   const { data: profiles = [] } = useProfiles();
   const { data: groups = [] } = useGroups();
@@ -969,7 +978,7 @@ export default function CofeelApp() {
     return false;
   }).length;
 
-  const PAGES: Record<string, string> = { home: "Accueil", events: "Événements", validate: "Validation", reports: "Rapports", more: "Menu", members: "Membres", groups: "Groupes" };
+  const PAGES: Record<string, string> = { home: "Accueil", events: "Événements", validate: "Validation", reports: "Rapports", more: "Menu", members: "Membres", groups: "Groupes", profile: "Mon Profil" };
   const NAV = [
     { id: "home", ic: "🏠", lb: "Accueil", badge: 0 },
     { id: "events", ic: "🎯", lb: "Évènements", badge: 0 },
@@ -1032,7 +1041,8 @@ export default function CofeelApp() {
             : <span className="tb-title">{PAGES[page]}</span>
           }
           <div className="tbr">
-            <div className="upill" onClick={() => setPage("more")}>
+            <ThemeToggleButton theme={theme} onToggle={toggleTheme} />
+            <div className="upill" onClick={() => setPage("profile")}>
               <Av init={profile.avatar} color={ROLE_COLORS[profile.role]} size={26} />
               <span className="upill-n">{profile.name.split(" ")[0]}</span>
             </div>
@@ -1050,6 +1060,7 @@ export default function CofeelApp() {
         {page === "more" && <MorePage user={profile} notifications={notifications} profiles={profiles} groups={groups} invitations={invitations} onMarkRead={(ids) => markRead.mutate(ids)} onSignOut={signOut} onCreateInvitation={(inv) => createInvitation.mutateAsync(inv)} onOpenMembers={() => setPage("members")} onOpenGroups={() => setPage("groups")} />}
         {page === "members" && <MembersPage user={profile} profiles={profiles} groups={groups} onBack={() => setPage("more")} />}
         {page === "groups" && <GroupsManager groups={groups} profiles={profiles} onBack={() => setPage("more")} />}
+        {page === "profile" && <ProfilePage user={profile} onBack={() => setPage("home")} />}
 
         {/* SHEETS */}
         {sheet?.type === "contribute" && <ContributeSheet event={sheet.event} userId={authUser!.id} personalObjs={personalObjs} onClose={() => setSheet(null)} onSubmit={handleContribute} />}

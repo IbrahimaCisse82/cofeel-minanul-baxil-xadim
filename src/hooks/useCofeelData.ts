@@ -43,7 +43,7 @@ export function useProfiles() {
 export function useUpdateProfile() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, ...updates }: { id: string; active?: boolean; name?: string }) => {
+    mutationFn: async ({ id, ...updates }: { id: string; active?: boolean; name?: string; phone?: string; avatar?: string }) => {
       const { error } = await supabase.from("profiles").update(updates).eq("id", id);
       if (error) throw error;
     },
