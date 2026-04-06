@@ -5,7 +5,7 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
+  :root, [data-theme="dark"] {
     --background: 222 50% 4%;
     --foreground: 230 100% 96%;
     --card: 220 40% 8%;
@@ -34,6 +34,37 @@
     --sidebar-accent-foreground: 230 100% 96%;
     --sidebar-border: 213 30% 22%;
     --sidebar-ring: 40 65% 50%;
+  }
+
+  [data-theme="light"] {
+    --background: 36 30% 95%;
+    --foreground: 222 30% 12%;
+    --card: 36 20% 98%;
+    --card-foreground: 222 30% 12%;
+    --popover: 36 20% 98%;
+    --popover-foreground: 222 30% 12%;
+    --primary: 40 65% 45%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 36 15% 90%;
+    --secondary-foreground: 222 30% 12%;
+    --muted: 36 15% 90%;
+    --muted-foreground: 213 15% 45%;
+    --accent: 40 65% 45%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 36 15% 82%;
+    --input: 36 15% 82%;
+    --ring: 40 65% 45%;
+    --radius: 0.875rem;
+    --sidebar-background: 36 20% 98%;
+    --sidebar-foreground: 222 30% 12%;
+    --sidebar-primary: 40 65% 45%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 36 15% 90%;
+    --sidebar-accent-foreground: 222 30% 12%;
+    --sidebar-border: 36 15% 82%;
+    --sidebar-ring: 40 65% 45%;
   }
 }
 
