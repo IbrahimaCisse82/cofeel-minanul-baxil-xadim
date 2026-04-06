@@ -944,6 +944,7 @@ export default function CofeelApp() {
   const { user: authUser, profile, signOut, isDemo } = useAuth();
   const [page, setPage] = useState("home");
   const [sheet, setSheet] = useState<any>(null);
+  const { theme, toggleTheme } = useTheme();
 
   const { data: profiles = [] } = useProfiles();
   const { data: groups = [] } = useGroups();
