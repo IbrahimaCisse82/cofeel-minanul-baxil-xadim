@@ -175,6 +175,11 @@ function Home({ user, profile, events, contributions, personalObjs, setSheet }: 
           }
         </div>
 
+        {/* DASHBOARD CHARTS */}
+        <ContributionEvolutionChart contributions={contributions} />
+        <PaymentMethodChart contributions={contributions} />
+        <GoalsProgressChart events={events} personalObjs={personalObjs} contributions={contributions} userId={user.user_id} />
+
         <div style={{ marginBottom: 14 }}>
           <div className="sech"><span className="sect">Mes Contributions Récentes</span></div>
           <div className="card cp2">
