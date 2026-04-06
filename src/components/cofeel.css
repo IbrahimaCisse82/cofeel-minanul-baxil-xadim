@@ -1,6 +1,6 @@
 /* Cofeel Minanul Baxil Xadim — App Styles */
 
-:root {
+:root, [data-theme="dark"] {
   --bg: #06080F;
   --s1: #0F1525;
   --s2: #162034;
@@ -25,6 +25,34 @@
   --text: #EEF2FF;
   --sub: #8BA4C8;
   --muted: #4E6585;
+  --r: 14px;
+}
+
+[data-theme="light"] {
+  --bg: #F5F0E8;
+  --s1: #FFFFFF;
+  --s2: #FBF8F3;
+  --s3: #F0EBE2;
+  --bd: #E0D6C8;
+  --bd2: #D4C9B8;
+  --gold: #A07828;
+  --goldL: #B8902E;
+  --goldG: rgba(160,120,40,0.1);
+  --goldB: rgba(160,120,40,0.25);
+  --green: #16A34A;
+  --greenG: rgba(22,163,74,0.1);
+  --greenB: rgba(22,163,74,0.2);
+  --red: #DC2626;
+  --redG: rgba(220,38,38,0.08);
+  --redB: rgba(220,38,38,0.2);
+  --blue: #2563EB;
+  --blueG: rgba(37,99,235,0.08);
+  --blueB: rgba(37,99,235,0.2);
+  --purple: #7C3AED;
+  --purpleG: rgba(124,58,237,0.08);
+  --text: #1A1A2E;
+  --sub: #4A5568;
+  --muted: #8896A6;
   --r: 14px;
 }
 
