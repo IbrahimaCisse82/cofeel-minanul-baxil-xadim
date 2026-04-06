@@ -19,6 +19,9 @@ import {
 import GroupsManager from "./GroupsManager";
 import ReportsPage from "./ReportsPage";
 import DailyValidationForm from "./DailyValidationForm";
+import ProfilePage from "./ProfilePage";
+import { ContributionEvolutionChart, PaymentMethodChart, GoalsProgressChart } from "./DashboardCharts";
+import { useTheme, ThemeToggleButton } from "./ThemeToggle";
 import "./cofeel.css";
 
 // ══════════════════════════════════════════════════════════════════
