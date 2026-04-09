@@ -58,7 +58,7 @@ export const DEMO_EVENTS: EventWithObjectives[] = [
     ],
   },
   {
-    id: "e2", title: "Projet Mosquée Dakar", description: "Construction nouvelle mosquée", start_date: dateAgo(60), end_date: dateAgo(-60), status: "active", manager_id: "p1", collector_id: "p7", supervisor_id: "p2", created_by: "demo-user-id", total_collected: 3_250_000, created_at: daysAgo(60), updated_at: now,
+    id: "e2", title: "Projet Mosquée Dakar", description: "Construction nouvelle mosquée", start_date: dateAgo(60), end_date: dateAgo(-60), status: "active", manager_id: "p1", collector_id: "p7", supervisor_id: "p2b", created_by: "demo-user-id", total_collected: 3_250_000, created_at: daysAgo(60), updated_at: now,
     event_objectives: [
       { id: "eo4", event_id: "e2", title: "Matériaux de construction", target_amount: 5_000_000, collected: 2_800_000, created_at: daysAgo(60), updated_at: now },
       { id: "eo5", event_id: "e2", title: "Main d'œuvre", target_amount: 2_000_000, collected: 450_000, created_at: daysAgo(60), updated_at: now },
