@@ -108,7 +108,8 @@ export const DEMO_CONTRIBUTIONS: Contribution[] = [
 export const DEMO_PERSONAL_OBJECTIVES: PersonalObjective[] = [
   { id: "po1", user_id: "demo-user-id", event_id: "e1", title: "Contribuer 200 000 F", target_amount: 200_000, note: "Objectif personnel Gamou", created_at: daysAgo(20), updated_at: now },
   { id: "po2", user_id: "demo-user-id", event_id: "e2", title: "Contribuer 500 000 F", target_amount: 500_000, note: "Pour la mosquée", created_at: daysAgo(50), updated_at: now },
-  { id: "po3", user_id: "u2", event_id: "e1", title: "100 000 F", target_amount: 100_000, note: null, created_at: daysAgo(15), updated_at: now },
+  { id: "po3", user_id: "demo-dieuwrigne", event_id: "e1", title: "100 000 F", target_amount: 100_000, note: null, created_at: daysAgo(15), updated_at: now },
+  { id: "po4", user_id: "demo-taloube", event_id: "e1", title: "50 000 F pour Gamou", target_amount: 50_000, note: "Mon objectif", created_at: daysAgo(10), updated_at: now },
 ];
 
 // ── NOTIFICATIONS ──
