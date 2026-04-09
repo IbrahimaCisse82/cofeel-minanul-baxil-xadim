@@ -116,22 +116,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setProfile(null);
   };
 
-  const enterDemo = () => {
-    const demoUser = { id: "demo-user-id", email: "demo@cofeel.local" } as User;
+  const enterDemo = (role: AppRole = "admin") => {
+    const account = DEMO_ACCOUNTS.find((a) => a.role === role) || DEMO_ACCOUNTS[0];
+    const demoUser = { id: account.userId, email: `${account.userId}@cofeel.local` } as User;
     const demoSession = { access_token: "demo", refresh_token: "demo", user: demoUser } as Session;
     const demoProfile: ProfileWithRole = {
-      id: "demo-profile-id",
-      user_id: "demo-user-id",
-      name: "Utilisateur Démo",
-      email: "demo@cofeel.local",
+      id: account.profileId,
+      user_id: account.userId,
+      name: account.name,
+      email: `${account.userId}@cofeel.local`,
       phone: "+221770000000",
-      avatar: "UD",
+      avatar: account.avatar,
       active: true,
       group_id: null,
       daara_id: null,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
-      role: "admin" as AppRole,
+      role: account.role,
     };
     setUser(demoUser);
     setSession(demoSession);
