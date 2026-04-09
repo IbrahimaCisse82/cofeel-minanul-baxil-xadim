@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, useCallback, type React
 import { supabase } from "@/integrations/supabase/client";
 import type { User, Session } from "@supabase/supabase-js";
 import type { ProfileWithRole, AppRole } from "@/types/cofeel";
+import { DEMO_ACCOUNTS } from "@/data/demoData";
 
 interface AuthContextType {
   user: User | null;
