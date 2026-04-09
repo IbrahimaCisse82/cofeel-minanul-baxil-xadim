@@ -10,14 +10,29 @@ const dateAgo = (n: number) => daysAgo(n).split("T")[0];
 
 // ── PROFILES ──
 export const DEMO_PROFILES: ProfileWithRole[] = [
-  { id: "p1", user_id: "demo-user-id", name: "Utilisateur Démo", email: "demo@cofeel.local", phone: "+221770000000", avatar: "UD", active: true, group_id: "g1", daara_id: null, created_at: daysAgo(90), updated_at: now, role: "admin" },
-  { id: "p2", user_id: "u2", name: "Moussa Diop", email: "moussa@cofeel.local", phone: "+221771234567", avatar: "MD", active: true, group_id: "g1", daara_id: "g3", created_at: daysAgo(60), updated_at: now, role: "dieuwrigne" },
-  { id: "p3", user_id: "u3", name: "Fatou Ndiaye", email: "fatou@cofeel.local", phone: "+221772345678", avatar: "FN", active: true, group_id: "g1", daara_id: "g3", created_at: daysAgo(55), updated_at: now, role: "taloube" },
-  { id: "p4", user_id: "u4", name: "Ibrahima Fall", email: "ibra@cofeel.local", phone: "+221773456789", avatar: "IF", active: true, group_id: "g2", daara_id: null, created_at: daysAgo(45), updated_at: now, role: "dieuwrigne_pilote" },
+  { id: "p1", user_id: "demo-user-id", name: "Serigne Modou Kara", email: "kara@cofeel.local", phone: "+221770000000", avatar: "SK", active: true, group_id: "g1", daara_id: null, created_at: daysAgo(90), updated_at: now, role: "super_admin" },
+  { id: "p1b", user_id: "demo-admin", name: "Abdou Aziz Ndiaye", email: "aziz@cofeel.local", phone: "+221770000001", avatar: "AN", active: true, group_id: "g1", daara_id: null, created_at: daysAgo(88), updated_at: now, role: "admin" },
+  { id: "p2", user_id: "demo-dieuwrigne-u", name: "Sokhna Aïda Diop", email: "aida@cofeel.local", phone: "+221771234567", avatar: "SD", active: true, group_id: "g1", daara_id: "g3", created_at: daysAgo(60), updated_at: now, role: "dieuwrigne_universelle" },
+  { id: "p7", user_id: "demo-dieuwrigne-d", name: "Aissatou Diallo", email: "aissatou@cofeel.local", phone: "+221776789012", avatar: "AD", active: true, group_id: "g2", daara_id: "g4", created_at: daysAgo(30), updated_at: now, role: "dieuwrigne_dynamique" },
+  { id: "p4", user_id: "demo-dieuwrigne-p", name: "Ibrahima Fall", email: "ibra@cofeel.local", phone: "+221773456789", avatar: "IF", active: true, group_id: "g2", daara_id: null, created_at: daysAgo(45), updated_at: now, role: "dieuwrigne_pilote" },
+  { id: "p9", user_id: "demo-dieuwrigne-pv", name: "Mame Diarra Seck", email: "diarra@cofeel.local", phone: "+221779001122", avatar: "MS", active: true, group_id: "g1", daara_id: "g3", created_at: daysAgo(35), updated_at: now, role: "dieuwrigne_polyvant" },
+  { id: "p2b", user_id: "demo-dieuwrigne", name: "Moussa Diop", email: "moussa@cofeel.local", phone: "+221771234568", avatar: "MD", active: true, group_id: "g1", daara_id: "g3", created_at: daysAgo(60), updated_at: now, role: "dieuwrigne" },
+  { id: "p3", user_id: "demo-taloube", name: "Fatou Ndiaye", email: "fatou@cofeel.local", phone: "+221772345678", avatar: "FN", active: true, group_id: "g1", daara_id: "g3", created_at: daysAgo(55), updated_at: now, role: "taloube" },
   { id: "p5", user_id: "u5", name: "Aminata Sow", email: "aminata@cofeel.local", phone: "+221774567890", avatar: "AS", active: true, group_id: "g2", daara_id: "g4", created_at: daysAgo(40), updated_at: now, role: "taloube" },
   { id: "p6", user_id: "u6", name: "Ousmane Ba", email: "ousmane@cofeel.local", phone: "+221775678901", avatar: "OB", active: false, group_id: "g1", daara_id: null, created_at: daysAgo(80), updated_at: now, role: "taloube" },
-  { id: "p7", user_id: "u7", name: "Aissatou Diallo", email: "aissatou@cofeel.local", phone: "+221776789012", avatar: "AD", active: true, group_id: "g2", daara_id: "g4", created_at: daysAgo(30), updated_at: now, role: "dieuwrigne_dynamique" },
   { id: "p8", user_id: "u8", name: "Cheikh Mbaye", email: "cheikh@cofeel.local", phone: "+221777890123", avatar: "CM", active: true, group_id: "g1", daara_id: "g3", created_at: daysAgo(25), updated_at: now, role: "taloube" },
+];
+
+// Map of demo account user_ids per role for role-switching
+export const DEMO_ACCOUNTS: { userId: string; profileId: string; role: AppRole; name: string; avatar: string }[] = [
+  { userId: "demo-user-id", profileId: "p1", role: "super_admin", name: "Serigne Modou Kara", avatar: "SK" },
+  { userId: "demo-admin", profileId: "p1b", role: "admin", name: "Abdou Aziz Ndiaye", avatar: "AN" },
+  { userId: "demo-dieuwrigne-u", profileId: "p2", role: "dieuwrigne_universelle", name: "Sokhna Aïda Diop", avatar: "SD" },
+  { userId: "demo-dieuwrigne-d", profileId: "p7", role: "dieuwrigne_dynamique", name: "Aissatou Diallo", avatar: "AD" },
+  { userId: "demo-dieuwrigne-p", profileId: "p4", role: "dieuwrigne_pilote", name: "Ibrahima Fall", avatar: "IF" },
+  { userId: "demo-dieuwrigne-pv", profileId: "p9", role: "dieuwrigne_polyvant", name: "Mame Diarra Seck", avatar: "MS" },
+  { userId: "demo-dieuwrigne", profileId: "p2b", role: "dieuwrigne", name: "Moussa Diop", avatar: "MD" },
+  { userId: "demo-taloube", profileId: "p3", role: "taloube", name: "Fatou Ndiaye", avatar: "FN" },
 ];
 
 // ── GROUPS ──
