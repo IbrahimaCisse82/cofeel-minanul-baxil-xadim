@@ -46,7 +46,7 @@ export const DEMO_GROUPS: Group[] = [
 // ── EVENTS ──
 export const DEMO_EVENTS: EventWithObjectives[] = [
   {
-    id: "e1", title: "Collecte Gamou 2026", description: "Grande collecte annuelle pour le Gamou", start_date: dateAgo(30), end_date: dateAgo(-30), status: "active", manager_id: "p1", collector_id: "p2", supervisor_id: "p4", created_by: "demo-user-id", total_collected: 1_875_000, created_at: daysAgo(30), updated_at: now,
+    id: "e1", title: "Collecte Gamou 2026", description: "Grande collecte annuelle pour le Gamou", start_date: dateAgo(30), end_date: dateAgo(-30), status: "active", manager_id: "p1", collector_id: "p2b", supervisor_id: "p4", created_by: "demo-user-id", total_collected: 1_875_000, created_at: daysAgo(30), updated_at: now,
     event_objectives: [
       { id: "eo1", event_id: "e1", title: "Transport délégation", target_amount: 1_000_000, collected: 750_000, created_at: daysAgo(30), updated_at: now },
       { id: "eo2", event_id: "e1", title: "Hébergement", target_amount: 500_000, collected: 425_000, created_at: daysAgo(30), updated_at: now },
