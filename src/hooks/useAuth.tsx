@@ -13,7 +13,7 @@ interface AuthContextType {
   sendOtp: (phone: string, password: string) => Promise<{ error: Error | null }>;
   verifyOtp: (phone: string, code: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
-  enterDemo: () => void;
+  enterDemo: (role?: AppRole) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
