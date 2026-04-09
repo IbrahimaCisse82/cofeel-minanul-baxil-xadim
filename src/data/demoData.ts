@@ -66,7 +66,7 @@ export const DEMO_EVENTS: EventWithObjectives[] = [
     daily_validations: [],
   },
   {
-    id: "e3", title: "Magal 2025", description: "Collecte pour le Magal passé", start_date: dateAgo(120), end_date: dateAgo(90), status: "closed", manager_id: "p1", collector_id: "p2", supervisor_id: "p4", created_by: "demo-user-id", total_collected: 2_100_000, created_at: daysAgo(120), updated_at: daysAgo(90),
+    id: "e3", title: "Magal 2025", description: "Collecte pour le Magal passé", start_date: dateAgo(120), end_date: dateAgo(90), status: "closed", manager_id: "p1", collector_id: "p2b", supervisor_id: "p4", created_by: "demo-user-id", total_collected: 2_100_000, created_at: daysAgo(120), updated_at: daysAgo(90),
     event_objectives: [
       { id: "eo6", event_id: "e3", title: "Logistique", target_amount: 2_500_000, collected: 2_100_000, created_at: daysAgo(120), updated_at: daysAgo(90) },
     ],
