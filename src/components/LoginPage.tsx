@@ -245,13 +245,36 @@ export default function LoginPage() {
           L'inscription se fait uniquement par invitation.
         </div>
 
-        <button
-          className="btn bo"
-          onClick={enterDemo}
-          style={{ width: "100%", marginTop: 12, fontSize: 13, borderColor: "rgba(232,185,90,0.25)" }}
-        >
-          🎮 Mode Démo
-        </button>
+        <div style={{ marginTop: 16, borderTop: "1px solid rgba(232,185,90,0.15)", paddingTop: 16 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "var(--gold)", textAlign: "center", marginBottom: 10, letterSpacing: 0.5 }}>
+            🎮 MODE DÉMO — Choisir un rôle
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+            {DEMO_ACCOUNTS.map((acc) => (
+              <button
+                key={acc.role}
+                className="btn bo"
+                onClick={() => enterDemo(acc.role)}
+                style={{
+                  fontSize: 11, padding: "6px 8px",
+                  borderColor: ROLE_COLORS[acc.role] + "44",
+                  color: ROLE_COLORS[acc.role],
+                  textAlign: "left",
+                  display: "flex", alignItems: "center", gap: 6,
+                }}
+              >
+                <span style={{
+                  width: 24, height: 24, borderRadius: "50%", fontSize: 9, fontWeight: 800,
+                  background: ROLE_COLORS[acc.role] + "22", display: "flex", alignItems: "center", justifyContent: "center",
+                }}>{acc.avatar}</span>
+                <span style={{ lineHeight: 1.2 }}>
+                  <div style={{ fontWeight: 700 }}>{ROLE_LABELS[acc.role].split(" ")[0]}</div>
+                  <div style={{ fontSize: 9, opacity: 0.7 }}>{acc.name.split(" ")[0]}</div>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div style={{ marginTop: 16, fontSize: 11, color: "var(--muted)", textAlign: "center" }}>
           Cofeel Minanul Baxil Xadim © 2025 · v2.0
