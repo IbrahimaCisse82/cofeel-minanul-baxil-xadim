@@ -22,6 +22,7 @@ import DailyValidationForm from "./DailyValidationForm";
 import ProfilePage from "./ProfilePage";
 import { ContributionEvolutionChart, PaymentMethodChart, GoalsProgressChart } from "./DashboardCharts";
 import { useTheme, ThemeToggleButton } from "./ThemeToggle";
+import { useRealtimeNotifications } from "@/hooks/useRealtimeNotifications";
 import "./cofeel.css";
 
 // ══════════════════════════════════════════════════════════════════
