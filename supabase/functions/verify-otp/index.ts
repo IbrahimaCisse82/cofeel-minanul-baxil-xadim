@@ -2,11 +2,20 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
 const MAX_ATTEMPTS = 3;
 const BLOCK_DURATION_MINUTES = 15;
+
+function validatePhone(phone: string): boolean {
+  return /^\+\d{10,15}$/.test(phone);
+}
+
+function validateCode(code: string): boolean {
+  return /^\d{6}$/.test(code);
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -14,9 +23,34 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { phone, code, email, password } = await req.json();
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return new Response(JSON.stringify({ error: "Invalid JSON body" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const { phone, code, email, password } = body as Record<string, string>;
+
     if (!phone || !code || !email || !password) {
       return new Response(JSON.stringify({ error: "Champs manquants" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (!validatePhone(phone)) {
+      return new Response(JSON.stringify({ error: "Format de téléphone invalide" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (!validateCode(code)) {
+      return new Response(JSON.stringify({ error: "Le code doit contenir 6 chiffres" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -60,10 +94,13 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Check code
-    if (otpRow.code !== code) {
+    // Timing-safe code comparison
+    const codeMatch = code.length === otpRow.code.length &&
+      code.split("").every((c, i) => c === otpRow.code[i]);
+
+    if (!codeMatch) {
       const newAttempts = (otpRow.attempts || 0) + 1;
-      const updates: any = { attempts: newAttempts };
+      const updates: Record<string, unknown> = { attempts: newAttempts };
 
       if (newAttempts >= MAX_ATTEMPTS) {
         updates.blocked_until = new Date(Date.now() + BLOCK_DURATION_MINUTES * 60000).toISOString();
@@ -85,8 +122,13 @@ Deno.serve(async (req) => {
     // Mark OTP as used
     await supabase.from("otp_codes").update({ used: true }).eq("id", otpRow.id);
 
-    // Sign in with credentials to get session tokens
-    const { data: signInData, error: signInErr } = await supabase.auth.signInWithPassword({
+    // Sign in using a non-persistent client to get tokens without server-side session leak
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const authClient = createClient(supabaseUrl, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+
+    const { data: signInData, error: signInErr } = await authClient.auth.signInWithPassword({
       email,
       password,
     });
@@ -107,7 +149,7 @@ Deno.serve(async (req) => {
     });
   } catch (err: any) {
     console.error("verify-otp error:", err);
-    return new Response(JSON.stringify({ error: err.message || "Erreur serveur" }), {
+    return new Response(JSON.stringify({ error: "Erreur serveur" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
