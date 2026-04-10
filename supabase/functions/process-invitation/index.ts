@@ -6,16 +6,59 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+function validatePhone(phone: string): boolean {
+  return /^\+\d{10,15}$/.test(phone);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const { token, name, phone, password } = await req.json();
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return new Response(JSON.stringify({ error: "Invalid JSON body" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const { token, name, phone, password } = body as Record<string, string>;
 
     if (!token || !name || !phone || !password) {
       return new Response(JSON.stringify({ error: "Champs requis manquants" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Validate inputs
+    if (typeof token !== "string" || token.length < 10 || token.length > 100) {
+      return new Response(JSON.stringify({ error: "Token invalide" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (typeof name !== "string" || name.length < 1 || name.length > 100) {
+      return new Response(JSON.stringify({ error: "Nom invalide" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (!validatePhone(phone)) {
+      return new Response(JSON.stringify({ error: "Format de téléphone invalide" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (typeof password !== "string" || password.length < 6 || password.length > 128) {
+      return new Response(JSON.stringify({ error: "Mot de passe invalide (min 6 caractères)" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -56,7 +99,7 @@ Deno.serve(async (req) => {
       email,
       password,
       email_confirm: true,
-      user_metadata: { name, phone },
+      user_metadata: { name: name.slice(0, 100), phone },
     });
 
     if (authError) {

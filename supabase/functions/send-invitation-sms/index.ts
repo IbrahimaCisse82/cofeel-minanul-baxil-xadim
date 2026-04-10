@@ -8,13 +8,36 @@ const corsHeaders = {
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/twilio";
 
+function validatePhone(phone: string): boolean {
+  return /^\+\d{10,15}$/.test(phone);
+}
+
+function validateUrl(url: string): boolean {
+  try {
+    new URL(url);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const { phone, inviteLink, name } = await req.json();
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return new Response(JSON.stringify({ error: "Invalid JSON body" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const { phone, inviteLink, name } = body as Record<string, string>;
 
     if (!phone || !inviteLink) {
       return new Response(JSON.stringify({ error: "phone and inviteLink required" }), {
@@ -22,6 +45,23 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    if (!validatePhone(phone)) {
+      return new Response(JSON.stringify({ error: "Format de téléphone invalide" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (!validateUrl(inviteLink)) {
+      return new Response(JSON.stringify({ error: "Lien d'invitation invalide" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Sanitize name to prevent SMS injection
+    const safeName = name ? name.replace(/[^\w\s\-'àâäéèêëïîôùûüÿçœæÀÂÄÉÈÊËÏÎÔÙÛÜŸÇŒÆ]/g, "").slice(0, 50) : undefined;
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
@@ -32,8 +72,8 @@ Deno.serve(async (req) => {
     const TWILIO_PHONE = Deno.env.get("TWILIO_PHONE_NUMBER");
     if (!TWILIO_PHONE) throw new Error("TWILIO_PHONE_NUMBER is not configured");
 
-    const greeting = name ? `Salam ${name} !` : "Salam !";
-    const body = `${greeting}\nVous êtes invité(e) à rejoindre Cofeel. Cliquez sur ce lien pour vous inscrire :\n${inviteLink}`;
+    const greeting = safeName ? `Salam ${safeName} !` : "Salam !";
+    const smsBody = `${greeting}\nVous êtes invité(e) à rejoindre Cofeel. Cliquez sur ce lien pour vous inscrire :\n${inviteLink}`;
 
     const smsRes = await fetch(`${GATEWAY_URL}/Messages.json`, {
       method: "POST",
@@ -45,7 +85,7 @@ Deno.serve(async (req) => {
       body: new URLSearchParams({
         To: phone,
         From: TWILIO_PHONE,
-        Body: body,
+        Body: smsBody,
       }),
     });
 
@@ -60,7 +100,7 @@ Deno.serve(async (req) => {
     });
   } catch (err: any) {
     console.error("send-invitation-sms error:", err);
-    return new Response(JSON.stringify({ error: err.message || "Erreur serveur" }), {
+    return new Response(JSON.stringify({ error: "Erreur serveur" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
