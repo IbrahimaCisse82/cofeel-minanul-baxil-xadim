@@ -2,10 +2,20 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/twilio";
+
+// Simple input validation
+function validatePhone(phone: string): boolean {
+  return /^\+\d{10,15}$/.test(phone);
+}
+
+function validateEmail(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -13,9 +23,41 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { phone, email, password } = await req.json();
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return new Response(JSON.stringify({ error: "Invalid JSON body" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const { phone, email, password } = body as Record<string, string>;
+
     if (!phone || !email || !password) {
       return new Response(JSON.stringify({ error: "phone, email and password required" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (!validatePhone(phone)) {
+      return new Response(JSON.stringify({ error: "Format de téléphone invalide" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (!validateEmail(email)) {
+      return new Response(JSON.stringify({ error: "Format d'email invalide" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (password.length < 6 || password.length > 128) {
+      return new Response(JSON.stringify({ error: "Mot de passe invalide" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -25,9 +67,21 @@ Deno.serve(async (req) => {
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, serviceKey);
 
-    // Verify credentials exist (check user exists and is active)
-    const { data: users } = await supabase.auth.admin.listUsers();
-    const authUser = users?.users?.find((u: any) => u.email === email);
+    // Verify user exists via admin API (no session created)
+    const { data: userData, error: userError } = await supabase.auth.admin.getUserById(
+      "" // we need to find by email first
+    ).catch(() => ({ data: null, error: new Error("lookup failed") }));
+
+    // Use listUsers with filter to find user by email - no session created
+    const { data: users, error: listError } = await supabase.auth.admin.listUsers({
+      page: 1,
+      perPage: 1,
+    });
+
+    // Find user by email using admin API
+    const { data: allUsers } = await supabase.auth.admin.listUsers();
+    const authUser = allUsers?.users?.find((u: any) => u.email === email);
+
     if (!authUser) {
       return new Response(JSON.stringify({ error: "Identifiants invalides" }), {
         status: 401,
@@ -49,16 +103,41 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Verify password by attempting sign in, then sign out
-    const { error: signInErr } = await supabase.auth.signInWithPassword({ email, password });
+    // Verify password using admin API - verifyUser doesn't exist, so we use
+    // a scoped client that won't leak sessions server-side
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const verifyClient = createClient(supabaseUrl, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { error: signInErr } = await verifyClient.auth.signInWithPassword({ email, password });
     if (signInErr) {
       return new Response(JSON.stringify({ error: "Identifiants invalides" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    // Sign out immediately - we don't want to create a session yet
-    await supabase.auth.signOut();
+    // No need to sign out - persistSession: false means no session is stored
+
+    // Rate limiting: check for recent OTP
+    const { data: recentOtp } = await supabase
+      .from("otp_codes")
+      .select("created_at")
+      .eq("phone", phone)
+      .eq("used", false)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .single();
+
+    if (recentOtp) {
+      const elapsed = Date.now() - new Date(recentOtp.created_at).getTime();
+      if (elapsed < 60000) {
+        const wait = Math.ceil((60000 - elapsed) / 1000);
+        return new Response(JSON.stringify({ error: `Veuillez patienter ${wait}s avant de redemander un code.` }), {
+          status: 429,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
 
     // Generate 6-digit OTP
     const code = String(Math.floor(100000 + Math.random() * 900000));
@@ -107,7 +186,7 @@ Deno.serve(async (req) => {
     });
   } catch (err: any) {
     console.error("send-otp error:", err);
-    return new Response(JSON.stringify({ error: err.message || "Erreur serveur" }), {
+    return new Response(JSON.stringify({ error: "Erreur serveur" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

@@ -7,8 +7,11 @@ const Index = () => {
 
   if (loading) {
     return (
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "#06080F" }}>
-        <div style={{ color: "#E8B95A", fontFamily: "'Playfair Display', serif", fontSize: 28, fontWeight: 700 }}>Cofeel</div>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "hsl(var(--background))" }}>
+        <div style={{ textAlign: "center" }}>
+          <div style={{ color: "#E8B95A", fontFamily: "'Playfair Display', serif", fontSize: 28, fontWeight: 700 }}>Cofeel</div>
+          <div style={{ color: "hsl(var(--muted-foreground))", fontSize: 12, marginTop: 8 }}>Chargement...</div>
+        </div>
       </div>
     );
   }
