@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { Av, RoleBadge } from "@/components/ui-cofeel";
-import {
   isAdmin, relTime, ROLE_LABELS, ROLE_COLORS,
   type ProfileWithRole, type Group, type AppRole,
   type Notification as NotifType,
