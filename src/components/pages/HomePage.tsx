@@ -1,0 +1,146 @@
+import { useMemo } from "react";
+import { Av, Pb, RoleBadge } from "@/components/ui-cofeel";
+import { ContributionEvolutionChart, PaymentMethodChart, GoalsProgressChart } from "@/components/DashboardCharts";
+import {
+  fmt, pct,
+  ROLE_COLORS, METHOD_LABELS,
+  type ProfileWithRole, type EventWithObjectives, type Contribution, type PersonalObjective,
+} from "@/types/cofeel";
+
+interface Props {
+  user: ProfileWithRole;
+  events: EventWithObjectives[];
+  contributions: Contribution[];
+  personalObjs: PersonalObjective[];
+  setSheet: (s: any) => void;
+}
+
+export default function HomePage({ user, events, contributions, personalObjs, setSheet }: Props) {
+  const myC = useMemo(() => contributions.filter((c) => c.user_id === user.user_id), [contributions, user.user_id]);
+  const myTotal = useMemo(() => myC.reduce((s, c) => s + c.amount, 0), [myC]);
+  const activeEvts = useMemo(() => events.filter((e) => e.status === "active"), [events]);
+  const allTotal = useMemo(() => events.reduce((s, e) => s + (e.total_collected || 0), 0), [events]);
+  const pendingCount = useMemo(() => contributions.filter((c) => !c.supervisor_ok && c.status !== "rejected").length, [contributions]);
+  const myPObjs = useMemo(() => personalObjs.filter((p) => p.user_id === user.user_id), [personalObjs, user.user_id]);
+
+  return (
+    <div className="screen">
+      <div className="pg">
+        <div style={{ padding: "8px 0 14px" }}>
+          <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 2 }}>Assalamu Alaikum 👋</div>
+          <div style={{ fontSize: 22, fontWeight: 800, marginBottom: 5 }}>{user.name}</div>
+          <RoleBadge role={user.role} />
+        </div>
+
+        <div className="sg">
+          {[
+            { ic: "💰", v: fmt(allTotal), l: "Total Collecté", bar: "linear-gradient(90deg,var(--gold),var(--goldL))", cls: "gold" },
+            { ic: "🎯", v: String(activeEvts.length), l: "Évén. Actifs", bar: "linear-gradient(90deg,var(--green),#4ADE80)", cls: "green" },
+            { ic: "💸", v: fmt(myTotal), l: "Mes Contributions", bar: "linear-gradient(90deg,var(--blue),#60A5FA)", cls: "blue" },
+            { ic: "⏳", v: String(pendingCount), l: "À Valider", bar: "linear-gradient(90deg,var(--purple),#C4B5FD)", cls: "purple" },
+          ].map((s, i) => (
+            <div key={i} className={`st ${s.cls}`}>
+              <div className="st-bar" style={{ background: s.bar }} />
+              <span className="st-ic">{s.ic}</span>
+              <div className="st-v">{s.v}</div>
+              <div className="st-l">{s.l}</div>
+            </div>
+          ))}
+        </div>
+
+        {myPObjs.length > 0 && (
+          <div style={{ marginBottom: 14 }}>
+            <div className="sech">
+              <span className="sect">Mes Objectifs Personnels</span>
+              <span className="seca" onClick={() => setSheet({ type: "personal_obj" })}>+ Ajouter</span>
+            </div>
+            {myPObjs.map((po) => {
+              const ev = events.find((e) => e.id === po.event_id);
+              const done = contributions
+                .filter((c) => c.user_id === user.user_id && c.event_id === po.event_id && c.supervisor_ok)
+                .reduce((s, c) => s + c.amount, 0);
+              const p = pct(done, po.target_amount);
+              return (
+                <div key={po.id} className="pob mine">
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: 13 }}>{po.title}</div>
+                      <div style={{ fontSize: 11, color: "var(--muted)" }}>{ev?.title}</div>
+                    </div>
+                    <div style={{ textAlign: "right" }}>
+                      <div style={{ fontWeight: 800, color: "var(--goldL)", fontSize: 14 }}>{fmt(done)}</div>
+                      <div style={{ fontSize: 10, color: "var(--muted)" }}>/ {fmt(po.target_amount)}</div>
+                    </div>
+                  </div>
+                  <Pb val={p} h={6} />
+                  <div style={{ fontSize: 10, color: p >= 100 ? "var(--green)" : "var(--muted)", marginTop: 3 }}>
+                    {p >= 100 ? "✅ Objectif atteint!" : `${p}% atteint`}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        <div style={{ marginBottom: 14 }}>
+          <div className="sech"><span className="sect">Événements Actifs</span></div>
+          {activeEvts.length === 0
+            ? <div className="card cp2"><div className="empty"><div className="empty-ic">🎯</div><div className="empty-t">Aucun événement actif</div></div></div>
+            : activeEvts.map((ev) => {
+              const tt = ev.event_objectives?.reduce((s, o) => s + o.target_amount, 0) || 0;
+              const p = pct(ev.total_collected, tt);
+              return (
+                <div key={ev.id} className="ec su">
+                  <div className="ech">
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
+                      <div><div className="etit">{ev.title}</div><div className="edat">{ev.start_date} → {ev.end_date}</div></div>
+                      <span className="chip cg">Actif</span>
+                    </div>
+                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 5 }}>
+                      <span style={{ fontSize: 18, fontWeight: 800, color: "var(--goldL)" }}>{fmt(ev.total_collected)}</span>
+                      <span style={{ fontSize: 11, color: "var(--muted)", alignSelf: "flex-end" }}>/ {fmt(tt)}</span>
+                    </div>
+                    <Pb val={p} h={6} color="linear-gradient(90deg,var(--green),#4ADE80)" />
+                    <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 3 }}>{p}% atteint</div>
+                  </div>
+                  <div className="ecb">
+                    <button className="btn bg" style={{ padding: 12 }} onClick={() => setSheet({ type: "contribute", event: ev })}>💰 Contribuer</button>
+                  </div>
+                </div>
+              );
+            })
+          }
+        </div>
+
+        <ContributionEvolutionChart contributions={contributions} />
+        <PaymentMethodChart contributions={contributions} />
+        <GoalsProgressChart events={events} personalObjs={personalObjs} contributions={contributions} userId={user.user_id} />
+
+        <div style={{ marginBottom: 14 }}>
+          <div className="sech"><span className="sect">Mes Contributions Récentes</span></div>
+          <div className="card cp2">
+            {myC.length === 0
+              ? <div className="empty"><div className="empty-ic">💸</div><div className="empty-t">Aucune contribution</div></div>
+              : myC.slice(0, 4).map((c) => {
+                const ev = events.find((e) => e.id === c.event_id);
+                return (
+                  <div key={c.id} className="li">
+                    <div style={{ width: 38, height: 38, borderRadius: 11, background: "var(--goldG)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, flexShrink: 0 }}>💰</div>
+                    <div className="li-m">
+                      <div className="li-t">{fmt(c.amount)} · {METHOD_LABELS[c.method]}</div>
+                      <div className="li-s">{ev?.title} · {c.date}</div>
+                    </div>
+                    <span className={`chip ${c.supervisor_ok ? "cg" : c.collector_ok ? "cb" : "ca"}`}>
+                      {c.supervisor_ok ? "✓ Validé" : c.collector_ok ? "Superviseur…" : "En cours"}
+                    </span>
+                  </div>
+                );
+              })
+            }
+          </div>
+        </div>
+        <div style={{ height: 16 }} />
+      </div>
+    </div>
+  );
+}
