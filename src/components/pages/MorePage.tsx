@@ -62,7 +62,6 @@ export default function MorePage({
   const sendSms = useCallback(async (phone: string, link: string, name?: string) => {
     setSendingSms(phone);
     try {
-      const { supabase } = await import(/* @vite-ignore */ "@/integrations/supabase/client");
       const res = await supabase.functions.invoke("send-invitation-sms", {
         body: { phone, inviteLink: link, name },
       });
