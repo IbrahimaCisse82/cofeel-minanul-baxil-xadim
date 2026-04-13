@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 
-function ThrowingComponent() {
+function ThrowingComponent(): JSX.Element {
   throw new Error("Test crash");
 }
 
