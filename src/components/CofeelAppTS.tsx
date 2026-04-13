@@ -1,4 +1,5 @@
 import { useState, useCallback, useMemo } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import {
   useProfiles, useGroups, useEvents, useContributions,
@@ -40,6 +41,18 @@ const PAGES: Record<string, string> = {
   groups: "Groupes", profile: "Mon Profil",
 };
 
+const ROUTE_TO_PAGE: Record<string, string> = {
+  "/": "home", "/home": "home", "/events": "events", "/validate": "validate",
+  "/reports": "reports", "/more": "more", "/members": "members",
+  "/groups": "groups", "/profile": "profile",
+};
+
+const PAGE_TO_ROUTE: Record<string, string> = {
+  home: "/", events: "/events", validate: "/validate",
+  reports: "/reports", more: "/more", members: "/members",
+  groups: "/groups", profile: "/profile",
+};
+
 const NAV_ITEMS = [
   { id: "home", ic: "🏠", lb: "Accueil" },
   { id: "events", ic: "🎯", lb: "Évènements" },
@@ -50,7 +63,13 @@ const NAV_ITEMS = [
 
 export default function CofeelApp() {
   const { user: authUser, profile, signOut, isDemo } = useAuth();
-  const [page, setPage] = useState("home");
+  const location = useLocation();
+  const navigate = useNavigate();
+  const page = ROUTE_TO_PAGE[location.pathname] || "home";
+  const setPage = useCallback((p: string) => {
+    navigate(PAGE_TO_ROUTE[p] || "/");
+  }, [navigate]);
+
   const [sheet, setSheet] = useState<any>(null);
   const { theme, toggleTheme } = useTheme();
 
