@@ -22,19 +22,27 @@ const queryClient = new QueryClient({
 const App = () => (
   <ErrorBoundary>
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
+      <BrowserRouter>
+        <AuthProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
             <Routes>
               <Route path="/" element={<Index />} />
+              <Route path="/home" element={<Index />} />
+              <Route path="/events" element={<Index />} />
+              <Route path="/validate" element={<Index />} />
+              <Route path="/reports" element={<Index />} />
+              <Route path="/more" element={<Index />} />
+              <Route path="/members" element={<Index />} />
+              <Route path="/groups" element={<Index />} />
+              <Route path="/profile" element={<Index />} />
               <Route path="/invite" element={<InvitePage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
-          </BrowserRouter>
-        </TooltipProvider>
-      </AuthProvider>
+          </TooltipProvider>
+        </AuthProvider>
+      </BrowserRouter>
     </QueryClientProvider>
   </ErrorBoundary>
 );

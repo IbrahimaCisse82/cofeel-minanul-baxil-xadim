@@ -162,21 +162,45 @@ export function useSaveObjectives() {
 }
 
 // ══════════════════════════════════════════════════════════════════
-// CONTRIBUTIONS
+// CONTRIBUTIONS (paginated)
 // ══════════════════════════════════════════════════════════════════
 
-export function useContributions() {
+export function useContributions(from = 0, to = 999) {
   const { isDemo } = useAuth();
   return useQuery({
-    queryKey: ["contributions", isDemo],
+    queryKey: ["contributions", isDemo, from, to],
     queryFn: async () => {
       if (isDemo) return DEMO_CONTRIBUTIONS;
-      const { data, error } = await supabase
+      const { data, error, count } = await supabase
         .from("contributions")
-        .select("*")
-        .order("created_at", { ascending: false });
+        .select("*", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .range(from, to);
       if (error) throw error;
-      return data as Contribution[];
+      return { data: data as Contribution[], count: count ?? 0 };
+    },
+    select: (result) => {
+      if (Array.isArray(result)) return result as Contribution[];
+      return result.data;
+    },
+  });
+}
+
+export function useContributionsPaginated(page = 0, pageSize = 50) {
+  const { isDemo } = useAuth();
+  const from = page * pageSize;
+  const to = from + pageSize - 1;
+  return useQuery({
+    queryKey: ["contributions_paginated", isDemo, page, pageSize],
+    queryFn: async () => {
+      if (isDemo) return { data: DEMO_CONTRIBUTIONS, count: DEMO_CONTRIBUTIONS.length, page, pageSize };
+      const { data, error, count } = await supabase
+        .from("contributions")
+        .select("*", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .range(from, to);
+      if (error) throw error;
+      return { data: data as Contribution[], count: count ?? 0, page, pageSize };
     },
   });
 }
@@ -193,7 +217,10 @@ export function useCreateContribution() {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["contributions"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["contributions"] });
+      qc.invalidateQueries({ queryKey: ["contributions_paginated"] });
+    },
   });
 }
 
@@ -204,7 +231,10 @@ export function useUpdateContribution() {
       const { error } = await supabase.from("contributions").update(updates).eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["contributions"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["contributions"] });
+      qc.invalidateQueries({ queryKey: ["contributions_paginated"] });
+    },
   });
 }
 
@@ -249,20 +279,21 @@ export function useDeletePersonalObjective() {
 }
 
 // ══════════════════════════════════════════════════════════════════
-// NOTIFICATIONS
+// NOTIFICATIONS (paginated)
 // ══════════════════════════════════════════════════════════════════
 
-export function useNotifications(userId?: string) {
+export function useNotifications(userId?: string, from = 0, to = 99) {
   const { isDemo } = useAuth();
   return useQuery({
-    queryKey: ["notifications", userId, isDemo],
+    queryKey: ["notifications", userId, isDemo, from, to],
     enabled: !!userId,
     queryFn: async () => {
       if (isDemo) return DEMO_NOTIFICATIONS;
       const { data, error } = await supabase
         .from("notifications")
         .select("*")
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .range(from, to);
       if (error) throw error;
       return data as Notification[];
     },
@@ -321,7 +352,8 @@ export function useInvitations() {
       const { data, error } = await supabase
         .from("invitations")
         .select("*")
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .range(0, 49);
       if (error) throw error;
       return data as any[];
     },
