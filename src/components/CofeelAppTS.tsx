@@ -176,7 +176,7 @@ export default function CofeelApp() {
           )}
           <div className="tbr">
             <ThemeToggleButton theme={theme} onToggle={toggleTheme} />
-            <div className="upill" onClick={() => setPage("profile")}>
+            <div className="upill" onClick={() => setPage("profile")} role="button" tabIndex={0} aria-label="Mon profil" onKeyDown={(e) => e.key === "Enter" && setPage("profile")}>
               <Av init={profile.avatar} color={ROLE_COLORS[profile.role]} size={26} />
               <span className="upill-n">{profile.name.split(" ")[0]}</span>
             </div>
@@ -215,7 +215,7 @@ export default function CofeelApp() {
           {NAV_ITEMS.map((n) => {
             const badge = navBadges[n.id] || 0;
             return (
-              <div key={n.id} className={`bni${page === n.id ? " on" : ""}`} onClick={() => setPage(n.id)} role="button" tabIndex={0} aria-label={n.lb}>
+              <div key={n.id} className={`bni${page === n.id ? " on" : ""}`} onClick={() => setPage(n.id)} role="tab" tabIndex={0} aria-label={n.lb} aria-selected={page === n.id} onKeyDown={(e) => e.key === "Enter" && setPage(n.id)}>
                 {badge > 0 && <div className="nbadge">{badge}</div>}
                 <div className="bni-ic">{n.ic}</div>
                 <div className="bni-lb" style={{ color: page === n.id ? "var(--gold)" : "var(--muted)" }}>{n.lb}</div>
