@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Av, Pb } from "@/components/ui-cofeel";
 import { useCreateEvent } from "@/hooks/useCofeelData";
+import { useAuth } from "@/hooks/useAuth";
 import {
   fmt, pct, today, isAdmin,
   ROLE_LABELS, ROLE_COLORS,
@@ -127,6 +128,8 @@ export default function EventsPage({ user, events, profiles, setSheet, onStatusC
             <div className="shh"><span className="sht">Créer un Événement</span><button className="shx" onClick={() => setShowCreate(false)}>✕</button></div>
             <div className="shb">
               <CreateEventForm profiles={profiles} onSubmit={(data) => {
+                const { isDemo } = useAuth();
+                if (isDemo) { alert("Mode démo : création désactivée"); return; }
                 createEvent.mutate({ ...data, created_by: user.user_id });
                 setShowCreate(false);
               }} />
