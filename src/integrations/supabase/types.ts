@@ -91,6 +91,27 @@ export type Database = {
             referencedRelation: "personal_objectives"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "fk_contributions_event"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_contributions_objective"
+            columns: ["objective_id"]
+            isOneToOne: false
+            referencedRelation: "event_objectives"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_contributions_personal_obj"
+            columns: ["personal_obj_id"]
+            isOneToOne: false
+            referencedRelation: "personal_objectives"
+            referencedColumns: ["id"]
+          },
         ]
       }
       daily_validations: {
@@ -121,6 +142,13 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "daily_validations_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_daily_validations_event"
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "events"
@@ -159,6 +187,13 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "event_objectives_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_event_objectives_event"
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "events"
@@ -319,6 +354,20 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "fk_invitations_daara"
+            columns: ["daara_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fk_invitations_group"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "invitations_daara_id_fkey"
             columns: ["daara_id"]
             isOneToOne: false
@@ -429,6 +478,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "fk_personal_objectives_event"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "personal_objectives_event_id_fkey"
             columns: ["event_id"]

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useCreateGroup } from "@/hooks/useCofeelData";
+import { useAuth } from "@/hooks/useAuth";
 import { ROLE_LABELS, ROLE_COLORS, type ProfileWithRole, type Group } from "@/types/cofeel";
 import "./cofeel.css";
 
@@ -17,7 +18,10 @@ export default function GroupsManager({ groups, profiles, onBack }: Props) {
   const [leaderId, setLeaderId] = useState("");
   const createGroup = useCreateGroup();
 
+  const { isDemo } = useAuth();
+
   const handleCreate = () => {
+    if (isDemo) { alert("Mode démo : création désactivée"); return; }
     if (!name.trim()) { alert("Le nom est obligatoire"); return; }
     createGroup.mutate(
       { name, type, description: description || undefined, leader_id: leaderId || undefined },
