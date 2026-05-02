@@ -211,7 +211,7 @@ export default function CofeelApp() {
         {sheet?.type === "personal_obj" && <PersonalObjSheet userId={authUser!.id} events={events} personalObjs={personalObjs} onClose={() => setSheet(null)} onCreate={(o) => createPersonalObj.mutate(o)} onDelete={(id) => deletePersonalObj.mutate(id)} />}
 
         {/* BOTTOM NAV */}
-        <nav className="bnav" aria-label="Navigation principale">
+        <nav className="bnav" role="tablist" aria-label="Navigation principale">
           {NAV_ITEMS.map((n) => {
             const badge = navBadges[n.id] || 0;
             return (
