@@ -15,6 +15,7 @@ import {
   type PaymentMethod,
 } from "@/types/cofeel";
 import { Av } from "@/components/ui-cofeel";
+import { StatsSkeleton, PageSkeleton } from "@/components/ui-cofeel/LoadingSkeleton";
 import { ThemeToggleButton, useTheme } from "./ThemeToggle";
 import { useRealtimeNotifications } from "@/hooks/useRealtimeNotifications";
 
