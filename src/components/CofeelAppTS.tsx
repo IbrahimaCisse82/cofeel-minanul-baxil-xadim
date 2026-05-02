@@ -15,6 +15,7 @@ import {
   type PaymentMethod,
 } from "@/types/cofeel";
 import { Av } from "@/components/ui-cofeel";
+import { StatsSkeleton, PageSkeleton } from "@/components/ui-cofeel/LoadingSkeleton";
 import { ThemeToggleButton, useTheme } from "./ThemeToggle";
 import { useRealtimeNotifications } from "@/hooks/useRealtimeNotifications";
 
@@ -73,14 +74,16 @@ export default function CofeelApp() {
   const [sheet, setSheet] = useState<any>(null);
   const { theme, toggleTheme } = useTheme();
 
-  const { data: profiles = [] } = useProfiles();
+  const { data: profiles = [], isLoading: loadingProfiles } = useProfiles();
   const { data: groups = [] } = useGroups();
-  const { data: events = [] } = useEvents();
-  const { data: contributions = [] } = useContributions();
+  const { data: events = [], isLoading: loadingEvents } = useEvents();
+  const { data: contributions = [], isLoading: loadingContrib } = useContributions();
   const { data: personalObjs = [] } = usePersonalObjectives();
   const { data: notifications = [] } = useNotifications(authUser?.id);
   useRealtimeNotifications(authUser?.id);
   const { data: invitations = [] } = useInvitations();
+
+  const isLoadingData = loadingProfiles || loadingEvents || loadingContrib;
 
   const createContribution = useCreateContribution();
   const createNotification = useCreateNotification();
@@ -173,7 +176,7 @@ export default function CofeelApp() {
           )}
           <div className="tbr">
             <ThemeToggleButton theme={theme} onToggle={toggleTheme} />
-            <div className="upill" onClick={() => setPage("profile")}>
+            <div className="upill" onClick={() => setPage("profile")} role="button" tabIndex={0} aria-label="Mon profil" onKeyDown={(e) => e.key === "Enter" && setPage("profile")}>
               <Av init={profile.avatar} color={ROLE_COLORS[profile.role]} size={26} />
               <span className="upill-n">{profile.name.split(" ")[0]}</span>
             </div>
@@ -184,12 +187,21 @@ export default function CofeelApp() {
         </header>
 
         {/* PAGES */}
-        {page === "home" && <HomePage user={profile} events={events} contributions={contributions} personalObjs={personalObjs} setSheet={setSheet} />}
-        {page === "events" && <EventsPage user={profile} events={events} profiles={profiles} setSheet={setSheet} onStatusChange={handleStatusChange} />}
-        {page === "validate" && <ValidatePage user={profile} events={events} contributions={contributions} profiles={profiles} onValidate={handleValidate} onReject={handleReject} />}
+        {isLoadingData && (page === "home" || page === "events" || page === "validate") ? (
+          <div className="screen"><div className="pg">
+            <StatsSkeleton />
+            <PageSkeleton count={3} type={page === "validate" ? "contribution" : "event"} />
+          </div></div>
+        ) : (
+          <>
+            {page === "home" && <HomePage user={profile} events={events} contributions={contributions} personalObjs={personalObjs} setSheet={setSheet} />}
+            {page === "events" && <EventsPage user={profile} events={events} profiles={profiles} setSheet={setSheet} onStatusChange={handleStatusChange} />}
+            {page === "validate" && <ValidatePage user={profile} events={events} contributions={contributions} profiles={profiles} onValidate={handleValidate} onReject={handleReject} />}
+          </>
+        )}
         {page === "reports" && <ReportsPage profiles={profiles} events={events} contributions={contributions} />}
         {page === "more" && <MorePage user={profile} notifications={notifications} profiles={profiles} groups={groups} invitations={invitations} onMarkRead={(ids) => markRead.mutate(ids)} onSignOut={signOut} onCreateInvitation={(inv) => createInvitation.mutateAsync(inv)} onOpenMembers={() => setPage("members")} onOpenGroups={() => setPage("groups")} />}
-        {page === "members" && <MembersPage user={profile} profiles={profiles} groups={groups} onBack={() => setPage("more")} />}
+        {page === "members" && (loadingProfiles ? <div className="screen"><div className="pg"><PageSkeleton count={5} type="member" /></div></div> : <MembersPage user={profile} profiles={profiles} groups={groups} onBack={() => setPage("more")} />)}
         {page === "groups" && <GroupsManager groups={groups} profiles={profiles} onBack={() => setPage("more")} />}
         {page === "profile" && <ProfilePage user={profile} onBack={() => setPage("home")} />}
 
@@ -199,11 +211,11 @@ export default function CofeelApp() {
         {sheet?.type === "personal_obj" && <PersonalObjSheet userId={authUser!.id} events={events} personalObjs={personalObjs} onClose={() => setSheet(null)} onCreate={(o) => createPersonalObj.mutate(o)} onDelete={(id) => deletePersonalObj.mutate(id)} />}
 
         {/* BOTTOM NAV */}
-        <nav className="bnav" aria-label="Navigation principale">
+        <nav className="bnav" role="tablist" aria-label="Navigation principale">
           {NAV_ITEMS.map((n) => {
             const badge = navBadges[n.id] || 0;
             return (
-              <div key={n.id} className={`bni${page === n.id ? " on" : ""}`} onClick={() => setPage(n.id)} role="button" tabIndex={0} aria-label={n.lb}>
+              <div key={n.id} className={`bni${page === n.id ? " on" : ""}`} onClick={() => setPage(n.id)} role="tab" tabIndex={0} aria-label={n.lb} aria-selected={page === n.id} onKeyDown={(e) => e.key === "Enter" && setPage(n.id)}>
                 {badge > 0 && <div className="nbadge">{badge}</div>}
                 <div className="bni-ic">{n.ic}</div>
                 <div className="bni-lb" style={{ color: page === n.id ? "var(--gold)" : "var(--muted)" }}>{n.lb}</div>

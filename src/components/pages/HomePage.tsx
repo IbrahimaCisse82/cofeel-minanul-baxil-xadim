@@ -52,7 +52,7 @@ export default function HomePage({ user, events, contributions, personalObjs, se
           <div style={{ marginBottom: 14 }}>
             <div className="sech">
               <span className="sect">Mes Objectifs Personnels</span>
-              <span className="seca" onClick={() => setSheet({ type: "personal_obj" })}>+ Ajouter</span>
+              <button className="seca" onClick={() => setSheet({ type: "personal_obj" })}>+ Ajouter</button>
             </div>
             {myPObjs.map((po) => {
               const ev = events.find((e) => e.id === po.event_id);
