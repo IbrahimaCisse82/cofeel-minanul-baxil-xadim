@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import { Av, RoleBadge, Toggle } from "@/components/ui-cofeel";
 import { useUpdateProfile, useUpdateUserRole } from "@/hooks/useCofeelData";
+import { useAuth } from "@/hooks/useAuth";
 import {
   ROLE_LABELS, ROLE_COLORS,
   type ProfileWithRole, type Group, type AppRole,
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export default function MembersPage({ user, profiles, groups, onBack }: Props) {
+  const { isDemo } = useAuth();
   const [search, setSearch] = useState("");
   const [filterRole, setFilterRole] = useState<string>("");
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -28,13 +30,15 @@ export default function MembersPage({ user, profiles, groups, onBack }: Props) {
   });
 
   const handleToggleActive = useCallback((p: ProfileWithRole) => {
+    if (isDemo) { alert("Mode démo : modification désactivée"); return; }
     updateProfile.mutate({ id: p.id, active: !p.active });
-  }, [updateProfile]);
+  }, [updateProfile, isDemo]);
 
   const handleRoleChange = useCallback((p: ProfileWithRole) => {
+    if (isDemo) { alert("Mode démo : modification désactivée"); return; }
     updateRole.mutate({ userId: p.user_id, role: editRole });
     setEditingId(null);
-  }, [updateRole, editRole]);
+  }, [updateRole, editRole, isDemo]);
 
   return (
     <div className="screen">
