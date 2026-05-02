@@ -74,14 +74,16 @@ export default function CofeelApp() {
   const [sheet, setSheet] = useState<any>(null);
   const { theme, toggleTheme } = useTheme();
 
-  const { data: profiles = [] } = useProfiles();
+  const { data: profiles = [], isLoading: loadingProfiles } = useProfiles();
   const { data: groups = [] } = useGroups();
-  const { data: events = [] } = useEvents();
-  const { data: contributions = [] } = useContributions();
+  const { data: events = [], isLoading: loadingEvents } = useEvents();
+  const { data: contributions = [], isLoading: loadingContrib } = useContributions();
   const { data: personalObjs = [] } = usePersonalObjectives();
   const { data: notifications = [] } = useNotifications(authUser?.id);
   useRealtimeNotifications(authUser?.id);
   const { data: invitations = [] } = useInvitations();
+
+  const isLoadingData = loadingProfiles || loadingEvents || loadingContrib;
 
   const createContribution = useCreateContribution();
   const createNotification = useCreateNotification();
