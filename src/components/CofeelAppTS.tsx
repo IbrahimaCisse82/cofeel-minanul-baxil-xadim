@@ -187,12 +187,21 @@ export default function CofeelApp() {
         </header>
 
         {/* PAGES */}
-        {page === "home" && <HomePage user={profile} events={events} contributions={contributions} personalObjs={personalObjs} setSheet={setSheet} />}
-        {page === "events" && <EventsPage user={profile} events={events} profiles={profiles} setSheet={setSheet} onStatusChange={handleStatusChange} />}
-        {page === "validate" && <ValidatePage user={profile} events={events} contributions={contributions} profiles={profiles} onValidate={handleValidate} onReject={handleReject} />}
+        {isLoadingData && (page === "home" || page === "events" || page === "validate") ? (
+          <div className="screen"><div className="pg">
+            <StatsSkeleton />
+            <PageSkeleton count={3} type={page === "validate" ? "contribution" : "event"} />
+          </div></div>
+        ) : (
+          <>
+            {page === "home" && <HomePage user={profile} events={events} contributions={contributions} personalObjs={personalObjs} setSheet={setSheet} />}
+            {page === "events" && <EventsPage user={profile} events={events} profiles={profiles} setSheet={setSheet} onStatusChange={handleStatusChange} />}
+            {page === "validate" && <ValidatePage user={profile} events={events} contributions={contributions} profiles={profiles} onValidate={handleValidate} onReject={handleReject} />}
+          </>
+        )}
         {page === "reports" && <ReportsPage profiles={profiles} events={events} contributions={contributions} />}
         {page === "more" && <MorePage user={profile} notifications={notifications} profiles={profiles} groups={groups} invitations={invitations} onMarkRead={(ids) => markRead.mutate(ids)} onSignOut={signOut} onCreateInvitation={(inv) => createInvitation.mutateAsync(inv)} onOpenMembers={() => setPage("members")} onOpenGroups={() => setPage("groups")} />}
-        {page === "members" && <MembersPage user={profile} profiles={profiles} groups={groups} onBack={() => setPage("more")} />}
+        {page === "members" && (loadingProfiles ? <div className="screen"><div className="pg"><PageSkeleton count={5} type="member" /></div></div> : <MembersPage user={profile} profiles={profiles} groups={groups} onBack={() => setPage("more")} />)}
         {page === "groups" && <GroupsManager groups={groups} profiles={profiles} onBack={() => setPage("more")} />}
         {page === "profile" && <ProfilePage user={profile} onBack={() => setPage("home")} />}
 
