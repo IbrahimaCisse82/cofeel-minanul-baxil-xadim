@@ -23,6 +23,8 @@ interface Props {
   onCreateInvitation: (inv: any) => Promise<any> | void;
   onOpenMembers: () => void;
   onOpenGroups: () => void;
+  onOpenAudit: () => void;
+  onOpenSettings: () => void;
 }
 
 export default function MorePage({
