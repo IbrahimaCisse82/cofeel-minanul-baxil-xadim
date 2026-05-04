@@ -151,7 +151,9 @@ export default function MorePage({
         {admin && (
           <>
             <button className="btn bg" style={{ marginBottom: 8, width: "100%" }} onClick={onOpenMembers}>👥 Gérer les Membres</button>
-            <button className="btn bg" style={{ marginBottom: 14, width: "100%" }} onClick={onOpenGroups}>🏘️ Gérer les Groupes</button>
+            <button className="btn bg" style={{ marginBottom: 8, width: "100%" }} onClick={onOpenGroups}>🏘️ Gérer les Groupes</button>
+            <button className="btn bg" style={{ marginBottom: 8, width: "100%" }} onClick={onOpenAudit}>📋 Journal d'Audit</button>
+            <button className="btn bg" style={{ marginBottom: 14, width: "100%" }} onClick={onOpenSettings}>⚙️ Paramètres</button>
           </>
         )}
 
