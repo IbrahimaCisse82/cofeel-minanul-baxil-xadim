@@ -100,7 +100,7 @@ export const DEMO_CONTRIBUTIONS: Contribution[] = [
   mkContrib("c11", "e2", "demo-dieuwrigne-p", 150_000, "orange_money", 12, "validated", true, true, "eo4"),
   mkContrib("c12", "e2", "u5", 20_000, "wave", 14, "pending_collector", false, false, "eo5"),
   mkContrib("c13", "e2", "demo-dieuwrigne-d", 80_000, "virement", 15, "validated", true, true, "eo4"),
-  mkContrib("c14", "e2", "u8", 35_000, "wave", 18, "rejected", false, false, "eo5", "Capture floue"),
+  mkContrib("c14", "e2", "u8", 35_000, "wave", 18, "rejected", false, false, "eo5", "Capture floue", "Preuve invalide ou illisible", 1),
   mkContrib("c15", "e3", "demo-user-id", 100_000, "wave", 95, "validated", true, true, "eo6"),
   mkContrib("c16", "e3", "demo-dieuwrigne", 75_000, "orange_money", 100, "validated", true, true, "eo6"),
   mkContrib("c17", "e3", "demo-dieuwrigne-p", 200_000, "virement", 105, "validated", true, true, "eo6"),
