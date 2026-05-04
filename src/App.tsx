@@ -37,6 +37,8 @@ const App = () => (
               <Route path="/members" element={<Index />} />
               <Route path="/groups" element={<Index />} />
               <Route path="/profile" element={<Index />} />
+              <Route path="/audit" element={<Index />} />
+              <Route path="/settings" element={<Index />} />
               <Route path="/invite" element={<InvitePage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
