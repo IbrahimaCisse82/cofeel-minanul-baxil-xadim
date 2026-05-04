@@ -14,18 +14,52 @@ export type Database = {
   }
   public: {
     Tables: {
+      audit_logs: {
+        Row: {
+          action: string
+          created_at: string
+          entity_id: string | null
+          entity_type: string
+          id: string
+          metadata: Json | null
+          user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          entity_id?: string | null
+          entity_type: string
+          id?: string
+          metadata?: Json | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string
+          id?: string
+          metadata?: Json | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       contributions: {
         Row: {
           amount: number
           collector_ok: boolean
           created_at: string
+          currency: string
           date: string
+          eur_amount: number | null
           event_id: string
           id: string
           method: Database["public"]["Enums"]["payment_method"]
           notes: string | null
           objective_id: string | null
           personal_obj_id: string | null
+          rejection_count: number
+          rejection_reason: string | null
           screenshot_name: string | null
           status: Database["public"]["Enums"]["contribution_status"]
           supervisor_ok: boolean
@@ -37,13 +71,17 @@ export type Database = {
           amount: number
           collector_ok?: boolean
           created_at?: string
+          currency?: string
           date?: string
+          eur_amount?: number | null
           event_id: string
           id?: string
           method?: Database["public"]["Enums"]["payment_method"]
           notes?: string | null
           objective_id?: string | null
           personal_obj_id?: string | null
+          rejection_count?: number
+          rejection_reason?: string | null
           screenshot_name?: string | null
           status?: Database["public"]["Enums"]["contribution_status"]
           supervisor_ok?: boolean
@@ -55,13 +93,17 @@ export type Database = {
           amount?: number
           collector_ok?: boolean
           created_at?: string
+          currency?: string
           date?: string
+          eur_amount?: number | null
           event_id?: string
           id?: string
           method?: Database["public"]["Enums"]["payment_method"]
           notes?: string | null
           objective_id?: string | null
           personal_obj_id?: string | null
+          rejection_count?: number
+          rejection_reason?: string | null
           screenshot_name?: string | null
           status?: Database["public"]["Enums"]["contribution_status"]
           supervisor_ok?: boolean
@@ -270,6 +312,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      exchange_rate_settings: {
+        Row: {
+          created_at: string
+          currency_pair: string
+          id: string
+          rate: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          currency_pair?: string
+          id?: string
+          rate?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          currency_pair?: string
+          id?: string
+          rate?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
       }
       groups: {
         Row: {
@@ -598,6 +667,8 @@ export type Database = {
         | "pending_supervisor"
         | "validated"
         | "rejected"
+        | "expired"
+        | "permanently_rejected"
       event_status: "active" | "closed"
       group_type: "groupe" | "daara"
       payment_method: "wave" | "orange_money" | "especes" | "virement"
@@ -743,6 +814,8 @@ export const Constants = {
         "pending_supervisor",
         "validated",
         "rejected",
+        "expired",
+        "permanently_rejected",
       ],
       event_status: ["active", "closed"],
       group_type: ["groupe", "daara"],
