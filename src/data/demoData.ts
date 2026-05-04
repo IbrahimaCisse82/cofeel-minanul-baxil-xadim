@@ -75,13 +75,15 @@ export const DEMO_EVENTS: EventWithObjectives[] = [
 ];
 
 // ── CONTRIBUTIONS ──
-const mkContrib = (id: string, eventId: string, userId: string, amount: number, method: PaymentMethod, daysBack: number, status: string, collOk: boolean, supOk: boolean, objId?: string, notes?: string): Contribution => ({
+const mkContrib = (id: string, eventId: string, userId: string, amount: number, method: PaymentMethod, daysBack: number, status: string, collOk: boolean, supOk: boolean, objId?: string, notes?: string, rejectionReason?: string, rejectionCount = 0): Contribution => ({
   id, event_id: eventId, user_id: userId, amount, method,
   date: dateAgo(daysBack), time: "14:30", status: status as any,
   collector_ok: collOk, supervisor_ok: supOk,
   objective_id: objId || null, personal_obj_id: null,
   screenshot_name: null, notes: notes || null,
   created_at: daysAgo(daysBack), updated_at: daysAgo(daysBack),
+  currency: "FCFA", eur_amount: null as any,
+  rejection_reason: rejectionReason || null, rejection_count: rejectionCount,
 });
 
 export const DEMO_CONTRIBUTIONS: Contribution[] = [
