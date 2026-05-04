@@ -1,19 +1,22 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Av, Pb } from "@/components/ui-cofeel";
 import { useCreateEvent } from "@/hooks/useCofeelData";
 import { useAuth } from "@/hooks/useAuth";
+import { hasPermission } from "@/types/permissions";
 import {
   fmt, pct, today, isAdmin,
   ROLE_LABELS, ROLE_COLORS,
-  type ProfileWithRole, type EventWithObjectives,
+  type ProfileWithRole, type EventWithObjectives, type Contribution,
 } from "@/types/cofeel";
 
 interface Props {
   user: ProfileWithRole;
   events: EventWithObjectives[];
+  contributions: Contribution[];
   profiles: ProfileWithRole[];
   setSheet: (s: any) => void;
   onStatusChange: (id: string, status: "active" | "closed") => void;
+  onForceClose: (eventId: string) => void;
 }
 
 function CreateEventForm({ profiles, onSubmit }: { profiles: ProfileWithRole[]; onSubmit: (data: any) => void }) {
@@ -53,11 +56,15 @@ function CreateEventForm({ profiles, onSubmit }: { profiles: ProfileWithRole[]; 
   );
 }
 
-export default function EventsPage({ user, events, profiles, setSheet, onStatusChange }: Props) {
+export default function EventsPage({ user, events, contributions, profiles, setSheet, onStatusChange, onForceClose }: Props) {
   const { isDemo } = useAuth();
   const admin = isAdmin(user.role);
+  const canForce = hasPermission(user.role, "forceCloseEvent");
   const [showCreate, setShowCreate] = useState(false);
+  const [confirmForceClose, setConfirmForceClose] = useState<string | null>(null);
   const createEvent = useCreateEvent();
+
+  const todayStr = today();
 
   return (
     <div className="screen">
@@ -69,9 +76,38 @@ export default function EventsPage({ user, events, profiles, setSheet, onStatusC
           const sup = profiles.find((u) => u.id === ev.supervisor_id);
           const tt = ev.event_objectives?.reduce((s, o) => s + o.target_amount, 0) || 0;
           const p = pct(ev.total_collected, tt);
+
+          // Check for deactivated collector/supervisor
+          const colProfile = col ? profiles.find((pr) => pr.id === col.id) : null;
+          const supProfile = sup ? profiles.find((pr) => pr.id === sup.id) : null;
+          const collectorInactive = colProfile && !colProfile.active && ev.status === "active";
+          const supervisorInactive = supProfile && !supProfile.active && ev.status === "active";
+          const hasInactiveAssignee = collectorInactive || supervisorInactive;
+
+          // Check for past end date with pending contributions
+          const isPastEndDate = ev.status === "active" && ev.end_date < todayStr;
+          const pendingContribs = contributions.filter(
+            (c) => c.event_id === ev.id && !c.supervisor_ok && c.status !== "rejected" && c.status !== "permanently_rejected" && c.status !== "expired"
+          );
+          const hasPendingPastDate = isPastEndDate && pendingContribs.length > 0;
+
           return (
             <div key={ev.id} className="ec su">
               <div className="ech">
+                {/* Deactivated collector warning */}
+                {hasInactiveAssignee && (
+                  <div style={{ background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: 8, padding: "6px 10px", marginBottom: 8, fontSize: 11, color: "#EF4444", fontWeight: 600 }}>
+                    ⚠️ {collectorInactive ? "Collecteur" : "Superviseur"} inactif — validation suspendue
+                  </div>
+                )}
+
+                {/* Past end date with pending contributions */}
+                {hasPendingPastDate && (
+                  <div style={{ background: "rgba(251,146,60,0.1)", border: "1px solid rgba(251,146,60,0.3)", borderRadius: 8, padding: "6px 10px", marginBottom: 8, fontSize: 11, color: "#FB923C", fontWeight: 600 }}>
+                    📅 Date dépassée — {pendingContribs.length} contribution{pendingContribs.length > 1 ? "s" : ""} en attente de validation
+                  </div>
+                )}
+
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                   <div><div className="etit">{ev.title}</div><div className="edat">📅 {ev.start_date} → {ev.end_date}</div></div>
                   <span className={`chip ${ev.status === "active" ? "cg" : "cm"}`}>{ev.status === "active" ? "Actif" : "Clôturé"}</span>
@@ -105,12 +141,17 @@ export default function EventsPage({ user, events, profiles, setSheet, onStatusC
               </div>
 
               <div className="ecb" style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-                {ev.status === "active" && <button className="btn bg" style={{ padding: 11 }} onClick={() => setSheet({ type: "contribute", event: ev })}>💰 Contribuer</button>}
+                {ev.status === "active" && !hasInactiveAssignee && <button className="btn bg" style={{ padding: 11 }} onClick={() => setSheet({ type: "contribute", event: ev })}>💰 Contribuer</button>}
+                {ev.status === "active" && hasInactiveAssignee && (
+                  <button className="btn bg" style={{ padding: 11, opacity: 0.5 }} disabled>💰 Contribuer (suspendu)</button>
+                )}
                 {admin && (
                   <div style={{ display: "flex", gap: 7 }}>
                     <button className="btn bb sm" style={{ flex: 1 }} onClick={() => setSheet({ type: "objectives", event: ev })}>🎯 Objectifs</button>
                     {ev.status === "active"
-                      ? <button className="btn br sm" style={{ flex: 1 }} onClick={() => onStatusChange(ev.id, "closed")}>Clôturer</button>
+                      ? hasPendingPastDate && canForce
+                        ? <button className="btn br sm" style={{ flex: 1 }} onClick={() => setConfirmForceClose(ev.id)}>⚡ Forcer Clôture</button>
+                        : <button className="btn br sm" style={{ flex: 1 }} onClick={() => onStatusChange(ev.id, "closed")}>Clôturer</button>
                       : <button className="btn bgr sm" style={{ flex: 1 }} onClick={() => onStatusChange(ev.id, "active")}>Rouvrir</button>
                     }
                   </div>
@@ -122,6 +163,27 @@ export default function EventsPage({ user, events, profiles, setSheet, onStatusC
         {events.length === 0 && <div className="card cp2"><div className="empty"><div className="empty-ic">🎯</div><div className="empty-t">Aucun événement</div></div></div>}
         <div style={{ height: 16 }} />
       </div>
+
+      {/* Force Close Confirmation */}
+      {confirmForceClose && (
+        <div className="sov fi-a" onClick={(e) => (e.target as HTMLElement).className === "sov fi-a" && setConfirmForceClose(null)} role="dialog" aria-label="Confirmer la clôture forcée">
+          <div className="sh" style={{ maxWidth: 380 }}>
+            <div className="shp" />
+            <div style={{ padding: "20px 16px", textAlign: "center" }}>
+              <div style={{ fontSize: 36, marginBottom: 10 }}>⚡</div>
+              <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>Forcer la Clôture</div>
+              <div style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.6, marginBottom: 16 }}>
+                Les contributions en attente de validation seront marquées comme <strong>expirées</strong>. Cette action est irréversible.
+              </div>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button className="btn bo" style={{ flex: 1 }} onClick={() => setConfirmForceClose(null)}>Annuler</button>
+                <button className="btn br" style={{ flex: 1 }} onClick={() => { onForceClose(confirmForceClose); setConfirmForceClose(null); }}>Forcer la Clôture</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {showCreate && (
         <div className="sov fi-a" onClick={(e) => (e.target as HTMLElement).className === "sov fi-a" && setShowCreate(false)}>
           <div className="sh">
