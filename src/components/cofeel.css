@@ -291,3 +291,17 @@ textarea.fi{resize:none;}
     border-right: 1px solid rgba(255,255,255,0.05);
   }
 }
+
+/* ═══ Accessibility ═══ */
+*:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+[role="status"], .skeleton-loading {
+  /* aria-live handled in markup */
+}
+
+/* Ensure gold background text contrast */
+.chip.cg { color: #06080F; }
+

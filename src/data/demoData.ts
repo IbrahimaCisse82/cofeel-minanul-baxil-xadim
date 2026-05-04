@@ -75,13 +75,15 @@ export const DEMO_EVENTS: EventWithObjectives[] = [
 ];
 
 // ── CONTRIBUTIONS ──
-const mkContrib = (id: string, eventId: string, userId: string, amount: number, method: PaymentMethod, daysBack: number, status: string, collOk: boolean, supOk: boolean, objId?: string, notes?: string): Contribution => ({
+const mkContrib = (id: string, eventId: string, userId: string, amount: number, method: PaymentMethod, daysBack: number, status: string, collOk: boolean, supOk: boolean, objId?: string, notes?: string, rejectionReason?: string, rejectionCount = 0): Contribution => ({
   id, event_id: eventId, user_id: userId, amount, method,
   date: dateAgo(daysBack), time: "14:30", status: status as any,
   collector_ok: collOk, supervisor_ok: supOk,
   objective_id: objId || null, personal_obj_id: null,
   screenshot_name: null, notes: notes || null,
   created_at: daysAgo(daysBack), updated_at: daysAgo(daysBack),
+  currency: "FCFA", eur_amount: null as any,
+  rejection_reason: rejectionReason || null, rejection_count: rejectionCount,
 });
 
 export const DEMO_CONTRIBUTIONS: Contribution[] = [
@@ -98,7 +100,7 @@ export const DEMO_CONTRIBUTIONS: Contribution[] = [
   mkContrib("c11", "e2", "demo-dieuwrigne-p", 150_000, "orange_money", 12, "validated", true, true, "eo4"),
   mkContrib("c12", "e2", "u5", 20_000, "wave", 14, "pending_collector", false, false, "eo5"),
   mkContrib("c13", "e2", "demo-dieuwrigne-d", 80_000, "virement", 15, "validated", true, true, "eo4"),
-  mkContrib("c14", "e2", "u8", 35_000, "wave", 18, "rejected", false, false, "eo5", "Capture floue"),
+  mkContrib("c14", "e2", "u8", 35_000, "wave", 18, "rejected", false, false, "eo5", "Capture floue", "Preuve invalide ou illisible", 1),
   mkContrib("c15", "e3", "demo-user-id", 100_000, "wave", 95, "validated", true, true, "eo6"),
   mkContrib("c16", "e3", "demo-dieuwrigne", 75_000, "orange_money", 100, "validated", true, true, "eo6"),
   mkContrib("c17", "e3", "demo-dieuwrigne-p", 200_000, "virement", 105, "validated", true, true, "eo6"),

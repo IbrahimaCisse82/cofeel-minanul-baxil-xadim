@@ -227,8 +227,8 @@ export function useCreateContribution() {
 export function useUpdateContribution() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, ...updates }: { id: string; collector_ok?: boolean; supervisor_ok?: boolean; status?: ContributionStatus }) => {
-      const { error } = await supabase.from("contributions").update(updates).eq("id", id);
+    mutationFn: async ({ id, ...updates }: { id: string; collector_ok?: boolean; supervisor_ok?: boolean; status?: ContributionStatus; rejection_reason?: string | null; rejection_count?: number }) => {
+      const { error } = await supabase.from("contributions").update(updates as any).eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {

@@ -23,11 +23,14 @@ interface Props {
   onCreateInvitation: (inv: any) => Promise<any> | void;
   onOpenMembers: () => void;
   onOpenGroups: () => void;
+  onOpenAudit: () => void;
+  onOpenSettings: () => void;
 }
 
 export default function MorePage({
   user, notifications, profiles, groups, invitations,
   onMarkRead, onSignOut, onCreateInvitation, onOpenMembers, onOpenGroups,
+  onOpenAudit, onOpenSettings,
 }: Props) {
   const [showInvite, setShowInvite] = useState(false);
   const [invRole, setInvRole] = useState<AppRole>("taloube");
@@ -148,7 +151,9 @@ export default function MorePage({
         {admin && (
           <>
             <button className="btn bg" style={{ marginBottom: 8, width: "100%" }} onClick={onOpenMembers}>👥 Gérer les Membres</button>
-            <button className="btn bg" style={{ marginBottom: 14, width: "100%" }} onClick={onOpenGroups}>🏘️ Gérer les Groupes</button>
+            <button className="btn bg" style={{ marginBottom: 8, width: "100%" }} onClick={onOpenGroups}>🏘️ Gérer les Groupes</button>
+            <button className="btn bg" style={{ marginBottom: 8, width: "100%" }} onClick={onOpenAudit}>📋 Journal d'Audit</button>
+            <button className="btn bg" style={{ marginBottom: 14, width: "100%" }} onClick={onOpenSettings}>⚙️ Paramètres</button>
           </>
         )}
 

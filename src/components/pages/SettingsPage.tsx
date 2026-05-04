@@ -1,0 +1,137 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { hasPermission } from "@/types/permissions";
+import { PERMISSIONS_MATRIX, PERMISSION_LABELS } from "@/types/permissions";
+import { ROLE_LABELS, type AppRole, type ProfileWithRole } from "@/types/cofeel";
+
+interface Props {
+  user: ProfileWithRole;
+  onBack: () => void;
+}
+
+export default function SettingsPage({ user, onBack }: Props) {
+  const { isDemo } = useAuth();
+  const qc = useQueryClient();
+  const canManageRate = hasPermission(user.role, "manageExchangeRate");
+  const [showPermissions, setShowPermissions] = useState(false);
+
+  const { data: rateData } = useQuery({
+    queryKey: ["exchange_rate"],
+    queryFn: async () => {
+      if (isDemo) return { rate: 655.957 };
+      const { data, error } = await supabase
+        .from("exchange_rate_settings")
+        .select("*")
+        .eq("currency_pair", "EUR/FCFA")
+        .single();
+      if (error) return { rate: 655.957 };
+      return data;
+    },
+  });
+
+  const [rate, setRate] = useState("");
+  const [saved, setSaved] = useState(false);
+
+  const updateRate = useMutation({
+    mutationFn: async (newRate: number) => {
+      const { error } = await supabase
+        .from("exchange_rate_settings")
+        .update({ rate: newRate, updated_by: user.user_id })
+        .eq("currency_pair", "EUR/FCFA");
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["exchange_rate"] });
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
+    },
+  });
+
+  const handleSaveRate = () => {
+    if (isDemo) { alert("🎮 Mode Démo : modification non disponible."); return; }
+    const n = parseFloat(rate);
+    if (!n || n <= 0) { alert("Taux invalide"); return; }
+    updateRate.mutate(n);
+  };
+
+  const roles = Object.keys(ROLE_LABELS) as AppRole[];
+  const permissions = Object.keys(PERMISSION_LABELS) as (keyof typeof PERMISSION_LABELS)[];
+
+  return (
+    <div className="screen">
+      <div className="pg">
+        <button className="btn bo sm" style={{ marginBottom: 12 }} onClick={onBack} aria-label="Retour">← Retour</button>
+        <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 16 }}>⚙️ Paramètres</div>
+
+        {/* Exchange Rate */}
+        {canManageRate && (
+          <div className="card cp2" style={{ marginBottom: 14, padding: 12 }}>
+            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>💱 Taux de Change EUR/FCFA</div>
+            <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 8 }}>
+              Taux actuel : <strong style={{ color: "var(--goldL)" }}>{rateData?.rate ?? 655.957}</strong> FCFA pour 1 EUR
+            </div>
+            <div className="fg">
+              <label className="fl">Nouveau taux</label>
+              <input
+                className="fi"
+                type="number"
+                step="0.001"
+                placeholder={String(rateData?.rate ?? 655.957)}
+                value={rate}
+                onChange={(e) => setRate(e.target.value)}
+              />
+            </div>
+            <button className="btn bg" onClick={handleSaveRate} disabled={!rate || updateRate.isPending}>
+              {saved ? "✅ Enregistré !" : "💾 Mettre à jour le taux"}
+            </button>
+          </div>
+        )}
+
+        {/* Permissions Matrix */}
+        <div className="card cp2" style={{ padding: 12 }}>
+          <button
+            className="btn bo sm"
+            style={{ width: "100%", marginBottom: showPermissions ? 12 : 0 }}
+            onClick={() => setShowPermissions(!showPermissions)}
+          >
+            {showPermissions ? "▼" : "▶"} Matrice des Permissions
+          </button>
+          {showPermissions && (
+            <div style={{ overflowX: "auto" }}>
+              <table style={{ fontSize: 10, borderCollapse: "collapse", width: "100%", minWidth: 600 }}>
+                <thead>
+                  <tr>
+                    <th style={{ textAlign: "left", padding: "4px 6px", borderBottom: "1px solid var(--bd)", position: "sticky", left: 0, background: "var(--bg)" }}>Permission</th>
+                    {roles.map((r) => (
+                      <th key={r} style={{ padding: "4px 4px", borderBottom: "1px solid var(--bd)", whiteSpace: "nowrap", fontSize: 8 }}>
+                        {ROLE_LABELS[r].split(" ")[0]}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {permissions.map((perm) => (
+                    <tr key={perm}>
+                      <td style={{ padding: "3px 6px", borderBottom: "1px solid var(--bd)", whiteSpace: "nowrap", position: "sticky", left: 0, background: "var(--bg)" }}>
+                        {PERMISSION_LABELS[perm]}
+                      </td>
+                      {roles.map((r) => (
+                        <td key={r} style={{ padding: "3px 4px", borderBottom: "1px solid var(--bd)", textAlign: "center" }}>
+                          {PERMISSIONS_MATRIX[r][perm] ? "✅" : "—"}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        <div style={{ height: 16 }} />
+      </div>
+    </div>
+  );
+}

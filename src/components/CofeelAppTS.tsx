@@ -10,10 +10,11 @@ import {
   useInvitations, useCreateInvitation,
 } from "@/hooks/useCofeelData";
 import {
-  fmt, isAdmin, canCollect, canSupervise,
+  fmt, isAdmin,
   ROLE_LABELS, ROLE_COLORS, METHOD_LABELS,
   type PaymentMethod,
 } from "@/types/cofeel";
+import { hasPermission, canSuperviseEnhanced } from "@/types/permissions";
 import { Av } from "@/components/ui-cofeel";
 import { StatsSkeleton, PageSkeleton } from "@/components/ui-cofeel/LoadingSkeleton";
 import { ThemeToggleButton, useTheme } from "./ThemeToggle";
@@ -28,6 +29,8 @@ import MorePage from "./pages/MorePage";
 import MembersPage from "./pages/MembersPage";
 import GroupsManager from "./GroupsManager";
 import ProfilePage from "./ProfilePage";
+import AuditPage from "./pages/AuditPage";
+import SettingsPage from "./pages/SettingsPage";
 
 // Sheet components
 import { ContributeSheet } from "./sheets/ContributeSheet";
@@ -39,19 +42,22 @@ import "./cofeel.css";
 const PAGES: Record<string, string> = {
   home: "Accueil", events: "Événements", validate: "Validation",
   reports: "Rapports", more: "Menu", members: "Membres",
-  groups: "Groupes", profile: "Mon Profil",
+  groups: "Groupes", profile: "Mon Profil", audit: "Journal d'Audit",
+  settings: "Paramètres",
 };
 
 const ROUTE_TO_PAGE: Record<string, string> = {
   "/": "home", "/home": "home", "/events": "events", "/validate": "validate",
   "/reports": "reports", "/more": "more", "/members": "members",
-  "/groups": "groups", "/profile": "profile",
+  "/groups": "groups", "/profile": "profile", "/audit": "audit",
+  "/settings": "settings",
 };
 
 const PAGE_TO_ROUTE: Record<string, string> = {
   home: "/", events: "/events", validate: "/validate",
   reports: "/reports", more: "/more", members: "/members",
-  groups: "/groups", profile: "/profile",
+  groups: "/groups", profile: "/profile", audit: "/audit",
+  settings: "/settings",
 };
 
 const NAV_ITEMS = [
@@ -102,12 +108,12 @@ export default function CofeelApp() {
   const pendingV = useMemo(() => {
     if (!profile) return 0;
     return contributions.filter((c) => {
-      if (c.supervisor_ok || c.status === "rejected") return false;
+      if (c.supervisor_ok || c.status === "rejected" || c.status === "permanently_rejected" || c.status === "expired") return false;
       const ev = events.find((e) => e.id === c.event_id);
       if (!ev) return false;
       if (admin) return true;
-      if (canCollect(profile.id, ev) && !c.collector_ok) return true;
-      if (canSupervise(profile.id, ev) && c.collector_ok && !c.supervisor_ok) return true;
+      if (ev.collector_id === profile.id && !c.collector_ok) return true;
+      if (canSuperviseEnhanced(profile.id, profile.role, ev) && c.collector_ok && !c.supervisor_ok) return true;
       return false;
     }).length;
   }, [contributions, events, admin, profile]);
@@ -133,13 +139,45 @@ export default function CofeelApp() {
     }
   }, [updateContribution]);
 
-  const handleReject = useCallback((id: string) => {
-    updateContribution.mutate({ id, status: "rejected" });
-  }, [updateContribution]);
+  const handleReject = useCallback((id: string, reason?: string) => {
+    const contrib = contributions.find((c) => c.id === id);
+    const newCount = (contrib?.rejection_count || 0) + 1;
+    const newStatus = newCount >= 3 ? "permanently_rejected" : "rejected";
+    updateContribution.mutate({
+      id,
+      status: newStatus as any,
+      rejection_reason: reason || null,
+      rejection_count: newCount,
+      collector_ok: false,
+      supervisor_ok: false,
+    });
+  }, [updateContribution, contributions]);
+
+  const handleResubmit = useCallback((id: string, updates: any) => {
+    if (isDemo) { alert("🎮 Mode Démo : cette action n'est pas disponible."); return; }
+    updateContribution.mutate({
+      id,
+      ...updates,
+      status: "pending_collector",
+      collector_ok: false,
+      supervisor_ok: false,
+    });
+  }, [updateContribution, isDemo]);
 
   const handleStatusChange = useCallback((id: string, status: "active" | "closed") => {
     updateEvent.mutate({ id, status });
   }, [updateEvent]);
+
+  const handleForceClose = useCallback((eventId: string) => {
+    // Mark pending contributions as expired
+    const pendingContribs = contributions.filter(
+      (c) => c.event_id === eventId && !c.supervisor_ok && c.status !== "rejected" && c.status !== "permanently_rejected"
+    );
+    pendingContribs.forEach((c) => {
+      updateContribution.mutate({ id: c.id, status: "expired" as any });
+    });
+    updateEvent.mutate({ id: eventId, status: "closed" });
+  }, [contributions, updateContribution, updateEvent]);
 
   const handleSaveObjectives = useCallback((objs: any[]) => {
     if (sheet?.event) saveObjectives.mutate({ eventId: sheet.event.id, objectives: objs });
@@ -195,18 +233,20 @@ export default function CofeelApp() {
         ) : (
           <>
             {page === "home" && <HomePage user={profile} events={events} contributions={contributions} personalObjs={personalObjs} setSheet={setSheet} />}
-            {page === "events" && <EventsPage user={profile} events={events} profiles={profiles} setSheet={setSheet} onStatusChange={handleStatusChange} />}
-            {page === "validate" && <ValidatePage user={profile} events={events} contributions={contributions} profiles={profiles} onValidate={handleValidate} onReject={handleReject} />}
+            {page === "events" && <EventsPage user={profile} events={events} contributions={contributions} profiles={profiles} setSheet={setSheet} onStatusChange={handleStatusChange} onForceClose={handleForceClose} />}
+            {page === "validate" && <ValidatePage user={profile} events={events} contributions={contributions} profiles={profiles} onValidate={handleValidate} onReject={handleReject} onResubmit={handleResubmit} />}
           </>
         )}
         {page === "reports" && <ReportsPage profiles={profiles} events={events} contributions={contributions} />}
-        {page === "more" && <MorePage user={profile} notifications={notifications} profiles={profiles} groups={groups} invitations={invitations} onMarkRead={(ids) => markRead.mutate(ids)} onSignOut={signOut} onCreateInvitation={(inv) => createInvitation.mutateAsync(inv)} onOpenMembers={() => setPage("members")} onOpenGroups={() => setPage("groups")} />}
+        {page === "more" && <MorePage user={profile} notifications={notifications} profiles={profiles} groups={groups} invitations={invitations} onMarkRead={(ids) => markRead.mutate(ids)} onSignOut={signOut} onCreateInvitation={(inv) => createInvitation.mutateAsync(inv)} onOpenMembers={() => setPage("members")} onOpenGroups={() => setPage("groups")} onOpenAudit={() => setPage("audit")} onOpenSettings={() => setPage("settings")} />}
         {page === "members" && (loadingProfiles ? <div className="screen"><div className="pg"><PageSkeleton count={5} type="member" /></div></div> : <MembersPage user={profile} profiles={profiles} groups={groups} onBack={() => setPage("more")} />)}
         {page === "groups" && <GroupsManager groups={groups} profiles={profiles} onBack={() => setPage("more")} />}
         {page === "profile" && <ProfilePage user={profile} onBack={() => setPage("home")} />}
+        {page === "audit" && <AuditPage profiles={profiles} onBack={() => setPage("more")} />}
+        {page === "settings" && <SettingsPage user={profile} onBack={() => setPage("more")} />}
 
         {/* SHEETS */}
-        {sheet?.type === "contribute" && <ContributeSheet event={sheet.event} userId={authUser!.id} personalObjs={personalObjs} onClose={() => setSheet(null)} onSubmit={handleContribute} />}
+        {sheet?.type === "contribute" && <ContributeSheet event={sheet.event} userId={authUser!.id} personalObjs={personalObjs} contributions={contributions} onClose={() => setSheet(null)} onSubmit={handleContribute} />}
         {sheet?.type === "objectives" && <ObjectivesSheet event={sheet.event} onClose={() => setSheet(null)} onSave={handleSaveObjectives} />}
         {sheet?.type === "personal_obj" && <PersonalObjSheet userId={authUser!.id} events={events} personalObjs={personalObjs} onClose={() => setSheet(null)} onCreate={(o) => createPersonalObj.mutate(o)} onDelete={(id) => deletePersonalObj.mutate(id)} />}
 
