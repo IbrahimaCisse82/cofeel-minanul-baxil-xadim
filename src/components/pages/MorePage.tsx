@@ -30,6 +30,7 @@ interface Props {
 export default function MorePage({
   user, notifications, profiles, groups, invitations,
   onMarkRead, onSignOut, onCreateInvitation, onOpenMembers, onOpenGroups,
+  onOpenAudit, onOpenSettings,
 }: Props) {
   const [showInvite, setShowInvite] = useState(false);
   const [invRole, setInvRole] = useState<AppRole>("taloube");
