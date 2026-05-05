@@ -10,6 +10,31 @@ const COUNTRIES = [
   { flag: "🇫🇷", code: "+33", placeholder: "6 12 34 56 78" },
 ] as const;
 
+function DemoShareButton() {
+  const [shareRole, setShareRole] = useState<AppRole>("taloube");
+  const handleCopy = () => {
+    const url = `${window.location.origin}/?demo=true&role=${shareRole}`;
+    navigator.clipboard.writeText(url).then(() => toast.success("Lien copié !"));
+  };
+  return (
+    <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+      <select
+        value={shareRole}
+        onChange={(e) => setShareRole(e.target.value as AppRole)}
+        style={{ fontSize: 10, padding: "3px 6px", borderRadius: 6, border: "1px solid var(--bd)", background: "var(--s1)", color: "var(--text)" }}
+        aria-label="Rôle pour le lien démo"
+      >
+        {DEMO_ACCOUNTS.map((a) => (
+          <option key={a.role} value={a.role}>{ROLE_LABELS[a.role]}</option>
+        ))}
+      </select>
+      <button className="btn bo" style={{ fontSize: 10, padding: "3px 10px" }} onClick={handleCopy} aria-label="Copier le lien démo">
+        📤 Partager la démo
+      </button>
+    </div>
+  );
+}
+
 export default function LoginPage() {
   const { sendOtp, verifyOtp, loading, enterDemo } = useAuth();
   const [countryIdx, setCountryIdx] = useState(0);
