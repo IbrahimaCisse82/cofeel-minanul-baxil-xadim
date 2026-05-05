@@ -63,6 +63,6 @@ export function PageSkeleton({ count = 3, type = "event" }: { count?: number; ty
       {Array.from({ length: count }, (_, i) => (
         <Card key={i} />
       ))}
-    </>
+    </div>
   );
 }
