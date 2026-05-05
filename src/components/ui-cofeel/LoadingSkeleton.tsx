@@ -59,7 +59,7 @@ export function MemberCardSkeleton() {
 export function PageSkeleton({ count = 3, type = "event" }: { count?: number; type?: "event" | "contribution" | "member" }) {
   const Card = type === "contribution" ? ContributionCardSkeleton : type === "member" ? MemberCardSkeleton : EventCardSkeleton;
   return (
-    <>
+    <div role="status" aria-live="polite" aria-label="Chargement du contenu">
       {Array.from({ length: count }, (_, i) => (
         <Card key={i} />
       ))}
