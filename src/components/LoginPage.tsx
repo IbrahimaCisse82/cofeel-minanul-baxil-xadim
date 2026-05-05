@@ -275,6 +275,9 @@ export default function LoginPage() {
               </button>
             ))}
           </div>
+          <div style={{ marginTop: 8, textAlign: "center" }}>
+            <DemoShareButton />
+          </div>
         </div>
 
         <div style={{ marginTop: 16, fontSize: 11, color: "var(--muted)", textAlign: "center" }}>
