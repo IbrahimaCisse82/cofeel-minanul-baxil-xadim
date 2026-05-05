@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function StatsSkeleton() {
   return (
-    <div className="sg">
+    <div className="sg" role="status" aria-live="polite" aria-label="Chargement des statistiques">
       {[1, 2, 3, 4].map((i) => (
         <div key={i} className="st" style={{ padding: 14, minHeight: 90 }}>
           <Skeleton className="h-4 w-8 mb-2" />
