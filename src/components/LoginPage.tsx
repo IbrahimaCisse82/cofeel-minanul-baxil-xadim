@@ -1,7 +1,8 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useCallback } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { DEMO_ACCOUNTS } from "@/data/demoData";
 import { ROLE_LABELS, ROLE_COLORS, type AppRole } from "@/types/cofeel";
+import { toast } from "sonner";
 import "./cofeel.css";
 
 const COUNTRIES = [
