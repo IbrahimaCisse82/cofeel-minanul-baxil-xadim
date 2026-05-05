@@ -39,6 +39,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // Auto-enter demo from URL params ?demo=true&role=xxx
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("demo") === "true") {
+      const role = (params.get("role") as AppRole) || "taloube";
+      // Clean URL
+      const url = new URL(window.location.href);
+      url.searchParams.delete("demo");
+      url.searchParams.delete("role");
+      window.history.replaceState({}, "", url.pathname);
+      enterDemo(role);
+      return;
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (_event, session) => {
