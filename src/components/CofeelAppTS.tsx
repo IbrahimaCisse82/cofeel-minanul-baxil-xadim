@@ -192,8 +192,20 @@ export default function CofeelApp() {
     <div className="cofeel-app">
       <div className="pscreen">
         {isDemo && (
-          <div style={{ background: "linear-gradient(90deg, #E8B95A, #F59E0B)", color: "#06080F", textAlign: "center", padding: "4px 8px", fontSize: 11, fontWeight: 700, letterSpacing: 0.5 }}>
+          <div style={{ background: "linear-gradient(90deg, #E8B95A, #F59E0B)", color: "#06080F", textAlign: "center", padding: "4px 8px", fontSize: 11, fontWeight: 700, letterSpacing: 0.5, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
             🎮 DÉMO — {ROLE_LABELS[profile.role]} ({profile.name})
+            <button
+              style={{ fontSize: 10, padding: "2px 8px", borderRadius: 8, border: "1px solid #06080F44", background: "#06080F22", cursor: "pointer", color: "#06080F", fontWeight: 700 }}
+              onClick={() => {
+                const url = `${window.location.origin}/?demo=true&role=${profile.role}`;
+                navigator.clipboard.writeText(url).then(() => {
+                  import("sonner").then(({ toast }) => toast.success("Lien copié !"));
+                });
+              }}
+              aria-label="Partager la démo"
+            >
+              📤 Partager
+            </button>
           </div>
         )}
 
