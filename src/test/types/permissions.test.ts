@@ -11,12 +11,12 @@ describe("permissions", () => {
     });
 
     it("taloube cannot validate contributions", () => {
-      expect(hasPermission("taloube", "validateCollector")).toBe(false);
-      expect(hasPermission("taloube", "validateSupervisor")).toBe(false);
+      expect(hasPermission("taloube", "validateAsCollector")).toBe(false);
+      expect(hasPermission("taloube", "validateAsSupervisor")).toBe(false);
     });
 
     it("dieuwrigne can validate as collector", () => {
-      expect(hasPermission("dieuwrigne", "validateCollector")).toBe(true);
+      expect(hasPermission("dieuwrigne", "validateAsCollector")).toBe(true);
     });
 
     it("admin can manage exchange rate", () => {
