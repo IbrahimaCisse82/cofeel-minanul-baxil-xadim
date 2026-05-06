@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import { Av, RoleBadge, Toggle } from "@/components/ui-cofeel";
 import { useUpdateProfile, useUpdateUserRole } from "@/hooks/useCofeelData";
 import { useAuth } from "@/hooks/useAuth";
+import { useAuditLog } from "@/hooks/useAuditLog";
 import {
   ROLE_LABELS, ROLE_COLORS,
   type ProfileWithRole, type Group, type AppRole,
@@ -22,6 +23,7 @@ export default function MembersPage({ user, profiles, groups, onBack }: Props) {
   const [editRole, setEditRole] = useState<AppRole>("taloube");
   const updateProfile = useUpdateProfile();
   const updateRole = useUpdateUserRole();
+  const auditLog = useAuditLog();
 
   const filtered = profiles.filter((p) => {
     const matchSearch = !search || p.name.toLowerCase().includes(search.toLowerCase()) || (p.phone || "").includes(search);
@@ -32,13 +34,15 @@ export default function MembersPage({ user, profiles, groups, onBack }: Props) {
   const handleToggleActive = useCallback((p: ProfileWithRole) => {
     if (isDemo) { alert("Mode démo : modification désactivée"); return; }
     updateProfile.mutate({ id: p.id, active: !p.active });
-  }, [updateProfile, isDemo]);
+    auditLog({ action: p.active ? "member.deactivate" : "member.activate", entity_type: "profile", entity_id: p.id, metadata: { name: p.name } });
+  }, [updateProfile, isDemo, auditLog]);
 
   const handleRoleChange = useCallback((p: ProfileWithRole) => {
     if (isDemo) { alert("Mode démo : modification désactivée"); return; }
     updateRole.mutate({ userId: p.user_id, role: editRole });
+    auditLog({ action: "member.role_change", entity_type: "user_role", entity_id: p.id, metadata: { name: p.name, from: p.role, to: editRole } });
     setEditingId(null);
-  }, [updateRole, editRole, isDemo]);
+  }, [updateRole, editRole, isDemo, auditLog]);
 
   return (
     <div className="screen">
