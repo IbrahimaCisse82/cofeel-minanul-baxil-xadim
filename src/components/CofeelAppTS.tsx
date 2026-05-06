@@ -123,6 +123,7 @@ export default function CofeelApp() {
   const handleContribute = useCallback((data: any) => {
     if (isDemo) { alert("🎮 Mode Démo : cette action n'est pas disponible."); setSheet(null); return; }
     createContribution.mutate(data);
+    auditLog({ action: "contribution.create", entity_type: "contribution", metadata: { event_id: data.event_id, amount: data.amount, method: data.method } });
     if (profile && sheet?.event) {
       createNotification.mutate({
         icon: "💰", title: "Contribution Soumise",
@@ -131,15 +132,17 @@ export default function CofeelApp() {
       });
     }
     setSheet(null);
-  }, [isDemo, createContribution, createNotification, profile, sheet]);
+  }, [isDemo, createContribution, createNotification, profile, sheet, auditLog]);
 
   const handleValidate = useCallback((id: string, type: "collector" | "supervisor") => {
     if (type === "collector") {
       updateContribution.mutate({ id, collector_ok: true, status: "pending_supervisor" });
+      auditLog({ action: "contribution.validate_collector", entity_type: "contribution", entity_id: id });
     } else {
       updateContribution.mutate({ id, supervisor_ok: true, status: "validated" });
+      auditLog({ action: "contribution.validate_supervisor", entity_type: "contribution", entity_id: id });
     }
-  }, [updateContribution]);
+  }, [updateContribution, auditLog]);
 
   const handleReject = useCallback((id: string, reason?: string) => {
     const contrib = contributions.find((c) => c.id === id);
@@ -153,7 +156,8 @@ export default function CofeelApp() {
       collector_ok: false,
       supervisor_ok: false,
     });
-  }, [updateContribution, contributions]);
+    auditLog({ action: "contribution.reject", entity_type: "contribution", entity_id: id, metadata: { reason, rejection_count: newCount, final: newCount >= 3 } });
+  }, [updateContribution, contributions, auditLog]);
 
   const handleResubmit = useCallback((id: string, updates: any) => {
     if (isDemo) { alert("🎮 Mode Démo : cette action n'est pas disponible."); return; }
@@ -164,22 +168,25 @@ export default function CofeelApp() {
       collector_ok: false,
       supervisor_ok: false,
     });
-  }, [updateContribution, isDemo]);
+    auditLog({ action: "contribution.resubmit", entity_type: "contribution", entity_id: id });
+  }, [updateContribution, isDemo, auditLog]);
 
   const handleStatusChange = useCallback((id: string, status: "active" | "closed") => {
     updateEvent.mutate({ id, status });
-  }, [updateEvent]);
+    auditLog({ action: status === "closed" ? "event.close" : "event.reopen", entity_type: "event", entity_id: id });
+  }, [updateEvent, auditLog]);
 
   const handleForceClose = useCallback((eventId: string) => {
-    // Mark pending contributions as expired
     const pendingContribs = contributions.filter(
       (c) => c.event_id === eventId && !c.supervisor_ok && c.status !== "rejected" && c.status !== "permanently_rejected"
     );
     pendingContribs.forEach((c) => {
       updateContribution.mutate({ id: c.id, status: "expired" as any });
+      auditLog({ action: "contribution.expire", entity_type: "contribution", entity_id: c.id, metadata: { event_id: eventId } });
     });
     updateEvent.mutate({ id: eventId, status: "closed" });
-  }, [contributions, updateContribution, updateEvent]);
+    auditLog({ action: "event.force_close", entity_type: "event", entity_id: eventId, metadata: { expired_contributions: pendingContribs.length } });
+  }, [contributions, updateContribution, updateEvent, auditLog]);
 
   const handleSaveObjectives = useCallback((objs: any[]) => {
     if (sheet?.event) saveObjectives.mutate({ eventId: sheet.event.id, objectives: objs });
