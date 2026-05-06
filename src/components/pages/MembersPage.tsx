@@ -40,8 +40,9 @@ export default function MembersPage({ user, profiles, groups, onBack }: Props) {
   const handleRoleChange = useCallback((p: ProfileWithRole) => {
     if (isDemo) { alert("Mode démo : modification désactivée"); return; }
     updateRole.mutate({ userId: p.user_id, role: editRole });
+    auditLog({ action: "member.role_change", entity_type: "user_role", entity_id: p.id, metadata: { name: p.name, from: p.role, to: editRole } });
     setEditingId(null);
-  }, [updateRole, editRole, isDemo]);
+  }, [updateRole, editRole, isDemo, auditLog]);
 
   return (
     <div className="screen">
