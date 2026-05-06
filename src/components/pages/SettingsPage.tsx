@@ -5,6 +5,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { hasPermission } from "@/types/permissions";
 import { PERMISSIONS_MATRIX, PERMISSION_LABELS } from "@/types/permissions";
 import { ROLE_LABELS, type AppRole, type ProfileWithRole } from "@/types/cofeel";
+import { usePushNotifications } from "@/hooks/usePushNotifications";
+import { Toggle } from "@/components/ui-cofeel";
 
 interface Props {
   user: ProfileWithRole;
