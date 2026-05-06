@@ -30,13 +30,13 @@ export function useAuditLog() {
 
   const mutation = useMutation({
     mutationFn: async (entry: AuditEntry & { user_id: string }) => {
-      const { error } = await supabase.from("audit_logs").insert({
+      const { error } = await supabase.from("audit_logs").insert([{
         user_id: entry.user_id,
         action: entry.action,
         entity_type: entry.entity_type,
         entity_id: entry.entity_id ?? null,
-        metadata: entry.metadata ?? {},
-      });
+        metadata: (entry.metadata ?? {}) as any,
+      }]);
       if (error) console.error("Audit log error:", error);
     },
   });
