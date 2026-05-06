@@ -34,7 +34,8 @@ export default function MembersPage({ user, profiles, groups, onBack }: Props) {
   const handleToggleActive = useCallback((p: ProfileWithRole) => {
     if (isDemo) { alert("Mode démo : modification désactivée"); return; }
     updateProfile.mutate({ id: p.id, active: !p.active });
-  }, [updateProfile, isDemo]);
+    auditLog({ action: p.active ? "member.deactivate" : "member.activate", entity_type: "profile", entity_id: p.id, metadata: { name: p.name } });
+  }, [updateProfile, isDemo, auditLog]);
 
   const handleRoleChange = useCallback((p: ProfileWithRole) => {
     if (isDemo) { alert("Mode démo : modification désactivée"); return; }
