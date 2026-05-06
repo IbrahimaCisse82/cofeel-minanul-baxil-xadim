@@ -23,6 +23,7 @@ export default function MembersPage({ user, profiles, groups, onBack }: Props) {
   const [editRole, setEditRole] = useState<AppRole>("taloube");
   const updateProfile = useUpdateProfile();
   const updateRole = useUpdateUserRole();
+  const auditLog = useAuditLog();
 
   const filtered = profiles.filter((p) => {
     const matchSearch = !search || p.name.toLowerCase().includes(search.toLowerCase()) || (p.phone || "").includes(search);
