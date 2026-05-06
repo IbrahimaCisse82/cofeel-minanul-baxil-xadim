@@ -80,6 +80,7 @@ export default function CofeelApp() {
 
   const [sheet, setSheet] = useState<any>(null);
   const { theme, toggleTheme } = useTheme();
+  const auditLog = useAuditLog();
 
   const { data: profiles = [], isLoading: loadingProfiles } = useProfiles();
   const { data: groups = [] } = useGroups();
