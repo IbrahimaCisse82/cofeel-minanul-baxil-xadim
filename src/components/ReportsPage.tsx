@@ -85,6 +85,44 @@ export default function ReportsPage({ profiles, events, contributions }: Props) 
     URL.revokeObjectURL(url);
   };
 
+  const handleExportPDF = useCallback(async () => {
+    const { default: jsPDF } = await import("jspdf");
+    const { default: autoTable } = await import("jspdf-autotable");
+    const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+
+    doc.setFontSize(18);
+    doc.setTextColor(201, 150, 58);
+    doc.text("Cofeel — Rapport des Contributions", 14, 18);
+
+    doc.setFontSize(10);
+    doc.setTextColor(100);
+    const dateStr = new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
+    doc.text(`Généré le ${dateStr}`, 14, 25);
+
+    // Summary line
+    doc.setFontSize(11);
+    doc.setTextColor(40);
+    doc.text(`Total: ${fmt(totalFiltered)}  |  Validé: ${fmt(totalValidated)}  |  En attente: ${pendingFiltered.length}  |  Rejetées: ${rejectedFiltered.length}`, 14, 33);
+
+    const tableData = filtered.map((c) => {
+      const p = profiles.find((pr) => pr.user_id === c.user_id);
+      const ev = events.find((e) => e.id === c.event_id);
+      const status = c.supervisor_ok ? "Validé" : c.status === "rejected" ? "Rejeté" : "En attente";
+      return [c.date, c.time, p?.name || "—", ev?.title || "—", fmt(c.amount), METHOD_LABELS[c.method], status];
+    });
+
+    autoTable(doc, {
+      startY: 38,
+      head: [["Date", "Heure", "Membre", "Événement", "Montant", "Méthode", "Statut"]],
+      body: tableData,
+      styles: { fontSize: 8, cellPadding: 2 },
+      headStyles: { fillColor: [201, 150, 58], textColor: 255, fontStyle: "bold" },
+      alternateRowStyles: { fillColor: [245, 245, 245] },
+    });
+
+    doc.save(`cofeel-rapport-${new Date().toISOString().split("T")[0]}.pdf`);
+  }, [filtered, profiles, events, totalFiltered, totalValidated, pendingFiltered, rejectedFiltered]);
+
   return (
     <div className="screen">
       <div className="pg">
