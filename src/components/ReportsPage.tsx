@@ -229,9 +229,14 @@ export default function ReportsPage({ profiles, events, contributions }: Props) 
         </div>
 
         {/* EXPORT */}
-        <button className="btn bg" style={{ width: "100%", marginBottom: 14 }} onClick={handleExportCSV}>
-          📥 Exporter en CSV
-        </button>
+        <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+          <button className="btn bg" style={{ flex: 1 }} onClick={handleExportCSV}>
+            📥 CSV
+          </button>
+          <button className="btn bg" style={{ flex: 1, background: "linear-gradient(135deg, #C9963A, #E8B95A)" }} onClick={handleExportPDF}>
+            📄 PDF
+          </button>
+        </div>
 
         <div style={{ height: 16 }} />
       </div>
