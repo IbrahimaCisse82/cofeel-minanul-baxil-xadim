@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import { Av, RoleBadge, Toggle } from "@/components/ui-cofeel";
 import { useUpdateProfile, useUpdateUserRole } from "@/hooks/useCofeelData";
 import { useAuth } from "@/hooks/useAuth";
+import { useAuditLog } from "@/hooks/useAuditLog";
 import {
   ROLE_LABELS, ROLE_COLORS,
   type ProfileWithRole, type Group, type AppRole,
