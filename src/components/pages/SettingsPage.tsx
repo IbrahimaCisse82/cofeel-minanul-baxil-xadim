@@ -18,6 +18,7 @@ export default function SettingsPage({ user, onBack }: Props) {
   const qc = useQueryClient();
   const canManageRate = hasPermission(user.role, "manageExchangeRate");
   const [showPermissions, setShowPermissions] = useState(false);
+  const push = usePushNotifications();
 
   const { data: rateData } = useQuery({
     queryKey: ["exchange_rate"],
