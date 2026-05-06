@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import {
   fmt, pct, ROLE_LABELS, ROLE_COLORS, METHOD_LABELS,
   type ProfileWithRole, type EventWithObjectives, type Contribution,
