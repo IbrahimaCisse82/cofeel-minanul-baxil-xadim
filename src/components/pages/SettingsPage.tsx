@@ -92,6 +92,44 @@ export default function SettingsPage({ user, onBack }: Props) {
           </div>
         )}
 
+        {/* Push Notifications */}
+        <div className="card cp2" style={{ marginBottom: 14, padding: 12 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>🔔 Notifications Push</div>
+          {push.isSupported ? (
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <div>
+                <div style={{ fontSize: 12 }}>
+                  {push.isSubscribed ? "Notifications activées" : "Activer les notifications push"}
+                </div>
+                <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 2 }}>
+                  Recevez des alertes de validation et contributions
+                </div>
+              </div>
+              <Toggle
+                on={push.isSubscribed}
+                onToggle={async () => {
+                  if (push.isSubscribed) {
+                    await push.unsubscribe();
+                  } else {
+                    // VAPID key should be configured as env variable in production
+                    const vapidKey = import.meta.env.VITE_VAPID_PUBLIC_KEY;
+                    if (vapidKey) {
+                      await push.subscribe(vapidKey);
+                    } else {
+                      const { toast } = await import("sonner");
+                      toast.error("Clé VAPID non configurée. Contactez l'administrateur.");
+                    }
+                  }
+                }}
+              />
+            </div>
+          ) : (
+            <div style={{ fontSize: 12, color: "var(--muted)" }}>
+              Les notifications push ne sont pas supportées dans ce navigateur.
+            </div>
+          )}
+        </div>
+
         {/* Permissions Matrix */}
         <div className="card cp2" style={{ padding: 12 }}>
           <button
