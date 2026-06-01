@@ -1,0 +1,60 @@
+{
+  "common": {
+    "back": "Back",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "loading": "Loading...",
+    "search": "Search",
+    "filter": "Filters",
+    "reset": "Reset",
+    "all": "All",
+    "yes": "Yes",
+    "no": "No",
+    "next": "Next",
+    "previous": "Previous",
+    "page": "Page"
+  },
+  "nav": {
+    "home": "Home",
+    "events": "Events",
+    "validate": "Validate",
+    "reports": "Reports",
+    "more": "More",
+    "profile": "Profile",
+    "members": "Members",
+    "groups": "Groups",
+    "settings": "Settings",
+    "audit": "Audit Log",
+    "logout": "Sign Out"
+  },
+  "login": {
+    "title": "Cofeel",
+    "subtitle": "Minanul Baxil Xadim",
+    "platform": "YESSAL GUI Fundraising Platform",
+    "phone": "Phone Number",
+    "password": "Password",
+    "submit": "Sign In",
+    "submitting": "Sending code...",
+    "demoMode": "DEMO MODE — Choose a role",
+    "inviteOnly": "Registration is by invitation only."
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "exchangeRate": "EUR/FCFA Exchange Rate",
+    "pushNotifications": "Push Notifications",
+    "permissions": "Permissions Matrix"
+  },
+  "audit": {
+    "title": "Audit Log",
+    "action": "Action",
+    "allActions": "All actions",
+    "from": "From",
+    "to": "To",
+    "empty": "No audit log",
+    "demoUnavailable": "Audit log not available in demo mode.",
+    "system": "System"
+  }
+}
