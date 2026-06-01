@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -15,6 +16,7 @@ interface Props {
 
 export default function SettingsPage({ user, onBack }: Props) {
   const { isDemo } = useAuth();
+  const { i18n } = useTranslation();
   const qc = useQueryClient();
   const canManageRate = hasPermission(user.role, "manageExchangeRate");
   const [showPermissions, setShowPermissions] = useState(false);
@@ -67,6 +69,27 @@ export default function SettingsPage({ user, onBack }: Props) {
       <div className="pg">
         <button className="btn bo sm" style={{ marginBottom: 12 }} onClick={onBack} aria-label="Retour">← Retour</button>
         <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 16 }}>⚙️ Paramètres</div>
+
+        {/* Language */}
+        <div className="card cp2" style={{ marginBottom: 14, padding: 12 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>🌐 Langue / Language</div>
+          <div style={{ display: "flex", gap: 8 }}>
+            {[
+              { code: "fr", label: "🇫🇷 Français" },
+              { code: "en", label: "🇬🇧 English" },
+            ].map((l) => (
+              <button
+                key={l.code}
+                className={i18n.language?.startsWith(l.code) ? "btn bg sm" : "btn bo sm"}
+                style={{ flex: 1 }}
+                onClick={() => i18n.changeLanguage(l.code)}
+                aria-label={`Langue ${l.label}`}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
+        </div>
 
         {/* Exchange Rate */}
         {canManageRate && (
