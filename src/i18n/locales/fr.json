@@ -1,0 +1,60 @@
+{
+  "common": {
+    "back": "Retour",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "delete": "Supprimer",
+    "loading": "Chargement...",
+    "search": "Rechercher",
+    "filter": "Filtres",
+    "reset": "Réinitialiser",
+    "all": "Tous",
+    "yes": "Oui",
+    "no": "Non",
+    "next": "Suivant",
+    "previous": "Précédent",
+    "page": "Page"
+  },
+  "nav": {
+    "home": "Accueil",
+    "events": "Évènements",
+    "validate": "Valider",
+    "reports": "Rapports",
+    "more": "Plus",
+    "profile": "Profil",
+    "members": "Membres",
+    "groups": "Groupes",
+    "settings": "Paramètres",
+    "audit": "Journal d'audit",
+    "logout": "Se déconnecter"
+  },
+  "login": {
+    "title": "Cofeel",
+    "subtitle": "Minanul Baxil Xadim",
+    "platform": "Plateforme de Collecte de Fonds YESSAL GUI",
+    "phone": "Numéro de Téléphone",
+    "password": "Mot de Passe",
+    "submit": "Se Connecter",
+    "submitting": "Envoi du code...",
+    "demoMode": "MODE DÉMO — Choisir un rôle",
+    "inviteOnly": "L'inscription se fait uniquement par invitation."
+  },
+  "settings": {
+    "title": "Paramètres",
+    "language": "Langue",
+    "exchangeRate": "Taux de Change EUR/FCFA",
+    "pushNotifications": "Notifications Push",
+    "permissions": "Matrice des Permissions"
+  },
+  "audit": {
+    "title": "Journal d'Audit",
+    "action": "Action",
+    "allActions": "Toutes les actions",
+    "from": "Du",
+    "to": "Au",
+    "empty": "Aucun log d'audit",
+    "demoUnavailable": "Le journal d'audit n'est pas disponible en mode démo.",
+    "system": "Système"
+  }
+}

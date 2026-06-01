@@ -1,27 +1,33 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { RoleBadge } from "@/components/ui-cofeel";
-import { relTime, type ProfileWithRole, type AppRole, ROLE_LABELS } from "@/types/cofeel";
+import { relTime, type ProfileWithRole } from "@/types/cofeel";
+import { usePagination } from "@/hooks/usePagination";
 
 const ACTION_LABELS: Record<string, string> = {
-  contribution_submitted: "Contribution soumise",
-  contribution_validated_collector: "Validée (collecteur)",
-  contribution_validated_supervisor: "Validée (superviseur)",
-  contribution_rejected: "Contribution rejetée",
-  contribution_resubmitted: "Contribution resoumise",
-  event_created: "Événement créé",
-  event_closed: "Événement clôturé",
-  event_force_closed: "Clôture forcée",
-  member_role_changed: "Rôle modifié",
-  member_activated: "Membre activé",
-  member_deactivated: "Membre désactivé",
-  invitation_created: "Invitation créée",
-  invitation_used: "Invitation utilisée",
+  // Dotted (frontend + triggers)
+  "contribution.create": "Contribution soumise",
+  "contribution.submit": "Contribution soumise",
+  "contribution.validate_collector": "Validée (collecteur)",
+  "contribution.validate_supervisor": "Validée (superviseur)",
+  "contribution.reject": "Contribution rejetée",
+  "contribution.resubmit": "Contribution resoumise",
+  "contribution.expire": "Contribution expirée",
+  "event.create": "Événement créé",
+  "event.close": "Événement clôturé",
+  "event.force_close": "Clôture forcée",
+  "event.reopen": "Événement rouvert",
+  "member.activate": "Membre activé",
+  "member.deactivate": "Membre désactivé",
+  "member.role_change": "Rôle modifié",
+  "invitation.create": "Invitation créée",
+  "invitation.used": "Invitation utilisée",
 };
 
 const ACTION_TYPES = Object.keys(ACTION_LABELS);
+const PAGE_SIZE = 25;
 
 interface Props {
   profiles: ProfileWithRole[];
@@ -33,26 +39,37 @@ export default function AuditPage({ profiles, onBack }: Props) {
   const [filterAction, setFilterAction] = useState("");
   const [filterFrom, setFilterFrom] = useState("");
   const [filterTo, setFilterTo] = useState("");
+  const { page, from, to, nextPage, prevPage, resetPage } = usePagination(PAGE_SIZE);
 
-  const { data: logs = [] } = useQuery({
-    queryKey: ["audit_logs", filterAction, filterFrom, filterTo],
+  const { data: result } = useQuery({
+    queryKey: ["audit_logs", filterAction, filterFrom, filterTo, page],
     queryFn: async () => {
-      if (isDemo) return [];
+      if (isDemo) return { logs: [], count: 0 };
       let q = supabase
         .from("audit_logs")
-        .select("*")
+        .select("*", { count: "exact" })
         .order("created_at", { ascending: false })
-        .range(0, 99);
+        .range(from, to);
 
       if (filterAction) q = q.eq("action", filterAction);
       if (filterFrom) q = q.gte("created_at", filterFrom);
       if (filterTo) q = q.lte("created_at", filterTo + "T23:59:59");
 
-      const { data, error } = await q;
+      const { data, count, error } = await q;
       if (error) throw error;
-      return data as any[];
+      return { logs: (data ?? []) as any[], count: count ?? 0 };
     },
   });
+
+  const logs = result?.logs ?? [];
+  const total = result?.count ?? 0;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const hasNext = (page + 1) * PAGE_SIZE < total;
+
+  const onFilterChange = (fn: () => void) => {
+    fn();
+    resetPage();
+  };
 
   return (
     <div className="screen">
@@ -64,14 +81,26 @@ export default function AuditPage({ profiles, onBack }: Props) {
           <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 8 }}>🔍 Filtres</div>
           <div className="fg">
             <label className="fl">Action</label>
-            <select className="fi" value={filterAction} onChange={(e) => setFilterAction(e.target.value)}>
+            <select
+              className="fi"
+              value={filterAction}
+              onChange={(e) => onFilterChange(() => setFilterAction(e.target.value))}
+            >
               <option value="">Toutes les actions</option>
               {ACTION_TYPES.map((a) => <option key={a} value={a}>{ACTION_LABELS[a]}</option>)}
             </select>
           </div>
           <div className="frow">
-            <div className="fg"><label className="fl">Du</label><input type="date" className="fi" value={filterFrom} onChange={(e) => setFilterFrom(e.target.value)} /></div>
-            <div className="fg"><label className="fl">Au</label><input type="date" className="fi" value={filterTo} onChange={(e) => setFilterTo(e.target.value)} /></div>
+            <div className="fg">
+              <label className="fl">Du</label>
+              <input type="date" className="fi" value={filterFrom}
+                onChange={(e) => onFilterChange(() => setFilterFrom(e.target.value))} />
+            </div>
+            <div className="fg">
+              <label className="fl">Au</label>
+              <input type="date" className="fi" value={filterTo}
+                onChange={(e) => onFilterChange(() => setFilterTo(e.target.value))} />
+            </div>
           </div>
         </div>
 
@@ -114,6 +143,27 @@ export default function AuditPage({ profiles, onBack }: Props) {
             );
           })
         )}
+
+        {!isDemo && total > 0 && (
+          <div
+            aria-label="Pagination"
+            style={{
+              display: "flex", alignItems: "center", justifyContent: "space-between",
+              gap: 8, marginTop: 12,
+            }}
+          >
+            <button className="btn bo sm" onClick={prevPage} disabled={page === 0} aria-label="Page précédente">
+              ← Préc.
+            </button>
+            <div style={{ fontSize: 12, color: "var(--muted)" }}>
+              Page {page + 1} / {totalPages} · {total} entrée{total > 1 ? "s" : ""}
+            </div>
+            <button className="btn bo sm" onClick={nextPage} disabled={!hasNext} aria-label="Page suivante">
+              Suiv. →
+            </button>
+          </div>
+        )}
+
         <div style={{ height: 16 }} />
       </div>
     </div>
