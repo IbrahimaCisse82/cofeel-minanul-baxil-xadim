@@ -6,6 +6,8 @@ import "@/components/cofeel.css";
 const COUNTRIES = [
   { flag: "🇸🇳", code: "+221", placeholder: "77 123 45 67" },
   { flag: "🇫🇷", code: "+33", placeholder: "6 12 34 56 78" },
+  { flag: "🇲🇷", code: "+222", placeholder: "22 12 34 56" },
+  { flag: "🇨🇦", code: "+1", placeholder: "514 123 4567" },
 ] as const;
 
 export default function InvitePage() {
