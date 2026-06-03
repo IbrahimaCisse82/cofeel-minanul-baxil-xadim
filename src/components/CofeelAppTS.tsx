@@ -136,29 +136,26 @@ export default function CofeelApp() {
   }, [isDemo, createContribution, createNotification, profile, sheet, auditLog]);
 
   const handleValidate = useCallback((id: string, type: "collector" | "supervisor") => {
-    if (type === "collector") {
-      updateContribution.mutate({ id, collector_ok: true, status: "pending_supervisor" });
-      auditLog({ action: "contribution.validate_collector", entity_type: "contribution", entity_id: id });
-    } else {
-      updateContribution.mutate({ id, supervisor_ok: true, status: "validated" });
-      auditLog({ action: "contribution.validate_supervisor", entity_type: "contribution", entity_id: id });
-    }
-  }, [updateContribution, auditLog]);
+    const action = type === "collector" ? "validate_collector" : "validate_supervisor";
+    validateContribution.mutate({ id, action });
+    auditLog({
+      action: type === "collector" ? "contribution.validate_collector" : "contribution.validate_supervisor",
+      entity_type: "contribution",
+      entity_id: id,
+    });
+  }, [validateContribution, auditLog]);
 
   const handleReject = useCallback((id: string, reason?: string) => {
     const contrib = contributions.find((c) => c.id === id);
     const newCount = (contrib?.rejection_count || 0) + 1;
-    const newStatus = newCount >= 3 ? "permanently_rejected" : "rejected";
-    updateContribution.mutate({
-      id,
-      status: newStatus as any,
-      rejection_reason: reason || null,
-      rejection_count: newCount,
-      collector_ok: false,
-      supervisor_ok: false,
+    validateContribution.mutate({ id, action: "reject", reason });
+    auditLog({
+      action: "contribution.reject",
+      entity_type: "contribution",
+      entity_id: id,
+      metadata: { reason, rejection_count: newCount, final: newCount >= 3 },
     });
-    auditLog({ action: "contribution.reject", entity_type: "contribution", entity_id: id, metadata: { reason, rejection_count: newCount, final: newCount >= 3 } });
-  }, [updateContribution, contributions, auditLog]);
+  }, [validateContribution, contributions, auditLog]);
 
   const handleResubmit = useCallback((id: string, updates: any) => {
     if (isDemo) { alert("🎮 Mode Démo : cette action n'est pas disponible."); return; }
