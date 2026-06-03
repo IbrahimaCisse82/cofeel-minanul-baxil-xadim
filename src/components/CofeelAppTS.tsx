@@ -5,7 +5,7 @@ import { useAuditLog } from "@/hooks/useAuditLog";
 import {
   useProfiles, useGroups, useEvents, useContributions,
   usePersonalObjectives, useNotifications, useCreateContribution,
-  useCreateNotification, useUpdateContribution,
+  useCreateNotification, useUpdateContribution, useValidateContribution,
   useSaveObjectives, useCreatePersonalObjective, useDeletePersonalObjective,
   useMarkNotificationsRead, useUpdateEvent,
   useInvitations, useCreateInvitation,
