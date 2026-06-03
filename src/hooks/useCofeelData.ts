@@ -238,6 +238,33 @@ export function useUpdateContribution() {
   });
 }
 
+/**
+ * RPC-based 3-step validation. Centralizes business rules server-side
+ * (collector/supervisor checks, rejection counter, status transitions).
+ */
+export function useValidateContribution() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (args: {
+      id: string;
+      action: "validate_collector" | "validate_supervisor" | "reject";
+      reason?: string;
+    }) => {
+      const { data, error } = await (supabase.rpc as any)("validate_contribution", {
+        _contribution_id: args.id,
+        _action: args.action,
+        _reason: args.reason ?? null,
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["contributions"] });
+      qc.invalidateQueries({ queryKey: ["contributions_paginated"] });
+    },
+  });
+}
+
 // ══════════════════════════════════════════════════════════════════
 // PERSONAL OBJECTIVES
 // ══════════════════════════════════════════════════════════════════
