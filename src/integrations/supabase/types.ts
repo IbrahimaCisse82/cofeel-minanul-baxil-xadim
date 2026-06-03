@@ -678,6 +678,37 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
+      validate_contribution: {
+        Args: { _action: string; _contribution_id: string; _reason?: string }
+        Returns: {
+          amount: number
+          collector_ok: boolean
+          created_at: string
+          currency: string
+          date: string
+          eur_amount: number | null
+          event_id: string
+          id: string
+          method: Database["public"]["Enums"]["payment_method"]
+          notes: string | null
+          objective_id: string | null
+          personal_obj_id: string | null
+          rejection_count: number
+          rejection_reason: string | null
+          screenshot_name: string | null
+          status: Database["public"]["Enums"]["contribution_status"]
+          supervisor_ok: boolean
+          time: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "contributions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       app_role:
