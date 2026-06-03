@@ -84,14 +84,7 @@ Deno.serve(async (req) => {
 
     const authUser = { id: profileRow.user_id };
 
-    // Check profile is active
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("active")
-      .eq("user_id", authUser.id)
-      .single();
-
-    if (!profile?.active) {
+    if (!profileRow.active) {
       return new Response(JSON.stringify({ error: "Compte désactivé" }), {
         status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
