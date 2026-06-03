@@ -67,27 +67,22 @@ Deno.serve(async (req) => {
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, serviceKey);
 
-    // Verify user exists via admin API (no session created)
-    const { data: userData, error: userError } = await supabase.auth.admin.getUserById(
-      "" // we need to find by email first
-    ).catch(() => ({ data: null, error: new Error("lookup failed") }));
+    // Look up user by email via profiles (indexed) — avoids listUsers() which
+    // loads the ENTIRE auth.users table and breaks at scale.
+    const { data: profileRow, error: profileLookupErr } = await supabase
+      .from("profiles")
+      .select("user_id, active")
+      .eq("email", email)
+      .maybeSingle();
 
-    // Use listUsers with filter to find user by email - no session created
-    const { data: users, error: listError } = await supabase.auth.admin.listUsers({
-      page: 1,
-      perPage: 1,
-    });
-
-    // Find user by email using admin API
-    const { data: allUsers } = await supabase.auth.admin.listUsers();
-    const authUser = allUsers?.users?.find((u: any) => u.email === email);
-
-    if (!authUser) {
+    if (profileLookupErr || !profileRow) {
       return new Response(JSON.stringify({ error: "Identifiants invalides" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    const authUser = { id: profileRow.user_id };
 
     // Check profile is active
     const { data: profile } = await supabase
