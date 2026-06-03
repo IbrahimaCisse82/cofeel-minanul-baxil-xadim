@@ -96,6 +96,7 @@ export default function CofeelApp() {
   const createContribution = useCreateContribution();
   const createNotification = useCreateNotification();
   const updateContribution = useUpdateContribution();
+  const validateContribution = useValidateContribution();
   const updateEvent = useUpdateEvent();
   const saveObjectives = useSaveObjectives();
   const createPersonalObj = useCreatePersonalObjective();
