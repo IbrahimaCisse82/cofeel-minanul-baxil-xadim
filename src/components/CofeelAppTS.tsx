@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useAuditLog } from "@/hooks/useAuditLog";
@@ -37,6 +37,9 @@ import SettingsPage from "./pages/SettingsPage";
 import { ContributeSheet } from "./sheets/ContributeSheet";
 import { ObjectivesSheet } from "./sheets/ObjectivesSheet";
 import { PersonalObjSheet } from "./sheets/PersonalObjSheet";
+
+// Onboarding
+import OnboardingModal, { hasSeenOnboarding } from "./onboarding/OnboardingModal";
 
 import "./cofeel.css";
 
@@ -79,6 +82,7 @@ export default function CofeelApp() {
   }, [navigate]);
 
   const [sheet, setSheet] = useState<any>(null);
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const auditLog = useAuditLog();
 
@@ -105,6 +109,20 @@ export default function CofeelApp() {
   const createInvitation = useCreateInvitation();
 
   const admin = useMemo(() => profile ? isAdmin(profile.role) : false, [profile]);
+
+  // First-login onboarding (skip in demo mode)
+  useEffect(() => {
+    if (profile && !isDemo && !hasSeenOnboarding(profile.id)) {
+      setShowOnboarding(true);
+    }
+  }, [profile, isDemo]);
+
+  // Allow replay from Settings via custom event
+  useEffect(() => {
+    const handler = () => setShowOnboarding(true);
+    window.addEventListener("cofeel:replay-onboarding", handler);
+    return () => window.removeEventListener("cofeel:replay-onboarding", handler);
+  }, []);
 
   const unreadN = useMemo(() => notifications.filter((n) => !n.read).length, [notifications]);
 
@@ -268,6 +286,11 @@ export default function CofeelApp() {
         {sheet?.type === "contribute" && <ContributeSheet event={sheet.event} userId={authUser!.id} personalObjs={personalObjs} contributions={contributions} onClose={() => setSheet(null)} onSubmit={handleContribute} />}
         {sheet?.type === "objectives" && <ObjectivesSheet event={sheet.event} onClose={() => setSheet(null)} onSave={handleSaveObjectives} />}
         {sheet?.type === "personal_obj" && <PersonalObjSheet userId={authUser!.id} events={events} personalObjs={personalObjs} onClose={() => setSheet(null)} onCreate={(o) => createPersonalObj.mutate(o)} onDelete={(id) => deletePersonalObj.mutate(id)} />}
+
+        {/* ONBOARDING */}
+        {showOnboarding && profile && (
+          <OnboardingModal user={profile} onClose={() => setShowOnboarding(false)} />
+        )}
 
         {/* BOTTOM NAV */}
         <nav className="bnav" role="tablist" aria-label="Navigation principale">
