@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Av, RoleBadge } from "@/components/ui-cofeel";
 import {
@@ -10,6 +10,8 @@ import {
 const INVITE_COUNTRIES = [
   { flag: "🇸🇳", code: "+221", placeholder: "77 123 45 67" },
   { flag: "🇫🇷", code: "+33", placeholder: "6 12 34 56 78" },
+  { flag: "🇲🇷", code: "+222", placeholder: "22 12 34 56" },
+  { flag: "🇨🇦", code: "+1", placeholder: "514 123 4567" },
 ] as const;
 
 interface Props {
@@ -25,6 +27,77 @@ interface Props {
   onOpenGroups: () => void;
   onOpenAudit: () => void;
   onOpenSettings: () => void;
+}
+
+// ── Reusable collapsible section ────────────────────────────────────
+interface SectionProps {
+  icon: string;
+  title: string;
+  badge?: number | string;
+  defaultOpen?: boolean;
+  collapsible?: boolean;
+  children: ReactNode;
+  action?: ReactNode;
+}
+
+function Section({ icon, title, badge, defaultOpen = true, collapsible = true, children, action }: SectionProps) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div className="card cp2" style={{ marginBottom: 12, padding: 0, overflow: "hidden" }}>
+      <button
+        type="button"
+        onClick={() => collapsible && setOpen((o) => !o)}
+        aria-expanded={open}
+        style={{
+          width: "100%", display: "flex", alignItems: "center", gap: 10,
+          padding: "12px 14px", background: "transparent", border: "none",
+          cursor: collapsible ? "pointer" : "default", color: "var(--fg)",
+          borderBottom: open ? "1px solid var(--bd)" : "none",
+        }}
+      >
+        <span style={{ fontSize: 18 }} aria-hidden>{icon}</span>
+        <span style={{ flex: 1, textAlign: "left", fontSize: 13, fontWeight: 800, letterSpacing: 0.2 }}>
+          {title}
+        </span>
+        {badge !== undefined && badge !== 0 && (
+          <span style={{
+            background: "var(--gold)", color: "#06080F",
+            fontSize: 10, fontWeight: 800, padding: "2px 8px",
+            borderRadius: 10, minWidth: 20, textAlign: "center",
+          }}>{badge}</span>
+        )}
+        {action}
+        {collapsible && (
+          <span style={{ fontSize: 10, color: "var(--muted)", marginLeft: 4 }}>
+            {open ? "▼" : "▶"}
+          </span>
+        )}
+      </button>
+      {open && <div style={{ padding: 12 }}>{children}</div>}
+    </div>
+  );
+}
+
+// ── Tile button ─────────────────────────────────────────────────────
+function Tile({ icon, label, hint, onClick }: { icon: string; label: string; hint?: string; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      style={{
+        width: "100%", display: "flex", alignItems: "center", gap: 12,
+        padding: "10px 12px", background: "rgba(232,185,90,0.06)",
+        border: "1px solid rgba(232,185,90,0.18)", borderRadius: 10,
+        marginBottom: 8, cursor: "pointer", textAlign: "left", color: "var(--fg)",
+      }}
+    >
+      <span style={{ fontSize: 20 }} aria-hidden>{icon}</span>
+      <span style={{ flex: 1 }}>
+        <div style={{ fontSize: 13, fontWeight: 700 }}>{label}</div>
+        {hint && <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 1 }}>{hint}</div>}
+      </span>
+      <span style={{ color: "var(--gold)", fontSize: 14 }}>›</span>
+    </button>
+  );
 }
 
 export default function MorePage({
@@ -45,6 +118,7 @@ export default function MorePage({
 
   const myN = useMemo(() => [...notifications].sort((a, b) => b.created_at.localeCompare(a.created_at)), [notifications]);
   const unread = useMemo(() => myN.filter((n) => !n.read), [myN]);
+  const pendingInvites = useMemo(() => invitations.filter((i: any) => !i.used).length, [invitations]);
 
   const admin = isAdmin(user.role);
   const leaderGroups = useMemo(() => groups.filter((g) => {
@@ -65,15 +139,11 @@ export default function MorePage({
   const sendSms = useCallback(async (phone: string, link: string, name?: string) => {
     setSendingSms(phone);
     try {
-      const res = await supabase.functions.invoke("send-invitation-sms", {
-        body: { phone, inviteLink: link, name },
-      });
+      const res = await supabase.functions.invoke("send-invitation-sms", { body: { phone, inviteLink: link, name } });
       if (res.error) throw res.error;
       setSmsSent(phone);
       setTimeout(() => setSmsSent(""), 3000);
-    } catch (e) {
-      console.error("SMS send error:", e);
-    }
+    } catch (e) { console.error("SMS send error:", e); }
     setSendingSms("");
   }, []);
 
@@ -85,10 +155,7 @@ export default function MorePage({
   }, []);
 
   const resetForm = useCallback(() => {
-    setInvName("");
-    setInvPhone("");
-    setShowInvite(false);
-    setCreating(false);
+    setInvName(""); setInvPhone(""); setShowInvite(false); setCreating(false);
   }, []);
 
   const handleCreateInvite = useCallback(async () => {
@@ -100,13 +167,8 @@ export default function MorePage({
         role: invRole, group_id: invGroupId || undefined,
         created_by: user.user_id, name: invName || undefined, phone: fullPhone,
       });
-      if (result?.token) {
-        const link = getInviteLink(result.token);
-        await sendSms(fullPhone, link, invName);
-      }
-    } catch (e) {
-      console.error("Invitation error:", e);
-    }
+      if (result?.token) await sendSms(fullPhone, getInviteLink(result.token), invName);
+    } catch (e) { console.error("Invitation error:", e); }
     resetForm();
   }, [getFullPhone, onCreateInvitation, invRole, invGroupId, user.user_id, invName, getInviteLink, sendSms, resetForm]);
 
@@ -119,12 +181,8 @@ export default function MorePage({
         role: invRole, group_id: invGroupId || undefined,
         created_by: user.user_id, name: invName || undefined, phone: fullPhone,
       });
-      if (result?.token) {
-        openWhatsApp(fullPhone, getInviteLink(result.token), invName);
-      }
-    } catch (e) {
-      console.error("Invitation error:", e);
-    }
+      if (result?.token) openWhatsApp(fullPhone, getInviteLink(result.token), invName);
+    } catch (e) { console.error("Invitation error:", e); }
     resetForm();
   }, [getFullPhone, onCreateInvitation, invRole, invGroupId, user.user_id, invName, getInviteLink, openWhatsApp, resetForm]);
 
@@ -137,31 +195,75 @@ export default function MorePage({
   return (
     <div className="screen">
       <div className="pg">
+        {/* ── Profile card ─────────────────────────────────────── */}
         <div className="card cp2" style={{ marginBottom: 12, display: "flex", alignItems: "center", gap: 12 }}>
           <Av init={user.avatar} color={ROLE_COLORS[user.role]} size={52} />
-          <div style={{ flex: 1 }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontWeight: 800, fontSize: 15 }}>{user.name}</div>
             <div style={{ marginTop: 3 }}><RoleBadge role={user.role} /></div>
-            <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 4 }}>{user.email} · {user.phone}</div>
+            <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 4, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {user.email} · {user.phone}
+            </div>
           </div>
         </div>
 
-        <button className="btn br" style={{ marginBottom: 14 }} onClick={onSignOut}>🚪 Se Déconnecter</button>
+        {/* ── 🔔 Notifications ─────────────────────────────────── */}
+        <Section
+          icon="🔔"
+          title="Notifications"
+          badge={unread.length || undefined}
+          defaultOpen={unread.length > 0}
+        >
+          {unread.length > 0 && (
+            <button
+              className="btn bo sm"
+              style={{ width: "100%", marginBottom: 10 }}
+              onClick={() => onMarkRead(unread.map((n) => n.id))}
+            >
+              ✓ Tout marquer comme lu ({unread.length})
+            </button>
+          )}
+          {myN.length === 0 ? (
+            <div className="empty" style={{ padding: "16px 0" }}>
+              <div className="empty-ic">🔔</div>
+              <div className="empty-t">Aucune notification</div>
+            </div>
+          ) : (
+            myN.slice(0, 20).map((n) => (
+              <div key={n.id} className={`ni${!n.read ? " unr" : ""}`}>
+                <div className="ni-ic">{n.icon}</div>
+                <div style={{ flex: 1 }}>
+                  <div className="ni-t">{n.title}</div>
+                  <div className="ni-b">{n.body}</div>
+                  <div className="ni-d">{relTime(n.created_at)}</div>
+                </div>
+                {!n.read && <div style={{ width: 7, height: 7, borderRadius: "50%", background: "var(--gold)", flexShrink: 0, marginTop: 4 }} />}
+              </div>
+            ))
+          )}
+        </Section>
 
+        {/* ── ⚡ Administration ─────────────────────────────────── */}
         {admin && (
-          <>
-            <button className="btn bg" style={{ marginBottom: 8, width: "100%" }} onClick={onOpenMembers}>👥 Gérer les Membres</button>
-            <button className="btn bg" style={{ marginBottom: 8, width: "100%" }} onClick={onOpenGroups}>🏘️ Gérer les Groupes</button>
-            <button className="btn bg" style={{ marginBottom: 8, width: "100%" }} onClick={onOpenAudit}>📋 Journal d'Audit</button>
-            <button className="btn bg" style={{ marginBottom: 14, width: "100%" }} onClick={onOpenSettings}>⚙️ Paramètres</button>
-          </>
+          <Section icon="⚡" title="Administration" defaultOpen={true}>
+            <Tile icon="👥" label="Gérer les Membres" hint="Profils, rôles, groupes" onClick={onOpenMembers} />
+            <Tile icon="🏘️" label="Gérer les Groupes" hint="Daaras et hiérarchie" onClick={onOpenGroups} />
+            <Tile icon="📋" label="Journal d'Audit" hint="Historique des actions" onClick={onOpenAudit} />
+          </Section>
         )}
 
+        {/* ── 📨 Invitations ───────────────────────────────────── */}
         {canInvite && (
-          <>
-            <div style={{ fontSize: 14, fontWeight: 800, marginBottom: 8, marginTop: 8 }}>📨 Invitations</div>
+          <Section
+            icon="📨"
+            title="Invitations"
+            badge={pendingInvites || undefined}
+            defaultOpen={false}
+          >
             {!showInvite ? (
-              <button className="btn bg" style={{ marginBottom: 10, width: "100%" }} onClick={() => setShowInvite(true)}>+ Inviter un Membre</button>
+              <button className="btn bg" style={{ width: "100%", marginBottom: 10 }} onClick={() => setShowInvite(true)}>
+                + Inviter un Membre
+              </button>
             ) : (
               <div className="card cp2" style={{ marginBottom: 10 }}>
                 <div className="fg">
@@ -185,9 +287,7 @@ export default function MorePage({
                       {INVITE_COUNTRIES[invCountryIdx].flag} {INVITE_COUNTRIES[invCountryIdx].code}
                     </button>
                     <input
-                      className="fi"
-                      type="tel"
-                      value={invPhone}
+                      className="fi" type="tel" value={invPhone}
                       onChange={(e) => setInvPhone(e.target.value)}
                       placeholder={INVITE_COUNTRIES[invCountryIdx].placeholder}
                       inputMode="numeric"
@@ -216,7 +316,7 @@ export default function MorePage({
                 </div>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   <button className="btn bg sm" style={{ flex: 1, minWidth: 120 }} disabled={!invPhone.trim() || creating} onClick={handleCreateInvite}>
-                    {creating ? "Envoi..." : "📱 Envoyer par SMS"}
+                    {creating ? "Envoi..." : "📱 SMS"}
                   </button>
                   <button
                     className="btn sm"
@@ -224,7 +324,7 @@ export default function MorePage({
                     disabled={!invPhone.trim() || creating}
                     onClick={handleCreateAndWhatsApp}
                   >
-                    {creating ? "Envoi..." : "💬 Envoyer par WhatsApp"}
+                    {creating ? "Envoi..." : "💬 WhatsApp"}
                   </button>
                 </div>
                 <button className="btn bo sm" style={{ marginTop: 8, width: "100%" }} onClick={() => setShowInvite(false)}>Annuler</button>
@@ -232,11 +332,11 @@ export default function MorePage({
             )}
 
             {invitations.length > 0 && (
-              <div style={{ marginBottom: 16 }}>
+              <div>
                 {invitations.slice(0, 10).map((inv: any) => (
                   <div key={inv.id} className="card cp2" style={{ marginBottom: 6, padding: "10px 12px" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <div style={{ flex: 1 }}>
+                      <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 13, fontWeight: 700 }}>
                           {inv.name || "Sans nom"}{" "}
                           <span style={{ fontSize: 10, color: inv.used ? "var(--green)" : "var(--gold)", fontWeight: 600 }}>
@@ -250,10 +350,9 @@ export default function MorePage({
                       </div>
                     </div>
                     {!inv.used && (
-                      <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
+                      <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
                         <button
-                          className="btn bo xs"
-                          style={{ fontSize: 10 }}
+                          className="btn bo xs" style={{ fontSize: 10 }}
                           disabled={sendingSmS === inv.token}
                           onClick={() => inv.phone && sendSms(inv.phone, getInviteLink(inv.token), inv.name)}
                         >
@@ -267,8 +366,7 @@ export default function MorePage({
                           💬 WhatsApp
                         </button>
                         <button
-                          className="btn bo xs"
-                          style={{ fontSize: 10 }}
+                          className="btn bo xs" style={{ fontSize: 10 }}
                           onClick={() => copyLink(inv.token)}
                         >
                           {copiedToken === inv.token ? "✓ Copié!" : "📋 Copier"}
@@ -279,31 +377,23 @@ export default function MorePage({
                 ))}
               </div>
             )}
-          </>
+          </Section>
         )}
 
-        <div style={{ fontSize: 14, fontWeight: 800, marginBottom: 8 }}>🔔 Notifications</div>
+        {/* ── ⚙️ Préférences ───────────────────────────────────── */}
+        <Section icon="⚙️" title="Préférences" defaultOpen={false}>
+          <Tile icon="🌐" label="Paramètres" hint="Langue, taux, notifications, permissions" onClick={onOpenSettings} />
+        </Section>
 
-        {unread.length > 0 && (
-          <button className="btn bo" style={{ padding: "9px", marginBottom: 10 }} onClick={() => onMarkRead(unread.map((n) => n.id))}>
-            Tout marquer comme lu ({unread.length})
-          </button>
-        )}
+        {/* ── 🚪 Déconnexion ──────────────────────────────────── */}
+        <button
+          className="btn br"
+          style={{ width: "100%", marginTop: 4 }}
+          onClick={onSignOut}
+        >
+          🚪 Se Déconnecter
+        </button>
 
-        {myN.length === 0
-          ? <div className="card cp2"><div className="empty"><div className="empty-ic">🔔</div><div className="empty-t">Aucune notification</div></div></div>
-          : myN.map((n) => (
-            <div key={n.id} className={`ni${!n.read ? " unr" : ""}`}>
-              <div className="ni-ic">{n.icon}</div>
-              <div style={{ flex: 1 }}>
-                <div className="ni-t">{n.title}</div>
-                <div className="ni-b">{n.body}</div>
-                <div className="ni-d">{relTime(n.created_at)}</div>
-              </div>
-              {!n.read && <div style={{ width: 7, height: 7, borderRadius: "50%", background: "var(--gold)", flexShrink: 0, marginTop: 4 }} />}
-            </div>
-          ))
-        }
         <div style={{ height: 16 }} />
       </div>
     </div>
