@@ -92,6 +92,25 @@ export default function SettingsPage({ user, onBack }: Props) {
           </div>
         </div>
 
+        {/* Onboarding replay */}
+        <div className="card cp2" style={{ marginBottom: 14, padding: 12 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>👋 Guide de découverte</div>
+          <div style={{ fontSize: 11, color: "var(--muted)", marginBottom: 8 }}>
+            Revoyez la présentation interactive de Cofeel.
+          </div>
+          <button
+            className="btn bo sm"
+            style={{ width: "100%" }}
+            onClick={() => {
+              resetOnboarding(user.id);
+              window.dispatchEvent(new CustomEvent("cofeel:replay-onboarding"));
+            }}
+            aria-label="Revoir l'introduction"
+          >
+            ▶ Revoir l'introduction
+          </button>
+        </div>
+
         {/* Exchange Rate */}
         {canManageRate && (
           <div className="card cp2" style={{ marginBottom: 14, padding: 12 }}>
