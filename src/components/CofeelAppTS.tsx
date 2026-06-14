@@ -110,6 +110,20 @@ export default function CofeelApp() {
 
   const admin = useMemo(() => profile ? isAdmin(profile.role) : false, [profile]);
 
+  // First-login onboarding (skip in demo mode)
+  useMemo(() => {
+    if (profile && !isDemo && !hasSeenOnboarding(profile.id)) {
+      setShowOnboarding(true);
+    }
+  }, [profile, isDemo]);
+
+  // Allow replay from Settings
+  useState(() => {
+    const handler = () => setShowOnboarding(true);
+    window.addEventListener("cofeel:replay-onboarding", handler);
+    return () => window.removeEventListener("cofeel:replay-onboarding", handler);
+  });
+
   const unreadN = useMemo(() => notifications.filter((n) => !n.read).length, [notifications]);
 
   const pendingV = useMemo(() => {
