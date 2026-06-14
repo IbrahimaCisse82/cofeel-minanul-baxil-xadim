@@ -82,6 +82,7 @@ export default function CofeelApp() {
   }, [navigate]);
 
   const [sheet, setSheet] = useState<any>(null);
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const auditLog = useAuditLog();
 
