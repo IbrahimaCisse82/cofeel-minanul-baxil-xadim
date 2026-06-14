@@ -38,6 +38,9 @@ import { ContributeSheet } from "./sheets/ContributeSheet";
 import { ObjectivesSheet } from "./sheets/ObjectivesSheet";
 import { PersonalObjSheet } from "./sheets/PersonalObjSheet";
 
+// Onboarding
+import OnboardingModal, { hasSeenOnboarding } from "./onboarding/OnboardingModal";
+
 import "./cofeel.css";
 
 const PAGES: Record<string, string> = {
