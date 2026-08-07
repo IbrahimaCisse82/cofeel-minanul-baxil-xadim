@@ -21,8 +21,9 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error("ErrorBoundary caught:", error, errorInfo);
+    reportError(error, { componentStack: errorInfo.componentStack?.slice(0, 1000) });
   }
+
 
   render() {
     if (this.state.hasError) {
