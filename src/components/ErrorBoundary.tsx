@@ -1,4 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { reportError } from "@/lib/observability";
+
 
 interface Props {
   children: ReactNode;

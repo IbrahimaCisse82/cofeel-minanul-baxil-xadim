@@ -2,6 +2,10 @@ import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
 import "./i18n";
+import { initErrorReporting } from "./lib/observability";
+
+initErrorReporting();
+
 
 // PWA: Guard SW registration against iframes and preview hosts
 const isInIframe = (() => {
