@@ -151,19 +151,18 @@ export default function SettingsPage({ user, onBack }: Props) {
               <Toggle
                 on={push.isSubscribed}
                 onToggle={async () => {
+                  const { toast } = await import("sonner");
                   if (push.isSubscribed) {
                     await push.unsubscribe();
+                    toast.success("Notifications push désactivées");
                   } else {
-                    // VAPID key should be configured as env variable in production
-                    const vapidKey = import.meta.env.VITE_VAPID_PUBLIC_KEY;
-                    if (vapidKey) {
-                      await push.subscribe(vapidKey);
-                    } else {
-                      const { toast } = await import("sonner");
-                      toast.error("Clé VAPID non configurée. Contactez l'administrateur.");
-                    }
+                    const { VAPID_PUBLIC_KEY } = await import("@/lib/push");
+                    const ok = await push.subscribe(VAPID_PUBLIC_KEY);
+                    if (ok) toast.success("Notifications push activées");
+                    else toast.error("Activation refusée par le navigateur");
                   }
                 }}
+
               />
             </div>
           ) : (
