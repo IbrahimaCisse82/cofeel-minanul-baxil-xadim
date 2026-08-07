@@ -143,15 +143,10 @@ export default function CofeelApp() {
     if (isDemo) { alert("🎮 Mode Démo : cette action n'est pas disponible."); setSheet(null); return; }
     createContribution.mutate(data);
     auditLog({ action: "contribution.create", entity_type: "contribution", metadata: { event_id: data.event_id, amount: data.amount, method: data.method } });
-    if (profile && sheet?.event) {
-      createNotification.mutate({
-        icon: "💰", title: "Contribution Soumise",
-        body: `${profile.name} a soumis ${fmt(data.amount)} via ${METHOD_LABELS[data.method as PaymentMethod]}.`,
-        target_user_id: null,
-      });
-    }
+    // Notifications are created server-side by DB triggers (immuables, non falsifiables)
     setSheet(null);
-  }, [isDemo, createContribution, createNotification, profile, sheet, auditLog]);
+  }, [isDemo, createContribution, auditLog]);
+
 
   const handleValidate = useCallback((id: string, type: "collector" | "supervisor") => {
     const action = type === "collector" ? "validate_collector" : "validate_supervisor";

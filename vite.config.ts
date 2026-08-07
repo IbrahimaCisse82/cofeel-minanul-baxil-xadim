@@ -21,8 +21,10 @@ export default defineConfig(({ mode }) => ({
         enabled: false,
       },
       workbox: {
+        importScripts: ["push-sw.js"],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
         navigateFallbackDenylist: [/^\/~oauth/],
+
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/svthtqnywknanqmkoezw\.supabase\.co\/rest\/v1\/.*/i,
