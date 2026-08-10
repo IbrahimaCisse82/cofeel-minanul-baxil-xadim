@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Av, Pb, RoleBadge } from "@/components/ui-cofeel";
 import { ContributionEvolutionChart, PaymentMethodChart, GoalsProgressChart } from "@/components/DashboardCharts";
 import {
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export default function HomePage({ user, events, contributions, personalObjs, setSheet }: Props) {
+  const { t } = useTranslation();
   const myC = useMemo(() => contributions.filter((c) => c.user_id === user.user_id), [contributions, user.user_id]);
   const myTotal = useMemo(() => myC.reduce((s, c) => s + c.amount, 0), [myC]);
   const activeEvts = useMemo(() => events.filter((e) => e.status === "active"), [events]);
@@ -27,17 +29,17 @@ export default function HomePage({ user, events, contributions, personalObjs, se
     <div className="screen">
       <div className="pg">
         <div style={{ padding: "8px 0 14px" }}>
-          <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 2 }}>Assalamu Alaikum 👋</div>
+          <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 2 }}>{t("home.greeting")}</div>
           <div style={{ fontSize: 22, fontWeight: 800, marginBottom: 5 }}>{user.name}</div>
           <RoleBadge role={user.role} />
         </div>
 
         <div className="sg">
           {[
-            { ic: "💰", v: fmt(allTotal), l: "Total Collecté", bar: "linear-gradient(90deg,var(--gold),var(--goldL))", cls: "gold" },
-            { ic: "🎯", v: String(activeEvts.length), l: "Évén. Actifs", bar: "linear-gradient(90deg,var(--green),#4ADE80)", cls: "green" },
-            { ic: "💸", v: fmt(myTotal), l: "Mes Contributions", bar: "linear-gradient(90deg,var(--blue),#60A5FA)", cls: "blue" },
-            { ic: "⏳", v: String(pendingCount), l: "À Valider", bar: "linear-gradient(90deg,var(--purple),#C4B5FD)", cls: "purple" },
+            { ic: "💰", v: fmt(allTotal), l: t("home.totalCollected"), bar: "linear-gradient(90deg,var(--gold),var(--goldL))", cls: "gold" },
+            { ic: "🎯", v: String(activeEvts.length), l: t("home.activeEvents"), bar: "linear-gradient(90deg,var(--green),#4ADE80)", cls: "green" },
+            { ic: "💸", v: fmt(myTotal), l: t("home.myContributions"), bar: "linear-gradient(90deg,var(--blue),#60A5FA)", cls: "blue" },
+            { ic: "⏳", v: String(pendingCount), l: t("home.toValidate"), bar: "linear-gradient(90deg,var(--purple),#C4B5FD)", cls: "purple" },
           ].map((s, i) => (
             <div key={i} className={`st ${s.cls}`}>
               <div className="st-bar" style={{ background: s.bar }} />
@@ -51,8 +53,8 @@ export default function HomePage({ user, events, contributions, personalObjs, se
         {myPObjs.length > 0 && (
           <div style={{ marginBottom: 14 }}>
             <div className="sech">
-              <span className="sect">Mes Objectifs Personnels</span>
-              <button className="seca" onClick={() => setSheet({ type: "personal_obj" })}>+ Ajouter</button>
+              <span className="sect">{t("home.myPersonalGoals")}</span>
+              <button className="seca" onClick={() => setSheet({ type: "personal_obj" })}>{t("common.add")}</button>
             </div>
             {myPObjs.map((po) => {
               const ev = events.find((e) => e.id === po.event_id);
@@ -74,7 +76,7 @@ export default function HomePage({ user, events, contributions, personalObjs, se
                   </div>
                   <Pb val={p} h={6} />
                   <div style={{ fontSize: 10, color: p >= 100 ? "var(--green)" : "var(--muted)", marginTop: 3 }}>
-                    {p >= 100 ? "✅ Objectif atteint!" : `${p}% atteint`}
+                    {p >= 100 ? t("home.goalReached") : t("home.percentReached", { p })}
                   </div>
                 </div>
               );
@@ -83,9 +85,9 @@ export default function HomePage({ user, events, contributions, personalObjs, se
         )}
 
         <div style={{ marginBottom: 14 }}>
-          <div className="sech"><span className="sect">Événements Actifs</span></div>
+          <div className="sech"><span className="sect">{t("home.activeEventsTitle")}</span></div>
           {activeEvts.length === 0
-            ? <div className="card cp2"><div className="empty"><div className="empty-ic">🎯</div><div className="empty-t">Aucun événement actif</div></div></div>
+            ? <div className="card cp2"><div className="empty"><div className="empty-ic">🎯</div><div className="empty-t">{t("home.noActiveEvent")}</div></div></div>
             : activeEvts.map((ev) => {
               const tt = ev.event_objectives?.reduce((s, o) => s + o.target_amount, 0) || 0;
               const p = pct(ev.total_collected, tt);
@@ -94,17 +96,17 @@ export default function HomePage({ user, events, contributions, personalObjs, se
                   <div className="ech">
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
                       <div><div className="etit">{ev.title}</div><div className="edat">{ev.start_date} → {ev.end_date}</div></div>
-                      <span className="chip cg">Actif</span>
+                      <span className="chip cg">{t("home.active")}</span>
                     </div>
                     <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 5 }}>
                       <span style={{ fontSize: 18, fontWeight: 800, color: "var(--goldL)" }}>{fmt(ev.total_collected)}</span>
                       <span style={{ fontSize: 11, color: "var(--muted)", alignSelf: "flex-end" }}>/ {fmt(tt)}</span>
                     </div>
                     <Pb val={p} h={6} color="linear-gradient(90deg,var(--green),#4ADE80)" />
-                    <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 3 }}>{p}% atteint</div>
+                    <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 3 }}>{t("home.percentReached", { p })}</div>
                   </div>
                   <div className="ecb">
-                    <button className="btn bg" style={{ padding: 12 }} onClick={() => setSheet({ type: "contribute", event: ev })}>💰 Contribuer</button>
+                    <button className="btn bg" style={{ padding: 12 }} onClick={() => setSheet({ type: "contribute", event: ev })}>{t("home.contribute")}</button>
                   </div>
                 </div>
               );
@@ -117,10 +119,10 @@ export default function HomePage({ user, events, contributions, personalObjs, se
         <GoalsProgressChart events={events} personalObjs={personalObjs} contributions={contributions} userId={user.user_id} />
 
         <div style={{ marginBottom: 14 }}>
-          <div className="sech"><span className="sect">Mes Contributions Récentes</span></div>
+          <div className="sech"><span className="sect">{t("home.recentContributions")}</span></div>
           <div className="card cp2">
             {myC.length === 0
-              ? <div className="empty"><div className="empty-ic">💸</div><div className="empty-t">Aucune contribution</div></div>
+              ? <div className="empty"><div className="empty-ic">💸</div><div className="empty-t">{t("home.noContribution")}</div></div>
               : myC.slice(0, 4).map((c) => {
                 const ev = events.find((e) => e.id === c.event_id);
                 return (
@@ -131,7 +133,7 @@ export default function HomePage({ user, events, contributions, personalObjs, se
                       <div className="li-s">{ev?.title} · {c.date}</div>
                     </div>
                     <span className={`chip ${c.supervisor_ok ? "cg" : c.collector_ok ? "cb" : "ca"}`}>
-                      {c.supervisor_ok ? "✓ Validé" : c.collector_ok ? "Superviseur…" : "En cours"}
+                      {c.supervisor_ok ? t("status.validated") : c.collector_ok ? t("status.awaitingSupervisor") : t("status.inProgress")}
                     </span>
                   </div>
                 );

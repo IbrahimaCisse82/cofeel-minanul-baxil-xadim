@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Av, StepBar } from "@/components/ui-cofeel";
 import DailyValidationForm from "@/components/DailyValidationForm";
 import RejectReasonModal from "@/components/modals/RejectReasonModal";
@@ -20,6 +21,7 @@ interface Props {
 }
 
 export default function ValidatePage({ user, contributions, events, profiles, onValidate, onReject, onResubmit }: Props) {
+  const { t } = useTranslation();
   const admin = isAdmin(user.role);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -51,12 +53,12 @@ export default function ValidatePage({ user, contributions, events, profiles, on
       <div className="pg" style={{ overflow: "auto", height: "100%" }}>
         <DailyValidationForm user={user} events={events} contributions={contributions} />
         <div style={{ padding: "8px 0 14px" }}>
-          <div style={{ fontSize: 12, color: "var(--muted)" }}>Contributions à valider</div>
-          <div style={{ fontSize: 24, fontWeight: 800, marginTop: 2 }}>{pending.length} en attente</div>
+          <div style={{ fontSize: 12, color: "var(--muted)" }}>{t("validate.subtitle")}</div>
+          <div style={{ fontSize: 24, fontWeight: 800, marginTop: 2 }}>{t("validate.pendingCount", { count: pending.length })}</div>
         </div>
 
         {pending.length === 0
-          ? <div className="card cp2"><div className="empty"><div className="empty-ic">✅</div><div className="empty-t">Tout est à jour!</div></div></div>
+          ? <div className="card cp2"><div className="empty"><div className="empty-ic">✅</div><div className="empty-t">{t("validate.allDone")}</div></div></div>
           : pending.map((c) => {
             const ev = events.find((e) => e.id === c.event_id);
             const contrib = profiles.find((u) => u.user_id === c.user_id);
@@ -83,12 +85,12 @@ export default function ValidatePage({ user, contributions, events, profiles, on
                 </div>
                 <StepBar collectorOk={c.collector_ok} supervisorOk={c.supervisor_ok} />
                 {blocked ? (
-                  <div style={{ fontSize: 11, color: "#EF4444", marginTop: 8, fontWeight: 600 }}>⚠️ Validation suspendue — assigné inactif</div>
+                  <div style={{ fontSize: 11, color: "#EF4444", marginTop: 8, fontWeight: 600 }}>{t("validate.suspended")}</div>
                 ) : (
                   <div style={{ display: "flex", gap: 7, marginTop: 8 }}>
-                    {myCanCollect && <button className="btn bgr sm" style={{ flex: 1 }} onClick={() => onValidate(c.id, "collector")}>✅ Collecteur</button>}
-                    {myCanSuper && <button className="btn bg sm" style={{ flex: 1 }} onClick={() => onValidate(c.id, "supervisor")}>✅ Superviseur</button>}
-                    {(myCanCollect || myCanSuper) && <button className="btn br xs" onClick={() => setRejectingId(c.id)} aria-label="Rejeter">✕</button>}
+                    {myCanCollect && <button className="btn bgr sm" style={{ flex: 1 }} onClick={() => onValidate(c.id, "collector")}>{t("validate.collector")}</button>}
+                    {myCanSuper && <button className="btn bg sm" style={{ flex: 1 }} onClick={() => onValidate(c.id, "supervisor")}>{t("validate.supervisor")}</button>}
+                    {(myCanCollect || myCanSuper) && <button className="btn br xs" onClick={() => setRejectingId(c.id)} aria-label={t("validate.reject")}>✕</button>}
                   </div>
                 )}
               </div>
@@ -100,7 +102,7 @@ export default function ValidatePage({ user, contributions, events, profiles, on
         {myRejected.length > 0 && (
           <>
             <div style={{ padding: "14px 0 8px" }}>
-              <div style={{ fontSize: 14, fontWeight: 800, color: "#EF4444" }}>❌ Mes Contributions Rejetées</div>
+              <div style={{ fontSize: 14, fontWeight: 800, color: "#EF4444" }}>{t("validate.myRejected")}</div>
             </div>
             {myRejected.map((c) => {
               const ev = events.find((e) => e.id === c.event_id);
@@ -113,7 +115,7 @@ export default function ValidatePage({ user, contributions, events, profiles, on
                       <div style={{ fontSize: 11, color: "var(--muted)" }}>{ev?.title} · {METHOD_LABELS[c.method]}</div>
                     </div>
                     <span style={{ fontSize: 10, background: "rgba(239,68,68,0.12)", color: "#EF4444", padding: "2px 8px", borderRadius: 10, fontWeight: 700 }}>
-                      Rejeté {c.rejection_count}/3 fois
+                      {t("validate.rejectedTimes", { count: c.rejection_count })}
                     </span>
                   </div>
                   {c.rejection_reason && (
@@ -124,25 +126,25 @@ export default function ValidatePage({ user, contributions, events, profiles, on
                   {isEditing ? (
                     <div style={{ marginTop: 8 }}>
                       <div className="fg">
-                        <label className="fl">Montant (FCFA)</label>
+                        <label className="fl">{t("common.amountFcfa")}</label>
                         <input type="number" className="fi" value={editData.amount || c.amount} onChange={(e) => setEditData({ ...editData, amount: Number(e.target.value) })} />
                       </div>
                       <div className="fg">
-                        <label className="fl">Notes</label>
+                        <label className="fl">{t("common.notes")}</label>
                         <textarea className="fi" rows={2} value={editData.notes ?? c.notes ?? ""} onChange={(e) => setEditData({ ...editData, notes: e.target.value })} />
                       </div>
                       <div style={{ display: "flex", gap: 8 }}>
-                        <button className="btn bo sm" style={{ flex: 1 }} onClick={() => setEditingId(null)}>Annuler</button>
+                        <button className="btn bo sm" style={{ flex: 1 }} onClick={() => setEditingId(null)}>{t("common.cancel")}</button>
                         <button className="btn bg sm" style={{ flex: 1 }} onClick={() => {
                           onResubmit(c.id, editData);
                           setEditingId(null);
                           setEditData({});
-                        }}>✅ Resoumettre</button>
+                        }}>{t("validate.resubmit")}</button>
                       </div>
                     </div>
                   ) : (
                     <button className="btn bo sm" style={{ width: "100%", marginTop: 6 }} onClick={() => { setEditingId(c.id); setEditData({ amount: c.amount, notes: c.notes }); }}>
-                      ✏️ Modifier et resoumettre
+                      {t("validate.editResubmit")}
                     </button>
                   )}
                 </div>
@@ -155,7 +157,7 @@ export default function ValidatePage({ user, contributions, events, profiles, on
         {myPermanentlyRejected.length > 0 && (
           <>
             <div style={{ padding: "14px 0 8px" }}>
-              <div style={{ fontSize: 14, fontWeight: 800, color: "#991B1B" }}>🚫 Définitivement Rejetées</div>
+              <div style={{ fontSize: 14, fontWeight: 800, color: "#991B1B" }}>{t("validate.permanentlyRejected")}</div>
             </div>
             {myPermanentlyRejected.map((c) => {
               const ev = events.find((e) => e.id === c.event_id);
@@ -164,7 +166,7 @@ export default function ValidatePage({ user, contributions, events, profiles, on
                   <div className="cam">{fmt(c.amount)}</div>
                   <div style={{ fontSize: 11, color: "var(--muted)" }}>{ev?.title} · {METHOD_LABELS[c.method]}</div>
                   <span style={{ fontSize: 10, background: "rgba(153,27,27,0.15)", color: "#991B1B", padding: "2px 8px", borderRadius: 10, fontWeight: 700, marginTop: 4, display: "inline-block" }}>
-                    Définitivement rejeté (3/3)
+                    {t("validate.permanentlyRejectedBadge")}
                   </span>
                   {c.rejection_reason && (
                     <div style={{ fontSize: 11, color: "#991B1B", marginTop: 4 }}>💬 {c.rejection_reason}</div>
