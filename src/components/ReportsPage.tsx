@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import {
   fmt, pct, ROLE_LABELS, ROLE_COLORS, METHOD_LABELS,
   type ProfileWithRole, type EventWithObjectives, type Contribution,
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export default function ReportsPage({ profiles, events, contributions }: Props) {
+  const { t } = useTranslation();
   const [filterEvent, setFilterEvent] = useState("");
   const [filterFrom, setFilterFrom] = useState("");
   const [filterTo, setFilterTo] = useState("");
@@ -126,34 +128,34 @@ export default function ReportsPage({ profiles, events, contributions }: Props) 
   return (
     <div className="screen">
       <div className="pg">
-        <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 12 }}>📊 Rapports & Statistiques</div>
+        <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 12 }}>{t("reports.title")}</div>
 
         {/* FILTERS */}
         <div className="card cp2" style={{ marginBottom: 14, padding: 12 }}>
-          <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 8 }}>🔍 Filtres</div>
+          <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 8 }}>{t("reports.filters")}</div>
           <div className="fg">
-            <label className="fl">Événement</label>
+            <label className="fl">{t("reports.event")}</label>
             <select className="fi" value={filterEvent} onChange={(e) => setFilterEvent(e.target.value)}>
-              <option value="">Tous les événements</option>
+              <option value="">{t("reports.allEvents")}</option>
               {events.map((ev) => <option key={ev.id} value={ev.id}>{ev.title}</option>)}
             </select>
           </div>
           <div className="frow">
-            <div className="fg"><label className="fl">Du</label><input type="date" className="fi" value={filterFrom} onChange={(e) => setFilterFrom(e.target.value)} /></div>
-            <div className="fg"><label className="fl">Au</label><input type="date" className="fi" value={filterTo} onChange={(e) => setFilterTo(e.target.value)} /></div>
+            <div className="fg"><label className="fl">{t("reports.from")}</label><input type="date" className="fi" value={filterFrom} onChange={(e) => setFilterFrom(e.target.value)} /></div>
+            <div className="fg"><label className="fl">{t("reports.to")}</label><input type="date" className="fi" value={filterTo} onChange={(e) => setFilterTo(e.target.value)} /></div>
           </div>
           <button className="btn bo sm" style={{ marginTop: 4 }} onClick={() => { setFilterEvent(""); setFilterFrom(""); setFilterTo(""); }}>
-            ✕ Réinitialiser
+            {t("reports.reset")}
           </button>
         </div>
 
         {/* SUMMARY STATS */}
         <div className="sg" style={{ marginBottom: 14 }}>
           {[
-            { ic: "💰", v: fmt(totalFiltered), l: "Total", cls: "gold" },
-            { ic: "✅", v: fmt(totalValidated), l: "Validé", cls: "green" },
-            { ic: "⏳", v: String(pendingFiltered.length), l: "En attente", cls: "blue" },
-            { ic: "❌", v: String(rejectedFiltered.length), l: "Rejetées", cls: "purple" },
+            { ic: "💰", v: fmt(totalFiltered), l: t("reports.total"), cls: "gold" },
+            { ic: "✅", v: fmt(totalValidated), l: t("reports.validated"), cls: "green" },
+            { ic: "⏳", v: String(pendingFiltered.length), l: t("reports.pending"), cls: "blue" },
+            { ic: "❌", v: String(rejectedFiltered.length), l: t("reports.rejected"), cls: "purple" },
           ].map((s, i) => (
             <div key={i} className={`st ${s.cls}`}>
               <span className="st-ic">{s.ic}</span>
@@ -165,9 +167,9 @@ export default function ReportsPage({ profiles, events, contributions }: Props) 
 
         {/* BY METHOD */}
         <div className="card cp2" style={{ marginBottom: 12, padding: 12 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>💳 Par Méthode de Paiement</div>
+          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>{t("reports.byMethod")}</div>
           {byMethod.length === 0
-            ? <div style={{ fontSize: 12, color: "var(--muted)" }}>Aucune donnée</div>
+            ? <div style={{ fontSize: 12, color: "var(--muted)" }}>{t("reports.noData")}</div>
             : byMethod.map(([method, amount]) => {
               const p = totalFiltered > 0 ? pct(amount, totalFiltered) : 0;
               return (
@@ -187,9 +189,9 @@ export default function ReportsPage({ profiles, events, contributions }: Props) 
 
         {/* TOP CONTRIBUTORS */}
         <div className="card cp2" style={{ marginBottom: 12, padding: 12 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>🏆 Top Contributeurs</div>
+          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>{t("reports.topContributors")}</div>
           {topContributors.length === 0
-            ? <div style={{ fontSize: 12, color: "var(--muted)" }}>Aucune contribution validée</div>
+            ? <div style={{ fontSize: 12, color: "var(--muted)" }}>{t("reports.noValidated")}</div>
             : topContributors.map((tc, i) => (
               <div key={i} className="li" style={{ marginBottom: 4 }}>
                 <div style={{
@@ -212,16 +214,16 @@ export default function ReportsPage({ profiles, events, contributions }: Props) 
 
         {/* BY EVENT */}
         <div className="card cp2" style={{ marginBottom: 12, padding: 12 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>🎯 Par Événement</div>
+          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>{t("reports.byEvent")}</div>
           {byEvent.length === 0
-            ? <div style={{ fontSize: 12, color: "var(--muted)" }}>Aucune donnée</div>
+            ? <div style={{ fontSize: 12, color: "var(--muted)" }}>{t("reports.noData")}</div>
             : byEvent.map((be, i) => (
               <div key={i} style={{ marginBottom: 10, background: "var(--s2)", borderRadius: 10, padding: "8px 10px", border: "1px solid var(--bd)" }}>
                 <div style={{ fontWeight: 700, fontSize: 13 }}>{be.event?.title || "—"}</div>
                 <div style={{ display: "flex", gap: 12, marginTop: 4, fontSize: 11, color: "var(--muted)" }}>
-                  <span>💰 Total: {fmt(be.total)}</span>
-                  <span>✅ Validé: {fmt(be.validated)}</span>
-                  <span>📝 {be.count} contribution(s)</span>
+                  <span>{t("reports.totalLabel", { v: fmt(be.total) })}</span>
+                  <span>{t("reports.validatedLabel", { v: fmt(be.validated) })}</span>
+                  <span>{t("reports.countLabel", { count: be.count })}</span>
                 </div>
               </div>
             ))
@@ -231,10 +233,10 @@ export default function ReportsPage({ profiles, events, contributions }: Props) 
         {/* EXPORT */}
         <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
           <button className="btn bg" style={{ flex: 1 }} onClick={handleExportCSV}>
-            📥 CSV
+            {t("reports.exportCsv")}
           </button>
           <button className="btn bg" style={{ flex: 1, background: "linear-gradient(135deg, #C9963A, #E8B95A)" }} onClick={handleExportPDF}>
-            📄 PDF
+            {t("reports.exportPdf")}
           </button>
         </div>
 

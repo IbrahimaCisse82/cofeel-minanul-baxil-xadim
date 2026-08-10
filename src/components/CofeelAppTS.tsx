@@ -41,13 +41,14 @@ import { PersonalObjSheet } from "./sheets/PersonalObjSheet";
 // Onboarding
 import OnboardingModal, { hasSeenOnboarding } from "./onboarding/OnboardingModal";
 
+import { useTranslation } from "react-i18next";
 import "./cofeel.css";
 
-const PAGES: Record<string, string> = {
-  home: "Accueil", events: "Événements", validate: "Validation",
-  reports: "Rapports", more: "Menu", members: "Membres",
-  groups: "Groupes", profile: "Mon Profil", audit: "Journal d'Audit",
-  settings: "Paramètres",
+const PAGE_KEYS: Record<string, string> = {
+  home: "nav.home", events: "nav.events", validate: "nav.pageValidation",
+  reports: "nav.reports", more: "nav.pageMenu", members: "nav.members",
+  groups: "nav.groups", profile: "nav.pageMyProfile", audit: "nav.audit",
+  settings: "nav.settings",
 };
 
 const ROUTE_TO_PAGE: Record<string, string> = {
@@ -65,14 +66,15 @@ const PAGE_TO_ROUTE: Record<string, string> = {
 };
 
 const NAV_ITEMS = [
-  { id: "home", ic: "🏠", lb: "Accueil" },
-  { id: "events", ic: "🎯", lb: "Évènements" },
-  { id: "validate", ic: "✅", lb: "Valider" },
-  { id: "reports", ic: "📊", lb: "Rapports" },
-  { id: "more", ic: "☰", lb: "Plus" },
+  { id: "home", ic: "🏠", lb: "nav.home" },
+  { id: "events", ic: "🎯", lb: "nav.events" },
+  { id: "validate", ic: "✅", lb: "nav.validate" },
+  { id: "reports", ic: "📊", lb: "nav.reports" },
+  { id: "more", ic: "☰", lb: "nav.more" },
 ] as const;
 
 export default function CofeelApp() {
+  const { t } = useTranslation();
   const { user: authUser, profile, signOut, isDemo } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -242,7 +244,7 @@ export default function CofeelApp() {
               <span className="tb-name">Cofeel</span>
             </div>
           ) : (
-            <span className="tb-title">{PAGES[page]}</span>
+            <span className="tb-title">{t(PAGE_KEYS[page] || "nav.home")}</span>
           )}
           <div className="tbr">
             <ThemeToggleButton theme={theme} onToggle={toggleTheme} />
@@ -292,10 +294,10 @@ export default function CofeelApp() {
           {NAV_ITEMS.map((n) => {
             const badge = navBadges[n.id] || 0;
             return (
-              <div key={n.id} className={`bni${page === n.id ? " on" : ""}`} onClick={() => setPage(n.id)} role="tab" tabIndex={0} aria-label={n.lb} aria-selected={page === n.id} onKeyDown={(e) => e.key === "Enter" && setPage(n.id)}>
+              <div key={n.id} className={`bni${page === n.id ? " on" : ""}`} onClick={() => setPage(n.id)} role="tab" tabIndex={0} aria-label={t(n.lb)} aria-selected={page === n.id} onKeyDown={(e) => e.key === "Enter" && setPage(n.id)}>
                 {badge > 0 && <div className="nbadge">{badge}</div>}
                 <div className="bni-ic">{n.ic}</div>
-                <div className="bni-lb" style={{ color: page === n.id ? "var(--gold)" : "var(--muted)" }}>{n.lb}</div>
+                <div className="bni-lb" style={{ color: page === n.id ? "var(--gold)" : "var(--muted)" }}>{t(n.lb)}</div>
               </div>
             );
           })}

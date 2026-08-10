@@ -3,6 +3,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { DEMO_ACCOUNTS } from "@/data/demoData";
 import { ROLE_LABELS, ROLE_COLORS, type AppRole } from "@/types/cofeel";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import "./cofeel.css";
 
 const COUNTRIES = [
@@ -13,10 +14,11 @@ const COUNTRIES = [
 ] as const;
 
 function DemoShareButton() {
+  const { t } = useTranslation();
   const [shareRole, setShareRole] = useState<AppRole>("taloube");
   const handleCopy = () => {
     const url = `${window.location.origin}/?demo=true&role=${shareRole}`;
-    navigator.clipboard.writeText(url).then(() => toast.success("Lien copié !"));
+    navigator.clipboard.writeText(url).then(() => toast.success(t("login.linkCopied")));
   };
   return (
     <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
@@ -24,20 +26,21 @@ function DemoShareButton() {
         value={shareRole}
         onChange={(e) => setShareRole(e.target.value as AppRole)}
         style={{ fontSize: 10, padding: "3px 6px", borderRadius: 6, border: "1px solid var(--bd)", background: "var(--s1)", color: "var(--text)" }}
-        aria-label="Rôle pour le lien démo"
+        aria-label={t("login.demoRoleAria")}
       >
         {DEMO_ACCOUNTS.map((a) => (
           <option key={a.role} value={a.role}>{ROLE_LABELS[a.role]}</option>
         ))}
       </select>
-      <button className="btn bo" style={{ fontSize: 10, padding: "3px 10px" }} onClick={handleCopy} aria-label="Copier le lien démo">
-        📤 Partager la démo
+      <button className="btn bo" style={{ fontSize: 10, padding: "3px 10px" }} onClick={handleCopy} aria-label={t("login.demoCopyAria")}>
+        {t("login.demoShare")}
       </button>
     </div>
   );
 }
 
 export default function LoginPage() {
+  const { t } = useTranslation();
   const { sendOtp, verifyOtp, loading, enterDemo } = useAuth();
   const [countryIdx, setCountryIdx] = useState(0);
   const [phone, setPhone] = useState("");
@@ -66,8 +69,8 @@ export default function LoginPage() {
 
   const handleSubmit = async () => {
     setError("");
-    if (!phone.trim()) { setError("Le numéro de téléphone est obligatoire"); return; }
-    if (!password.trim()) { setError("Le mot de passe est obligatoire"); return; }
+    if (!phone.trim()) { setError(t("login.phoneRequired")); return; }
+    if (!password.trim()) { setError(t("login.passwordRequired")); return; }
     setSubmitting(true);
     try {
       const fp = COUNTRIES[countryIdx].code + phone.replace(/\D/g, "");
@@ -76,7 +79,7 @@ export default function LoginPage() {
       if (error) { setError(error.message); }
       else { setOtpStep(true); startCooldown(); }
     } catch (e: any) {
-      setError(e.message || "Erreur inconnue");
+      setError(e.message || t("login.unknownError"));
     }
     setSubmitting(false);
   };
@@ -108,14 +111,14 @@ export default function LoginPage() {
 
   const handleVerify = async () => {
     const code = otpDigits.join("");
-    if (code.length !== 6) { setError("Entrez le code à 6 chiffres"); return; }
+    if (code.length !== 6) { setError(t("login.otpRequired")); return; }
     setError("");
     setSubmitting(true);
     try {
       const { error } = await verifyOtp(fullPhone, code, password);
       if (error) { setError(error.message); }
     } catch (e: any) {
-      setError(e.message || "Erreur inconnue");
+      setError(e.message || t("login.unknownError"));
     }
     setSubmitting(false);
   };
@@ -137,7 +140,7 @@ export default function LoginPage() {
             </svg>
           </div>
           <div className="ltit">Cofeel</div>
-          <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 12 }}>Chargement...</div>
+          <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 12 }}>{t("login.loading")}</div>
         </div>
       </div>
     );
@@ -156,12 +159,12 @@ export default function LoginPage() {
         <div style={{ fontSize: 13, fontWeight: 700, color: "var(--goldL)", letterSpacing: 1, marginTop: 2 }}>
           Minanul Baxil Xadim
         </div>
-        <div className="lsub">Plateforme de Collecte de Fonds YESSAL GUI</div>
+        <div className="lsub">{t("login.tagline")}</div>
 
         {!otpStep ? (
           <>
             <div className="fg" style={{ width: "100%" }}>
-              <label className="fl">Numéro de Téléphone</label>
+              <label className="fl">{t("login.phone")}</label>
               <div style={{ display: "flex", alignItems: "center", gap: 0 }}>
                 <button
                   type="button"
@@ -189,7 +192,7 @@ export default function LoginPage() {
               </div>
             </div>
             <div className="fg" style={{ width: "100%" }}>
-              <label className="fl">Mot de Passe</label>
+              <label className="fl">{t("login.password")}</label>
               <input className="fi" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
             </div>
 
@@ -201,13 +204,13 @@ export default function LoginPage() {
               onClick={handleSubmit}
               style={{ width: "100%", opacity: submitting ? 0.6 : 1 }}
             >
-              {submitting ? "Envoi du code..." : "Se Connecter →"}
+              {submitting ? t("login.sending") : t("login.signIn")}
             </button>
           </>
         ) : (
           <>
             <div style={{ fontSize: 13, color: "var(--muted)", textAlign: "center", marginBottom: 4 }}>
-              Un code à 6 chiffres a été envoyé par SMS au
+              {t("login.otpSent")}
             </div>
             <div style={{ fontSize: 15, fontWeight: 700, color: "var(--gold)", textAlign: "center", marginBottom: 16 }}>
               {fullPhone}
@@ -242,11 +245,11 @@ export default function LoginPage() {
               onClick={handleVerify}
               style={{ width: "100%", opacity: submitting ? 0.6 : 1 }}
             >
-              {submitting ? "Vérification..." : "Valider le Code ✓"}
+              {submitting ? t("login.verifying") : t("login.verify")}
             </button>
 
             <button className="btn bo" style={{ width: "100%", marginTop: 8 }} onClick={handleBack}>
-              ← Retour
+              {t("login.back")}
             </button>
 
             <button
@@ -264,18 +267,18 @@ export default function LoginPage() {
                 setSubmitting(false);
               }}
             >
-              {cooldown > 0 ? `Renvoyer le code (${cooldown}s)` : "Renvoyer le code"}
+              {cooldown > 0 ? t("login.resendIn", { s: cooldown }) : t("login.resend")}
             </button>
           </>
         )}
 
         <div style={{ marginTop: 16, fontSize: 12, color: "var(--muted)", textAlign: "center" }}>
-          L'inscription se fait uniquement par invitation.
+          {t("login.inviteOnly")}
         </div>
 
         <div style={{ marginTop: 16, borderTop: "1px solid rgba(232,185,90,0.15)", paddingTop: 16 }}>
           <div style={{ fontSize: 12, fontWeight: 700, color: "var(--gold)", textAlign: "center", marginBottom: 10, letterSpacing: 0.5 }}>
-            🎮 MODE DÉMO — Choisir un rôle
+            {t("login.demoTitle")}
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
             {DEMO_ACCOUNTS.map((acc) => (

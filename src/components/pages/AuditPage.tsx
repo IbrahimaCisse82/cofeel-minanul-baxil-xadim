@@ -5,28 +5,17 @@ import { useAuth } from "@/hooks/useAuth";
 import { RoleBadge } from "@/components/ui-cofeel";
 import { relTime, type ProfileWithRole } from "@/types/cofeel";
 import { usePagination } from "@/hooks/usePagination";
+import { useTranslation } from "react-i18next";
 
-const ACTION_LABELS: Record<string, string> = {
-  // Dotted (frontend + triggers)
-  "contribution.create": "Contribution soumise",
-  "contribution.submit": "Contribution soumise",
-  "contribution.validate_collector": "Validée (collecteur)",
-  "contribution.validate_supervisor": "Validée (superviseur)",
-  "contribution.reject": "Contribution rejetée",
-  "contribution.resubmit": "Contribution resoumise",
-  "contribution.expire": "Contribution expirée",
-  "event.create": "Événement créé",
-  "event.close": "Événement clôturé",
-  "event.force_close": "Clôture forcée",
-  "event.reopen": "Événement rouvert",
-  "member.activate": "Membre activé",
-  "member.deactivate": "Membre désactivé",
-  "member.role_change": "Rôle modifié",
-  "invitation.create": "Invitation créée",
-  "invitation.used": "Invitation utilisée",
-};
+const ACTION_TYPE_LIST = [
+  "contribution.create", "contribution.submit", "contribution.validate_collector",
+  "contribution.validate_supervisor", "contribution.reject", "contribution.resubmit",
+  "contribution.expire", "event.create", "event.close", "event.force_close",
+  "event.reopen", "member.activate", "member.deactivate", "member.role_change",
+  "invitation.create", "invitation.used",
+];
 
-const ACTION_TYPES = Object.keys(ACTION_LABELS);
+const ACTION_TYPES = ACTION_TYPE_LIST;
 const PAGE_SIZE = 25;
 
 interface Props {
@@ -35,6 +24,7 @@ interface Props {
 }
 
 export default function AuditPage({ profiles, onBack }: Props) {
+  const { t } = useTranslation();
   const { isDemo } = useAuth();
   const [filterAction, setFilterAction] = useState("");
   const [filterFrom, setFilterFrom] = useState("");
@@ -74,30 +64,30 @@ export default function AuditPage({ profiles, onBack }: Props) {
   return (
     <div className="screen">
       <div className="pg">
-        <button className="btn bo sm" style={{ marginBottom: 12 }} onClick={onBack} aria-label="Retour">← Retour</button>
-        <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 12 }}>📋 Journal d'Audit</div>
+        <button className="btn bo sm" style={{ marginBottom: 12 }} onClick={onBack} aria-label={t("audit.back")}>{t("audit.back")}</button>
+        <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 12 }}>📋 {t("audit.title")}</div>
 
         <div className="card cp2" style={{ marginBottom: 14, padding: 12 }}>
-          <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 8 }}>🔍 Filtres</div>
+          <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 8 }}>{t("audit.filters")}</div>
           <div className="fg">
-            <label className="fl">Action</label>
+            <label className="fl">{t("audit.action")}</label>
             <select
               className="fi"
               value={filterAction}
               onChange={(e) => onFilterChange(() => setFilterAction(e.target.value))}
             >
-              <option value="">Toutes les actions</option>
-              {ACTION_TYPES.map((a) => <option key={a} value={a}>{ACTION_LABELS[a]}</option>)}
+              <option value="">{t("audit.allActions")}</option>
+              {ACTION_TYPES.map((a) => <option key={a} value={a}>{String(t(`audit.actions.${a}`, a))}</option>)}
             </select>
           </div>
           <div className="frow">
             <div className="fg">
-              <label className="fl">Du</label>
+              <label className="fl">{t("audit.from")}</label>
               <input type="date" className="fi" value={filterFrom}
                 onChange={(e) => onFilterChange(() => setFilterFrom(e.target.value))} />
             </div>
             <div className="fg">
-              <label className="fl">Au</label>
+              <label className="fl">{t("audit.to")}</label>
               <input type="date" className="fi" value={filterTo}
                 onChange={(e) => onFilterChange(() => setFilterTo(e.target.value))} />
             </div>
@@ -105,11 +95,11 @@ export default function AuditPage({ profiles, onBack }: Props) {
         </div>
 
         {isDemo && (
-          <div className="al al-i" style={{ marginBottom: 12 }}>🎮 Le journal d'audit n'est pas disponible en mode démo.</div>
+          <div className="al al-i" style={{ marginBottom: 12 }}>🎮 {t("audit.demoUnavailable")}</div>
         )}
 
         {logs.length === 0 && !isDemo ? (
-          <div className="card cp2"><div className="empty"><div className="empty-ic">📋</div><div className="empty-t">Aucun log d'audit</div></div></div>
+          <div className="card cp2"><div className="empty"><div className="empty-ic">📋</div><div className="empty-t">{t("audit.empty")}</div></div></div>
         ) : (
           logs.map((log: any) => {
             const actor = profiles.find((p) => p.user_id === log.user_id);
@@ -118,13 +108,13 @@ export default function AuditPage({ profiles, onBack }: Props) {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 13, fontWeight: 700 }}>
-                      {ACTION_LABELS[log.action] || log.action}
+                      {String(t(`audit.actions.${log.action}`, log.action))}
                     </div>
                     <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>
                       {actor ? (
                         <span>{actor.name} <RoleBadge role={actor.role} /></span>
                       ) : (
-                        <span>Système</span>
+                        <span>{t("audit.system")}</span>
                       )}
                     </div>
                     {log.metadata && Object.keys(log.metadata).length > 0 && (
@@ -146,20 +136,20 @@ export default function AuditPage({ profiles, onBack }: Props) {
 
         {!isDemo && total > 0 && (
           <div
-            aria-label="Pagination"
+            aria-label={t("audit.pagination")}
             style={{
               display: "flex", alignItems: "center", justifyContent: "space-between",
               gap: 8, marginTop: 12,
             }}
           >
-            <button className="btn bo sm" onClick={prevPage} disabled={page === 0} aria-label="Page précédente">
-              ← Préc.
+            <button className="btn bo sm" onClick={prevPage} disabled={page === 0} aria-label={t("audit.prevAria")}>
+              {t("audit.prev")}
             </button>
             <div style={{ fontSize: 12, color: "var(--muted)" }}>
-              Page {page + 1} / {totalPages} · {total} entrée{total > 1 ? "s" : ""}
+              {t("audit.pageInfo", { page: page + 1, total: totalPages, count: total })}
             </div>
-            <button className="btn bo sm" onClick={nextPage} disabled={!hasNext} aria-label="Page suivante">
-              Suiv. →
+            <button className="btn bo sm" onClick={nextPage} disabled={!hasNext} aria-label={t("audit.nextAria")}>
+              {t("audit.next")}
             </button>
           </div>
         )}

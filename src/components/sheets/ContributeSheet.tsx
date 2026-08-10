@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Sheet } from "@/components/ui-cofeel";
 import DuplicateConfirmModal from "@/components/modals/DuplicateConfirmModal";
 import { useQuery } from "@tanstack/react-query";
@@ -20,6 +21,7 @@ interface Props {
 }
 
 export function ContributeSheet({ event: ev, userId, personalObjs, contributions, onClose, onSubmit }: Props) {
+  const { t } = useTranslation();
   const { isDemo } = useAuth();
 
   // Load exchange rate
@@ -62,8 +64,8 @@ export function ContributeSheet({ event: ev, userId, personalObjs, contributions
 
   const checkDuplicateAndSubmit = () => {
     const amount = fcfaAmount;
-    if (!amount || amount <= 0 || !f.time) { alert("Montant valide et heure sont obligatoires"); return; }
-    if (amount > 100_000_000) { alert("Montant trop élevé"); return; }
+    if (!amount || amount <= 0 || !f.time) { alert(t("contribute.invalid")); return; }
+    if (amount > 100_000_000) { alert(t("contribute.tooHigh")); return; }
 
     // Check for duplicate (same user, same amount, same method, same event, within 10 minutes)
     const tenMinAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
@@ -101,27 +103,27 @@ export function ContributeSheet({ event: ev, userId, personalObjs, contributions
 
   return (
     <>
-      <Sheet title={`Contribuer — ${ev.title}`} onClose={onClose}>
-        <div className="al al-i">📤 Effectuez d'abord votre envoi, puis enregistrez-le ici.</div>
+      <Sheet title={t("contribute.title", { event: ev.title })} onClose={onClose}>
+        <div className="al al-i">{t("contribute.hint")}</div>
         {ev.event_objectives && ev.event_objectives.length > 0 && (
-          <div className="fg"><label className="fl">Objectif de l'Événement</label>
+          <div className="fg"><label className="fl">{t("contribute.eventGoal")}</label>
             <select className="fi" value={f.objectiveId} onChange={(e) => s("objectiveId", e.target.value)}>
               {ev.event_objectives.map((o) => <option key={o.id} value={o.id}>{o.title} ({fmt(o.target_amount)})</option>)}
             </select>
           </div>
         )}
         {myPO.length > 0 && (
-          <div className="fg"><label className="fl">Mon Objectif Personnel</label>
+          <div className="fg"><label className="fl">{t("contribute.personalGoal")}</label>
             <select className="fi" value={f.personalObjId} onChange={(e) => s("personalObjId", e.target.value)}>
-              <option value="">— Aucun —</option>
-              {myPO.map((p) => <option key={p.id} value={p.id}>{p.title} · cible {fmt(p.target_amount)}</option>)}
+              <option value="">{t("contribute.none")}</option>
+              {myPO.map((p) => <option key={p.id} value={p.id}>{p.title} · {t("contribute.target")} {fmt(p.target_amount)}</option>)}
             </select>
           </div>
         )}
 
         {/* Currency selector */}
         <div className="fg">
-          <label className="fl">Devise</label>
+          <label className="fl">{t("contribute.currency")}</label>
           <div className="mpills">
             {(["FCFA", "EUR"] as const).map((c) => (
               <span key={c} className={`mpill${f.currency === c ? " sel" : ""}`} onClick={() => s("currency", c)}>{c === "FCFA" ? "🇸🇳 FCFA" : "🇪🇺 EUR"}</span>
@@ -130,27 +132,27 @@ export function ContributeSheet({ event: ev, userId, personalObjs, contributions
         </div>
 
         <div className="fg">
-          <label className="fl">Montant ({f.currency}) *</label>
+          <label className="fl">{t("contribute.amount", { cur: f.currency })}</label>
           <input type="number" className="fi fi-xl" placeholder={f.currency === "EUR" ? "50" : "25 000"} value={f.amount} onChange={(e) => s("amount", e.target.value)} min="1" />
           {f.currency === "EUR" && Number(f.amount) > 0 && (
             <div style={{ fontSize: 11, color: "var(--gold)", marginTop: 4 }}>
-              €{f.amount} → {fmt(fcfaAmount)} (taux: {rate})
+              {t("contribute.rateInfo", { eur: f.amount, fcfa: fmt(fcfaAmount), rate })}
             </div>
           )}
         </div>
 
         <div className="fg">
-          <label className="fl">Moyen d'Envoi *</label>
+          <label className="fl">{t("contribute.method")}</label>
           <div className="mpills">
             {METHODS.map((m) => <span key={m} className={`mpill${f.method === m ? " sel" : ""}`} onClick={() => s("method", m)}>{METHOD_LABELS[m]}</span>)}
           </div>
         </div>
         <div className="frow">
-          <div className="fg"><label className="fl">Date *</label><input type="date" className="fi" value={f.date} onChange={(e) => s("date", e.target.value)} /></div>
-          <div className="fg"><label className="fl">Heure *</label><input type="time" className="fi" value={f.time} onChange={(e) => s("time", e.target.value)} /></div>
+          <div className="fg"><label className="fl">{t("contribute.date")}</label><input type="date" className="fi" value={f.date} onChange={(e) => s("date", e.target.value)} /></div>
+          <div className="fg"><label className="fl">{t("contribute.time")}</label><input type="time" className="fi" value={f.time} onChange={(e) => s("time", e.target.value)} /></div>
         </div>
-        <div className="fg"><label className="fl">Notes</label><textarea className="fi" rows={2} value={f.notes} onChange={(e) => s("notes", e.target.value)} placeholder="Informations supplémentaires..." /></div>
-        <button className="btn bg" onClick={checkDuplicateAndSubmit}>✅ Soumettre la Contribution</button>
+        <div className="fg"><label className="fl">{t("contribute.notes")}</label><textarea className="fi" rows={2} value={f.notes} onChange={(e) => s("notes", e.target.value)} placeholder={t("contribute.notesPlaceholder")} /></div>
+        <button className="btn bg" onClick={checkDuplicateAndSubmit}>{t("contribute.submit")}</button>
       </Sheet>
 
       {showDuplicateModal !== null && (

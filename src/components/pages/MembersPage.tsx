@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { Av, RoleBadge, Toggle } from "@/components/ui-cofeel";
 import { useUpdateProfile, useUpdateUserRole } from "@/hooks/useCofeelData";
 import { useAuth } from "@/hooks/useAuth";
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export default function MembersPage({ user, profiles, groups, onBack }: Props) {
+  const { t } = useTranslation();
   const { isDemo } = useAuth();
   const [search, setSearch] = useState("");
   const [filterRole, setFilterRole] = useState<string>("");
@@ -32,35 +34,35 @@ export default function MembersPage({ user, profiles, groups, onBack }: Props) {
   });
 
   const handleToggleActive = useCallback((p: ProfileWithRole) => {
-    if (isDemo) { alert("Mode démo : modification désactivée"); return; }
+    if (isDemo) { alert(t("members.demoDisabled")); return; }
     updateProfile.mutate({ id: p.id, active: !p.active });
     auditLog({ action: p.active ? "member.deactivate" : "member.activate", entity_type: "profile", entity_id: p.id, metadata: { name: p.name } });
-  }, [updateProfile, isDemo, auditLog]);
+  }, [updateProfile, isDemo, auditLog, t]);
 
   const handleRoleChange = useCallback((p: ProfileWithRole) => {
-    if (isDemo) { alert("Mode démo : modification désactivée"); return; }
+    if (isDemo) { alert(t("members.demoDisabled")); return; }
     updateRole.mutate({ userId: p.user_id, role: editRole });
     auditLog({ action: "member.role_change", entity_type: "user_role", entity_id: p.id, metadata: { name: p.name, from: p.role, to: editRole } });
     setEditingId(null);
-  }, [updateRole, editRole, isDemo, auditLog]);
+  }, [updateRole, editRole, isDemo, auditLog, t]);
 
   return (
     <div className="screen">
       <div className="pg">
-        <button className="btn bo sm" style={{ marginBottom: 12 }} onClick={onBack}>← Retour</button>
-        <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 12 }}>👥 Gestion des Membres</div>
+        <button className="btn bo sm" style={{ marginBottom: 12 }} onClick={onBack}>← {t("common.back")}</button>
+        <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 12 }}>{t("members.title")}</div>
 
         <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
-          <input className="fi" style={{ flex: 1 }} placeholder="🔍 Rechercher..." value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input className="fi" style={{ flex: 1 }} placeholder={t("members.searchPlaceholder")} value={search} onChange={(e) => setSearch(e.target.value)} />
           <select className="fi" style={{ width: 140 }} value={filterRole} onChange={(e) => setFilterRole(e.target.value)}>
-            <option value="">Tous les rôles</option>
+            <option value="">{t("members.allRoles")}</option>
             {(Object.keys(ROLE_LABELS) as AppRole[]).map((r) => (
               <option key={r} value={r}>{ROLE_LABELS[r]}</option>
             ))}
           </select>
         </div>
 
-        <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 8 }}>{filtered.length} membre(s)</div>
+        <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 8 }}>{t("members.count", { count: filtered.length })}</div>
 
         {filtered.map((p) => {
           const group = groups.find((g) => g.id === p.group_id);
@@ -74,7 +76,7 @@ export default function MembersPage({ user, profiles, groups, onBack }: Props) {
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 700, fontSize: 13, opacity: p.active ? 1 : 0.5 }}>
                     {p.name}
-                    {!p.active && <span style={{ fontSize: 10, color: "#EF4444", marginLeft: 6 }}>Désactivé</span>}
+                    {!p.active && <span style={{ fontSize: 10, color: "#EF4444", marginLeft: 6 }}>{t("members.deactivated")}</span>}
                   </div>
                   <div style={{ fontSize: 11, color: "var(--muted)" }}>
                     {p.phone || p.email || "—"}{group ? ` · ${group.name}` : ""}
@@ -100,7 +102,7 @@ export default function MembersPage({ user, profiles, groups, onBack }: Props) {
                       <option key={r} value={r}>{ROLE_LABELS[r]}</option>
                     ))}
                   </select>
-                  <button className="btn bg xs" style={{ fontSize: 11 }} onClick={() => handleRoleChange(p)}>Valider</button>
+                  <button className="btn bg xs" style={{ fontSize: 11 }} onClick={() => handleRoleChange(p)}>{t("members.validate")}</button>
                 </div>
               )}
             </div>
