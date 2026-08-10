@@ -294,10 +294,10 @@ export default function CofeelApp() {
           {NAV_ITEMS.map((n) => {
             const badge = navBadges[n.id] || 0;
             return (
-              <div key={n.id} className={`bni${page === n.id ? " on" : ""}`} onClick={() => setPage(n.id)} role="tab" tabIndex={0} aria-label={n.lb} aria-selected={page === n.id} onKeyDown={(e) => e.key === "Enter" && setPage(n.id)}>
+              <div key={n.id} className={`bni${page === n.id ? " on" : ""}`} onClick={() => setPage(n.id)} role="tab" tabIndex={0} aria-label={t(n.lb)} aria-selected={page === n.id} onKeyDown={(e) => e.key === "Enter" && setPage(n.id)}>
                 {badge > 0 && <div className="nbadge">{badge}</div>}
                 <div className="bni-ic">{n.ic}</div>
-                <div className="bni-lb" style={{ color: page === n.id ? "var(--gold)" : "var(--muted)" }}>{n.lb}</div>
+                <div className="bni-lb" style={{ color: page === n.id ? "var(--gold)" : "var(--muted)" }}>{t(n.lb)}</div>
               </div>
             );
           })}
