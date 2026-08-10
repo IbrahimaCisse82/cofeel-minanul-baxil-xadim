@@ -106,5 +106,43 @@
     "empty": "Aucun log d'audit",
     "demoUnavailable": "Le journal d'audit n'est pas disponible en mode démo.",
     "system": "Système"
+  },
+  "events": {
+    "create": "＋ Créer un Événement",
+    "createTitle": "Créer un Événement",
+    "createSubmit": "Créer l'Événement",
+    "titleField": "Titre *",
+    "description": "Description",
+    "start": "Début *",
+    "end": "Fin *",
+    "choose": "— Choisir —",
+    "manager": "Gérant",
+    "collector": "Collecteur",
+    "supervisor": "Superviseur",
+    "requiredFields": "Remplissez tous les champs obligatoires",
+    "demoDisabled": "Mode démo : création désactivée",
+    "active": "Actif",
+    "closed": "Clôturé",
+    "inactiveAssignee": "⚠️ {{role}} inactif — validation suspendue",
+    "pastDatePending": "📅 Date dépassée — {{count}} contribution(s) en attente de validation",
+    "objectivesCount": "{{p}}% · {{count}} objectifs",
+    "contribute": "💰 Contribuer",
+    "contributeSuspended": "💰 Contribuer (suspendu)",
+    "objectives": "🎯 Objectifs",
+    "forceClose": "⚡ Forcer Clôture",
+    "close": "Clôturer",
+    "reopen": "Rouvrir",
+    "empty": "Aucun événement",
+    "forceCloseTitle": "Forcer la Clôture",
+    "forceCloseBody": "Les contributions en attente de validation seront marquées comme expirées. Cette action est irréversible."
+  },
+  "members": {
+    "title": "👥 Gestion des Membres",
+    "searchPlaceholder": "🔍 Rechercher...",
+    "allRoles": "Tous les rôles",
+    "count": "{{count}} membre(s)",
+    "deactivated": "Désactivé",
+    "validate": "Valider",
+    "demoDisabled": "Mode démo : modification désactivée"
   }
 }

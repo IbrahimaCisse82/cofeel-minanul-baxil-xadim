@@ -106,5 +106,43 @@
     "empty": "No audit log",
     "demoUnavailable": "Audit log not available in demo mode.",
     "system": "System"
+  },
+  "events": {
+    "create": "＋ Create an Event",
+    "createTitle": "Create an Event",
+    "createSubmit": "Create Event",
+    "titleField": "Title *",
+    "description": "Description",
+    "start": "Start *",
+    "end": "End *",
+    "choose": "— Choose —",
+    "manager": "Manager",
+    "collector": "Collector",
+    "supervisor": "Supervisor",
+    "requiredFields": "Please fill in all required fields",
+    "demoDisabled": "Demo mode: creation disabled",
+    "active": "Active",
+    "closed": "Closed",
+    "inactiveAssignee": "⚠️ {{role}} inactive — validation suspended",
+    "pastDatePending": "📅 Past due date — {{count}} contribution(s) awaiting validation",
+    "objectivesCount": "{{p}}% · {{count}} goals",
+    "contribute": "💰 Contribute",
+    "contributeSuspended": "💰 Contribute (suspended)",
+    "objectives": "🎯 Goals",
+    "forceClose": "⚡ Force Close",
+    "close": "Close",
+    "reopen": "Reopen",
+    "empty": "No event",
+    "forceCloseTitle": "Force Close",
+    "forceCloseBody": "Contributions awaiting validation will be marked as expired. This action is irreversible."
+  },
+  "members": {
+    "title": "👥 Member Management",
+    "searchPlaceholder": "🔍 Search...",
+    "allRoles": "All roles",
+    "count": "{{count}} member(s)",
+    "deactivated": "Deactivated",
+    "validate": "Confirm",
+    "demoDisabled": "Demo mode: editing disabled"
   }
 }

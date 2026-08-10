@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Av, Pb } from "@/components/ui-cofeel";
 import { useCreateEvent } from "@/hooks/useCofeelData";
 import { useAuth } from "@/hooks/useAuth";
@@ -20,12 +21,13 @@ interface Props {
 }
 
 function CreateEventForm({ profiles, onSubmit }: { profiles: ProfileWithRole[]; onSubmit: (data: any) => void }) {
+  const { t } = useTranslation();
   const [f, setF] = useState({ title: "", description: "", startDate: today(), endDate: "", managerId: "", collectorId: "", supervisorId: "" });
   const s = (k: string, v: string) => setF((prev) => ({ ...prev, [k]: v }));
 
   const handleSubmit = () => {
     if (!f.title || !f.endDate || !f.managerId || !f.collectorId || !f.supervisorId) {
-      alert("Remplissez tous les champs obligatoires");
+      alert(t("events.requiredFields"));
       return;
     }
     onSubmit({
@@ -37,26 +39,27 @@ function CreateEventForm({ profiles, onSubmit }: { profiles: ProfileWithRole[]; 
 
   return (
     <>
-      <div className="fg"><label className="fl">Titre *</label><input className="fi" value={f.title} onChange={(e) => s("title", e.target.value)} placeholder="Ex: Collecte Ramadan 2025" /></div>
-      <div className="fg"><label className="fl">Description</label><textarea className="fi" rows={2} value={f.description} onChange={(e) => s("description", e.target.value)} /></div>
+      <div className="fg"><label className="fl">{t("events.titleField")}</label><input className="fi" value={f.title} onChange={(e) => s("title", e.target.value)} placeholder="Ex: Collecte Ramadan 2025" /></div>
+      <div className="fg"><label className="fl">{t("events.description")}</label><textarea className="fi" rows={2} value={f.description} onChange={(e) => s("description", e.target.value)} /></div>
       <div className="frow">
-        <div className="fg"><label className="fl">Début *</label><input type="date" className="fi" value={f.startDate} onChange={(e) => s("startDate", e.target.value)} /></div>
-        <div className="fg"><label className="fl">Fin *</label><input type="date" className="fi" value={f.endDate} onChange={(e) => s("endDate", e.target.value)} /></div>
+        <div className="fg"><label className="fl">{t("events.start")}</label><input type="date" className="fi" value={f.startDate} onChange={(e) => s("startDate", e.target.value)} /></div>
+        <div className="fg"><label className="fl">{t("events.end")}</label><input type="date" className="fi" value={f.endDate} onChange={(e) => s("endDate", e.target.value)} /></div>
       </div>
-      {[["managerId", "Gérant"], ["collectorId", "Collecteur"], ["supervisorId", "Superviseur"]].map(([k, lbl]) => (
+      {[["managerId", t("events.manager")], ["collectorId", t("events.collector")], ["supervisorId", t("events.supervisor")]].map(([k, lbl]) => (
         <div key={k} className="fg"><label className="fl">{lbl} *</label>
           <select className="fi" value={(f as any)[k]} onChange={(e) => s(k, e.target.value)}>
-            <option value="">— Choisir —</option>
+            <option value="">{t("events.choose")}</option>
             {profiles.map((u) => <option key={u.id} value={u.id}>{u.name} · {ROLE_LABELS[u.role]}</option>)}
           </select>
         </div>
       ))}
-      <button className="btn bg" onClick={handleSubmit}>Créer l'Événement</button>
+      <button className="btn bg" onClick={handleSubmit}>{t("events.createSubmit")}</button>
     </>
   );
 }
 
 export default function EventsPage({ user, events, contributions, profiles, setSheet, onStatusChange, onForceClose }: Props) {
+  const { t } = useTranslation();
   const { isDemo } = useAuth();
   const admin = isAdmin(user.role);
   const canForce = hasPermission(user.role, "forceCloseEvent");
@@ -69,7 +72,7 @@ export default function EventsPage({ user, events, contributions, profiles, setS
   return (
     <div className="screen">
       <div className="pg">
-        {admin && <button className="btn bg" style={{ marginBottom: 14 }} onClick={() => setShowCreate(true)}>＋ Créer un Événement</button>}
+        {admin && <button className="btn bg" style={{ marginBottom: 14 }} onClick={() => setShowCreate(true)}>{t("events.create")}</button>}
         {events.map((ev) => {
           const mgr = profiles.find((u) => u.id === ev.manager_id);
           const col = profiles.find((u) => u.id === ev.collector_id);
@@ -97,27 +100,27 @@ export default function EventsPage({ user, events, contributions, profiles, setS
                 {/* Deactivated collector warning */}
                 {hasInactiveAssignee && (
                   <div style={{ background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: 8, padding: "6px 10px", marginBottom: 8, fontSize: 11, color: "#EF4444", fontWeight: 600 }}>
-                    ⚠️ {collectorInactive ? "Collecteur" : "Superviseur"} inactif — validation suspendue
+                    {t("events.inactiveAssignee", { role: collectorInactive ? t("events.collector") : t("events.supervisor") })}
                   </div>
                 )}
 
                 {/* Past end date with pending contributions */}
                 {hasPendingPastDate && (
                   <div style={{ background: "rgba(251,146,60,0.1)", border: "1px solid rgba(251,146,60,0.3)", borderRadius: 8, padding: "6px 10px", marginBottom: 8, fontSize: 11, color: "#FB923C", fontWeight: 600 }}>
-                    📅 Date dépassée — {pendingContribs.length} contribution{pendingContribs.length > 1 ? "s" : ""} en attente de validation
+                    {t("events.pastDatePending", { count: pendingContribs.length })}
                   </div>
                 )}
 
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                   <div><div className="etit">{ev.title}</div><div className="edat">📅 {ev.start_date} → {ev.end_date}</div></div>
-                  <span className={`chip ${ev.status === "active" ? "cg" : "cm"}`}>{ev.status === "active" ? "Actif" : "Clôturé"}</span>
+                  <span className={`chip ${ev.status === "active" ? "cg" : "cm"}`}>{ev.status === "active" ? t("events.active") : t("events.closed")}</span>
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between", margin: "9px 0 5px" }}>
                   <span style={{ fontSize: 20, fontWeight: 800, color: "var(--goldL)" }}>{fmt(ev.total_collected)}</span>
                   <span style={{ fontSize: 11, color: "var(--muted)", alignSelf: "flex-end" }}>/ {fmt(tt)}</span>
                 </div>
                 <Pb val={p} h={6} color="linear-gradient(90deg,var(--green),#4ADE80)" />
-                <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 3, marginBottom: 10 }}>{p}% · {ev.event_objectives?.length || 0} objectifs</div>
+                <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 3, marginBottom: 10 }}>{t("events.objectivesCount", { p, count: ev.event_objectives?.length || 0 })}</div>
 
                 {ev.event_objectives?.map((obj) => (
                   <div key={obj.id} style={{ marginBottom: 7 }}>
@@ -130,7 +133,7 @@ export default function EventsPage({ user, events, contributions, profiles, setS
                 ))}
 
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>
-                  {[["Gérant", mgr], ["Collecteur", col], ["Superviseur", sup]].map(([lbl, u]) => u && (
+                  {[[t("events.manager"), mgr], [t("events.collector"), col], [t("events.supervisor"), sup]].map(([lbl, u]) => u && (
                     <div key={lbl as string} style={{ display: "flex", alignItems: "center", gap: 5, background: "var(--s1)", border: "1px solid var(--bd)", borderRadius: 8, padding: "3px 8px" }}>
                       <span style={{ fontSize: 9, color: "var(--muted)" }}>{lbl as string}</span>
                       <Av init={(u as ProfileWithRole).avatar} color={ROLE_COLORS[(u as ProfileWithRole).role]} size={18} />
@@ -141,18 +144,18 @@ export default function EventsPage({ user, events, contributions, profiles, setS
               </div>
 
               <div className="ecb" style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-                {ev.status === "active" && !hasInactiveAssignee && <button className="btn bg" style={{ padding: 11 }} onClick={() => setSheet({ type: "contribute", event: ev })}>💰 Contribuer</button>}
+                {ev.status === "active" && !hasInactiveAssignee && <button className="btn bg" style={{ padding: 11 }} onClick={() => setSheet({ type: "contribute", event: ev })}>{t("events.contribute")}</button>}
                 {ev.status === "active" && hasInactiveAssignee && (
-                  <button className="btn bg" style={{ padding: 11, opacity: 0.5 }} disabled>💰 Contribuer (suspendu)</button>
+                  <button className="btn bg" style={{ padding: 11, opacity: 0.5 }} disabled>{t("events.contributeSuspended")}</button>
                 )}
                 {admin && (
                   <div style={{ display: "flex", gap: 7 }}>
-                    <button className="btn bb sm" style={{ flex: 1 }} onClick={() => setSheet({ type: "objectives", event: ev })}>🎯 Objectifs</button>
+                    <button className="btn bb sm" style={{ flex: 1 }} onClick={() => setSheet({ type: "objectives", event: ev })}>{t("events.objectives")}</button>
                     {ev.status === "active"
                       ? hasPendingPastDate && canForce
-                        ? <button className="btn br sm" style={{ flex: 1 }} onClick={() => setConfirmForceClose(ev.id)}>⚡ Forcer Clôture</button>
-                        : <button className="btn br sm" style={{ flex: 1 }} onClick={() => onStatusChange(ev.id, "closed")}>Clôturer</button>
-                      : <button className="btn bgr sm" style={{ flex: 1 }} onClick={() => onStatusChange(ev.id, "active")}>Rouvrir</button>
+                        ? <button className="btn br sm" style={{ flex: 1 }} onClick={() => setConfirmForceClose(ev.id)}>{t("events.forceClose")}</button>
+                        : <button className="btn br sm" style={{ flex: 1 }} onClick={() => onStatusChange(ev.id, "closed")}>{t("events.close")}</button>
+                      : <button className="btn bgr sm" style={{ flex: 1 }} onClick={() => onStatusChange(ev.id, "active")}>{t("events.reopen")}</button>
                     }
                   </div>
                 )}
@@ -160,24 +163,24 @@ export default function EventsPage({ user, events, contributions, profiles, setS
             </div>
           );
         })}
-        {events.length === 0 && <div className="card cp2"><div className="empty"><div className="empty-ic">🎯</div><div className="empty-t">Aucun événement</div></div></div>}
+        {events.length === 0 && <div className="card cp2"><div className="empty"><div className="empty-ic">🎯</div><div className="empty-t">{t("events.empty")}</div></div></div>}
         <div style={{ height: 16 }} />
       </div>
 
       {/* Force Close Confirmation */}
       {confirmForceClose && (
-        <div className="sov fi-a" onClick={(e) => (e.target as HTMLElement).className === "sov fi-a" && setConfirmForceClose(null)} role="dialog" aria-label="Confirmer la clôture forcée">
+        <div className="sov fi-a" onClick={(e) => (e.target as HTMLElement).className === "sov fi-a" && setConfirmForceClose(null)} role="dialog" aria-label={t("events.forceCloseTitle")}>
           <div className="sh" style={{ maxWidth: 380 }}>
             <div className="shp" />
             <div style={{ padding: "20px 16px", textAlign: "center" }}>
               <div style={{ fontSize: 36, marginBottom: 10 }}>⚡</div>
-              <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>Forcer la Clôture</div>
+              <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>{t("events.forceCloseTitle")}</div>
               <div style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.6, marginBottom: 16 }}>
-                Les contributions en attente de validation seront marquées comme <strong>expirées</strong>. Cette action est irréversible.
+                {t("events.forceCloseBody")}
               </div>
               <div style={{ display: "flex", gap: 8 }}>
-                <button className="btn bo" style={{ flex: 1 }} onClick={() => setConfirmForceClose(null)}>Annuler</button>
-                <button className="btn br" style={{ flex: 1 }} onClick={() => { onForceClose(confirmForceClose); setConfirmForceClose(null); }}>Forcer la Clôture</button>
+                <button className="btn bo" style={{ flex: 1 }} onClick={() => setConfirmForceClose(null)}>{t("common.cancel")}</button>
+                <button className="btn br" style={{ flex: 1 }} onClick={() => { onForceClose(confirmForceClose); setConfirmForceClose(null); }}>{t("events.forceCloseTitle")}</button>
               </div>
             </div>
           </div>
@@ -188,10 +191,10 @@ export default function EventsPage({ user, events, contributions, profiles, setS
         <div className="sov fi-a" onClick={(e) => (e.target as HTMLElement).className === "sov fi-a" && setShowCreate(false)}>
           <div className="sh">
             <div className="shp" />
-            <div className="shh"><span className="sht">Créer un Événement</span><button className="shx" onClick={() => setShowCreate(false)}>✕</button></div>
+            <div className="shh"><span className="sht">{t("events.createTitle")}</span><button className="shx" onClick={() => setShowCreate(false)}>✕</button></div>
             <div className="shb">
               <CreateEventForm profiles={profiles} onSubmit={(data) => {
-                if (isDemo) { alert("Mode démo : création désactivée"); return; }
+                if (isDemo) { alert(t("events.demoDisabled")); return; }
                 createEvent.mutate({ ...data, created_by: user.user_id });
                 setShowCreate(false);
               }} />
