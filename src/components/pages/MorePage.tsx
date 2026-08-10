@@ -1,4 +1,5 @@
 import { useState, useCallback, useMemo, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { Av, RoleBadge } from "@/components/ui-cofeel";
 import {
@@ -105,6 +106,7 @@ export default function MorePage({
   onMarkRead, onSignOut, onCreateInvitation, onOpenMembers, onOpenGroups,
   onOpenAudit, onOpenSettings,
 }: Props) {
+  const { t } = useTranslation();
   const [showInvite, setShowInvite] = useState(false);
   const [invRole, setInvRole] = useState<AppRole>("taloube");
   const [invGroupId, setInvGroupId] = useState("");
@@ -210,7 +212,7 @@ export default function MorePage({
         {/* ── 🔔 Notifications ─────────────────────────────────── */}
         <Section
           icon="🔔"
-          title="Notifications"
+          title={t("more.notifications")}
           badge={unread.length || undefined}
           defaultOpen={unread.length > 0}
         >
@@ -220,13 +222,13 @@ export default function MorePage({
               style={{ width: "100%", marginBottom: 10 }}
               onClick={() => onMarkRead(unread.map((n) => n.id))}
             >
-              ✓ Tout marquer comme lu ({unread.length})
+              {t("more.markAllRead", { count: unread.length })}
             </button>
           )}
           {myN.length === 0 ? (
             <div className="empty" style={{ padding: "16px 0" }}>
               <div className="empty-ic">🔔</div>
-              <div className="empty-t">Aucune notification</div>
+              <div className="empty-t">{t("more.noNotification")}</div>
             </div>
           ) : (
             myN.slice(0, 20).map((n) => (
@@ -245,10 +247,10 @@ export default function MorePage({
 
         {/* ── ⚡ Administration ─────────────────────────────────── */}
         {admin && (
-          <Section icon="⚡" title="Administration" defaultOpen={true}>
-            <Tile icon="👥" label="Gérer les Membres" hint="Profils, rôles, groupes" onClick={onOpenMembers} />
-            <Tile icon="🏘️" label="Gérer les Groupes" hint="Daaras et hiérarchie" onClick={onOpenGroups} />
-            <Tile icon="📋" label="Journal d'Audit" hint="Historique des actions" onClick={onOpenAudit} />
+          <Section icon="⚡" title={t("more.administration")} defaultOpen={true}>
+            <Tile icon="👥" label={t("more.manageMembers")} hint={t("more.manageMembersHint")} onClick={onOpenMembers} />
+            <Tile icon="🏘️" label={t("more.manageGroups")} hint={t("more.manageGroupsHint")} onClick={onOpenGroups} />
+            <Tile icon="📋" label={t("more.auditLog")} hint={t("more.auditLogHint")} onClick={onOpenAudit} />
           </Section>
         )}
 
@@ -256,22 +258,22 @@ export default function MorePage({
         {canInvite && (
           <Section
             icon="📨"
-            title="Invitations"
+            title={t("more.invitations")}
             badge={pendingInvites || undefined}
             defaultOpen={false}
           >
             {!showInvite ? (
               <button className="btn bg" style={{ width: "100%", marginBottom: 10 }} onClick={() => setShowInvite(true)}>
-                + Inviter un Membre
+                {t("more.inviteMember")}
               </button>
             ) : (
               <div className="card cp2" style={{ marginBottom: 10 }}>
                 <div className="fg">
-                  <label className="fl">Nom (optionnel)</label>
-                  <input className="fi" value={invName} onChange={(e) => setInvName(e.target.value)} placeholder="Nom du futur membre" />
+                  <label className="fl">{t("more.nameOptional")}</label>
+                  <input className="fi" value={invName} onChange={(e) => setInvName(e.target.value)} placeholder={t("more.namePlaceholder")} />
                 </div>
                 <div className="fg">
-                  <label className="fl">Numéro de Téléphone *</label>
+                  <label className="fl">{t("more.phoneRequired")}</label>
                   <div style={{ display: "flex", alignItems: "center", gap: 0 }}>
                     <button
                       type="button"
@@ -297,7 +299,7 @@ export default function MorePage({
                 </div>
                 {admin && (
                   <div className="fg">
-                    <label className="fl">Rôle</label>
+                    <label className="fl">{t("more.role")}</label>
                     <select className="fi" value={invRole} onChange={(e) => setInvRole(e.target.value as AppRole)}>
                       {(Object.keys(ROLE_LABELS) as AppRole[]).map((r) => (
                         <option key={r} value={r}>{ROLE_LABELS[r]}</option>
@@ -306,9 +308,9 @@ export default function MorePage({
                   </div>
                 )}
                 <div className="fg">
-                  <label className="fl">Groupe</label>
+                  <label className="fl">{t("more.group")}</label>
                   <select className="fi" value={invGroupId} onChange={(e) => setInvGroupId(e.target.value)}>
-                    <option value="">— Aucun —</option>
+                    <option value="">{t("more.none")}</option>
                     {(admin ? groups : leaderGroups).map((g) => (
                       <option key={g.id} value={g.id}>{g.name}</option>
                     ))}
@@ -316,7 +318,7 @@ export default function MorePage({
                 </div>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   <button className="btn bg sm" style={{ flex: 1, minWidth: 120 }} disabled={!invPhone.trim() || creating} onClick={handleCreateInvite}>
-                    {creating ? "Envoi..." : "📱 SMS"}
+                    {creating ? t("more.sending") : t("more.sms")}
                   </button>
                   <button
                     className="btn sm"
@@ -324,10 +326,10 @@ export default function MorePage({
                     disabled={!invPhone.trim() || creating}
                     onClick={handleCreateAndWhatsApp}
                   >
-                    {creating ? "Envoi..." : "💬 WhatsApp"}
+                    {creating ? t("more.sending") : t("more.whatsapp")}
                   </button>
                 </div>
-                <button className="btn bo sm" style={{ marginTop: 8, width: "100%" }} onClick={() => setShowInvite(false)}>Annuler</button>
+                <button className="btn bo sm" style={{ marginTop: 8, width: "100%" }} onClick={() => setShowInvite(false)}>{t("common.cancel")}</button>
               </div>
             )}
 
@@ -338,9 +340,9 @@ export default function MorePage({
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 13, fontWeight: 700 }}>
-                          {inv.name || "Sans nom"}{" "}
+                          {inv.name || t("more.noName")}{" "}
                           <span style={{ fontSize: 10, color: inv.used ? "var(--green)" : "var(--gold)", fontWeight: 600 }}>
-                            {inv.used ? "✅ Utilisée" : "⏳ En attente"}
+                            {inv.used ? t("more.used") : t("more.pending")}
                           </span>
                         </div>
                         <div style={{ fontSize: 11, color: "var(--muted)" }}>
@@ -356,20 +358,20 @@ export default function MorePage({
                           disabled={sendingSmS === inv.token}
                           onClick={() => inv.phone && sendSms(inv.phone, getInviteLink(inv.token), inv.name)}
                         >
-                          {sendingSmS === inv.token ? "⏳" : smsSent === inv.phone ? "✓ Envoyé" : "📱 SMS"}
+                          {sendingSmS === inv.token ? "⏳" : smsSent === inv.phone ? t("more.sent") : t("more.sms")}
                         </button>
                         <button
                           className="btn xs"
                           style={{ fontSize: 10, background: "#25D366", color: "#fff", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 700, padding: "4px 10px" }}
                           onClick={() => inv.phone && openWhatsApp(inv.phone, getInviteLink(inv.token), inv.name)}
                         >
-                          💬 WhatsApp
+                          {t("more.whatsapp")}
                         </button>
                         <button
                           className="btn bo xs" style={{ fontSize: 10 }}
                           onClick={() => copyLink(inv.token)}
                         >
-                          {copiedToken === inv.token ? "✓ Copié!" : "📋 Copier"}
+                          {copiedToken === inv.token ? t("more.copied") : t("more.copy")}
                         </button>
                       </div>
                     )}
@@ -381,8 +383,8 @@ export default function MorePage({
         )}
 
         {/* ── ⚙️ Préférences ───────────────────────────────────── */}
-        <Section icon="⚙️" title="Préférences" defaultOpen={false}>
-          <Tile icon="🌐" label="Paramètres" hint="Langue, taux, notifications, permissions" onClick={onOpenSettings} />
+        <Section icon="⚙️" title={t("more.preferences")} defaultOpen={false}>
+          <Tile icon="🌐" label={t("more.settingsTile")} hint={t("more.settingsHint")} onClick={onOpenSettings} />
         </Section>
 
         {/* ── 🚪 Déconnexion ──────────────────────────────────── */}
@@ -391,7 +393,7 @@ export default function MorePage({
           style={{ width: "100%", marginTop: 4 }}
           onClick={onSignOut}
         >
-          🚪 Se Déconnecter
+          {t("more.signOut")}
         </button>
 
         <div style={{ height: 16 }} />
