@@ -14,7 +14,11 @@
     "no": "No",
     "next": "Next",
     "previous": "Previous",
-    "page": "Page"
+    "page": "Page",
+    "add": "+ Add",
+    "close": "Close",
+    "amountFcfa": "Amount (FCFA)",
+    "notes": "Notes"
   },
   "nav": {
     "home": "Home",
@@ -39,6 +43,52 @@
     "submitting": "Sending code...",
     "demoMode": "DEMO MODE — Choose a role",
     "inviteOnly": "Registration is by invitation only."
+  },
+  "home": {
+    "greeting": "Assalamu Alaikum 👋",
+    "totalCollected": "Total Collected",
+    "activeEvents": "Active Events",
+    "myContributions": "My Contributions",
+    "toValidate": "To Validate",
+    "myPersonalGoals": "My Personal Goals",
+    "activeEventsTitle": "Active Events",
+    "noActiveEvent": "No active event",
+    "goalReached": "✅ Goal reached!",
+    "percentReached": "{{p}}% reached",
+    "contribute": "💰 Contribute",
+    "recentContributions": "My Recent Contributions",
+    "noContribution": "No contribution",
+    "active": "Active"
+  },
+  "status": {
+    "validated": "✓ Validated",
+    "awaitingSupervisor": "Supervisor…",
+    "inProgress": "In progress"
+  },
+  "validate": {
+    "subtitle": "Contributions to validate",
+    "pendingCount": "{{count}} pending",
+    "allDone": "All caught up!",
+    "suspended": "⚠️ Validation suspended — assignee inactive",
+    "collector": "✅ Collector",
+    "supervisor": "✅ Supervisor",
+    "reject": "Reject",
+    "myRejected": "❌ My Rejected Contributions",
+    "rejectedTimes": "Rejected {{count}}/3 times",
+    "resubmit": "✅ Resubmit",
+    "editResubmit": "✏️ Edit and resubmit",
+    "permanentlyRejected": "🚫 Permanently Rejected",
+    "permanentlyRejectedBadge": "Permanently rejected (3/3)"
+  },
+  "modals": {
+    "duplicateTitle": "Possible duplicate",
+    "duplicateBody": "A similar contribution was already submitted {{count}} minute(s) ago. Do you really want to submit a new one?",
+    "duplicateConfirm": "Yes, submit anyway",
+    "rejectTitle": "Rejection Reason",
+    "rejectHint": "Select the rejection reason (required)",
+    "rejectSpecify": "Specify the reason",
+    "rejectPlaceholder": "Describe the rejection reason...",
+    "rejectConfirm": "❌ Reject"
   },
   "settings": {
     "title": "Settings",

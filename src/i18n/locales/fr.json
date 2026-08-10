@@ -14,7 +14,11 @@
     "no": "Non",
     "next": "Suivant",
     "previous": "Précédent",
-    "page": "Page"
+    "page": "Page",
+    "add": "+ Ajouter",
+    "close": "Fermer",
+    "amountFcfa": "Montant (FCFA)",
+    "notes": "Notes"
   },
   "nav": {
     "home": "Accueil",
@@ -39,6 +43,52 @@
     "submitting": "Envoi du code...",
     "demoMode": "MODE DÉMO — Choisir un rôle",
     "inviteOnly": "L'inscription se fait uniquement par invitation."
+  },
+  "home": {
+    "greeting": "Assalamu Alaikum 👋",
+    "totalCollected": "Total Collecté",
+    "activeEvents": "Évén. Actifs",
+    "myContributions": "Mes Contributions",
+    "toValidate": "À Valider",
+    "myPersonalGoals": "Mes Objectifs Personnels",
+    "activeEventsTitle": "Événements Actifs",
+    "noActiveEvent": "Aucun événement actif",
+    "goalReached": "✅ Objectif atteint!",
+    "percentReached": "{{p}}% atteint",
+    "contribute": "💰 Contribuer",
+    "recentContributions": "Mes Contributions Récentes",
+    "noContribution": "Aucune contribution",
+    "active": "Actif"
+  },
+  "status": {
+    "validated": "✓ Validé",
+    "awaitingSupervisor": "Superviseur…",
+    "inProgress": "En cours"
+  },
+  "validate": {
+    "subtitle": "Contributions à valider",
+    "pendingCount": "{{count}} en attente",
+    "allDone": "Tout est à jour!",
+    "suspended": "⚠️ Validation suspendue — assigné inactif",
+    "collector": "✅ Collecteur",
+    "supervisor": "✅ Superviseur",
+    "reject": "Rejeter",
+    "myRejected": "❌ Mes Contributions Rejetées",
+    "rejectedTimes": "Rejeté {{count}}/3 fois",
+    "resubmit": "✅ Resoumettre",
+    "editResubmit": "✏️ Modifier et resoumettre",
+    "permanentlyRejected": "🚫 Définitivement Rejetées",
+    "permanentlyRejectedBadge": "Définitivement rejeté (3/3)"
+  },
+  "modals": {
+    "duplicateTitle": "Doublon possible",
+    "duplicateBody": "Une contribution similaire a déjà été soumise il y a {{count}} minute(s). Voulez-vous vraiment en soumettre une nouvelle ?",
+    "duplicateConfirm": "Oui, soumettre quand même",
+    "rejectTitle": "Raison du Rejet",
+    "rejectHint": "Sélectionnez la raison du rejet (obligatoire)",
+    "rejectSpecify": "Précisez la raison",
+    "rejectPlaceholder": "Décrivez la raison du rejet...",
+    "rejectConfirm": "❌ Rejeter"
   },
   "settings": {
     "title": "Paramètres",
