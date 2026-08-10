@@ -77,7 +77,7 @@ export default function AuditPage({ profiles, onBack }: Props) {
               onChange={(e) => onFilterChange(() => setFilterAction(e.target.value))}
             >
               <option value="">{t("audit.allActions")}</option>
-              {ACTION_TYPES.map((a) => <option key={a} value={a}>{t(`audit.actions.${a}`, a)}</option>)}
+              {ACTION_TYPES.map((a) => <option key={a} value={a}>{String(t(`audit.actions.${a}`, a))}</option>)}
             </select>
           </div>
           <div className="frow">
@@ -108,7 +108,7 @@ export default function AuditPage({ profiles, onBack }: Props) {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: 13, fontWeight: 700 }}>
-                      {t(`audit.actions.${log.action}`, log.action)}
+                      {String(t(`audit.actions.${log.action}`, log.action))}
                     </div>
                     <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>
                       {actor ? (
