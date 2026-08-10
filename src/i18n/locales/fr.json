@@ -31,7 +31,10 @@
     "groups": "Groupes",
     "settings": "Paramètres",
     "audit": "Journal d'audit",
-    "logout": "Se déconnecter"
+    "logout": "Se déconnecter",
+    "pageValidation": "Validation",
+    "pageMenu": "Menu",
+    "pageMyProfile": "Mon Profil"
   },
   "login": {
     "title": "Cofeel",

@@ -31,7 +31,10 @@
     "groups": "Groups",
     "settings": "Settings",
     "audit": "Audit Log",
-    "logout": "Sign Out"
+    "logout": "Sign Out",
+    "pageValidation": "Validation",
+    "pageMenu": "Menu",
+    "pageMyProfile": "My Profile"
   },
   "login": {
     "title": "Cofeel",
