@@ -17,7 +17,7 @@ interface Props {
 
 export default function SettingsPage({ user, onBack }: Props) {
   const { isDemo } = useAuth();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const canManageRate = hasPermission(user.role, "manageExchangeRate");
   const [showPermissions, setShowPermissions] = useState(false);
