@@ -95,7 +95,7 @@ export default function GroupsManager({ groups, profiles, onBack }: Props) {
                   {g.description && <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>{g.description}</div>}
                 </div>
                 <span className={`chip ${g.type === "daara" ? "cb" : "cg"}`}>
-                  {g.type === "daara" ? "Daara" : t("groups.type") === "Type" && g.type === "groupe" ? t("groups.groupe").replace("🏘️ ", "") : "Daara"}
+                  {g.type === "daara" ? t("groups.daara").slice(3) : t("groups.groupe").slice(3)}
                 </span>
               </div>
               <div style={{ display: "flex", gap: 12, marginTop: 8, fontSize: 11, color: "var(--muted)" }}>
