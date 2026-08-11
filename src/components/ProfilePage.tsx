@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/hooks/useAuth";
 import { useUpdateProfile } from "@/hooks/useCofeelData";
 import { ROLE_LABELS, ROLE_COLORS, type ProfileWithRole } from "@/types/cofeel";
@@ -6,6 +7,7 @@ import { ROLE_LABELS, ROLE_COLORS, type ProfileWithRole } from "@/types/cofeel";
 const AVATARS = ["👤", "🧑", "👩", "🧔", "👳", "🧕", "👨‍💼", "👩‍💼", "🤵", "💎"];
 
 export default function ProfilePage({ user, onBack }: { user: ProfileWithRole; onBack: () => void }) {
+  const { t, i18n } = useTranslation();
   const { isDemo } = useAuth();
   const updateProfile = useUpdateProfile();
   const [name, setName] = useState(user.name);
@@ -15,7 +17,7 @@ export default function ProfilePage({ user, onBack }: { user: ProfileWithRole; o
 
   const handleSave = () => {
     if (isDemo) {
-      alert("🎮 Mode Démo : modification non disponible.");
+      alert(t("profile.demoDisabled"));
       return;
     }
     updateProfile.mutate({ id: user.id, name, phone, avatar });
@@ -28,7 +30,7 @@ export default function ProfilePage({ user, onBack }: { user: ProfileWithRole; o
   return (
     <div className="screen">
       <div className="pg">
-        <button className="btn bo sm" style={{ marginBottom: 14, width: "auto" }} onClick={onBack}>← Retour</button>
+        <button className="btn bo sm" style={{ marginBottom: 14, width: "auto" }} onClick={onBack}>{t("profile.back")}</button>
 
         <div style={{ textAlign: "center", marginBottom: 20 }}>
           <div style={{
@@ -50,20 +52,20 @@ export default function ProfilePage({ user, onBack }: { user: ProfileWithRole; o
         </div>
 
         <div className="card cp2" style={{ marginBottom: 12 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 12 }}>✏️ Modifier le profil</div>
+          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 12 }}>{t("profile.edit")}</div>
 
           <div className="fg">
-            <label className="fl">Nom complet</label>
+            <label className="fl">{t("profile.fullName")}</label>
             <input className="fi" value={name} onChange={(e) => setName(e.target.value)} />
           </div>
 
           <div className="fg">
-            <label className="fl">Téléphone</label>
+            <label className="fl">{t("profile.phone")}</label>
             <input className="fi" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
           </div>
 
           <div className="fg">
-            <label className="fl">Avatar</label>
+            <label className="fl">{t("profile.avatar")}</label>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {AVATARS.map((a) => (
                 <button
@@ -81,30 +83,30 @@ export default function ProfilePage({ user, onBack }: { user: ProfileWithRole; o
               ))}
             </div>
             <div style={{ marginTop: 6 }}>
-              <label className="fl">Ou tapez des initiales</label>
+              <label className="fl">{t("profile.initials")}</label>
               <input
                 className="fi"
                 maxLength={3}
                 value={avatar}
                 onChange={(e) => setAvatar(e.target.value.toUpperCase())}
-                placeholder="Ex: AB"
+                placeholder={t("profile.initialsPh")}
                 style={{ width: 100 }}
               />
             </div>
           </div>
 
           <button className="btn bg" onClick={handleSave} disabled={!name.trim()}>
-            {saved ? "✅ Enregistré !" : "💾 Enregistrer"}
+            {saved ? t("profile.saved") : t("profile.save")}
           </button>
         </div>
 
         <div className="card cp2">
-          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 10 }}>ℹ️ Informations</div>
+          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 10 }}>{t("profile.info")}</div>
           <div style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.8 }}>
-            <div><strong style={{ color: "var(--sub)" }}>Email :</strong> {user.email}</div>
-            <div><strong style={{ color: "var(--sub)" }}>Rôle :</strong> {ROLE_LABELS[user.role]}</div>
-            <div><strong style={{ color: "var(--sub)" }}>Statut :</strong> {user.active ? "✅ Actif" : "❌ Inactif"}</div>
-            <div><strong style={{ color: "var(--sub)" }}>Membre depuis :</strong> {new Date(user.created_at).toLocaleDateString("fr-FR")}</div>
+            <div><strong style={{ color: "var(--sub)" }}>{t("profile.email")} :</strong> {user.email}</div>
+            <div><strong style={{ color: "var(--sub)" }}>{t("profile.role")} :</strong> {ROLE_LABELS[user.role]}</div>
+            <div><strong style={{ color: "var(--sub)" }}>{t("profile.statusLabel")} :</strong> {user.active ? t("profile.active") : t("profile.inactive")}</div>
+            <div><strong style={{ color: "var(--sub)" }}>{t("profile.memberSince")} :</strong> {new Date(user.created_at).toLocaleDateString(i18n.language === "en" ? "en-GB" : "fr-FR")}</div>
           </div>
         </div>
         <div style={{ height: 16 }} />

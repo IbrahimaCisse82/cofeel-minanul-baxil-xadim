@@ -17,7 +17,7 @@ interface Props {
 
 export default function SettingsPage({ user, onBack }: Props) {
   const { isDemo } = useAuth();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const canManageRate = hasPermission(user.role, "manageExchangeRate");
   const [showPermissions, setShowPermissions] = useState(false);
@@ -56,9 +56,9 @@ export default function SettingsPage({ user, onBack }: Props) {
   });
 
   const handleSaveRate = () => {
-    if (isDemo) { alert("🎮 Mode Démo : modification non disponible."); return; }
+    if (isDemo) { alert(t("settings.demoDisabled")); return; }
     const n = parseFloat(rate);
-    if (!n || n <= 0) { alert("Taux invalide"); return; }
+    if (!n || n <= 0) { alert(t("settings.rateInvalid")); return; }
     updateRate.mutate(n);
   };
 
@@ -68,12 +68,12 @@ export default function SettingsPage({ user, onBack }: Props) {
   return (
     <div className="screen">
       <div className="pg">
-        <button className="btn bo sm" style={{ marginBottom: 12 }} onClick={onBack} aria-label="Retour">← Retour</button>
-        <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 16 }}>⚙️ Paramètres</div>
+        <button className="btn bo sm" style={{ marginBottom: 12 }} onClick={onBack} aria-label={t("common.back")}>{t("profile.back")}</button>
+        <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 16 }}>{t("settings.header")}</div>
 
         {/* Language */}
         <div className="card cp2" style={{ marginBottom: 14, padding: 12 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>🌐 Langue / Language</div>
+          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>{t("settings.language")}</div>
           <div style={{ display: "flex", gap: 8 }}>
             {[
               { code: "fr", label: "🇫🇷 Français" },
@@ -84,7 +84,7 @@ export default function SettingsPage({ user, onBack }: Props) {
                 className={i18n.language?.startsWith(l.code) ? "btn bg sm" : "btn bo sm"}
                 style={{ flex: 1 }}
                 onClick={() => i18n.changeLanguage(l.code)}
-                aria-label={`Langue ${l.label}`}
+                aria-label={t("settings.langAria", { label: l.label })}
               >
                 {l.label}
               </button>
@@ -94,9 +94,9 @@ export default function SettingsPage({ user, onBack }: Props) {
 
         {/* Onboarding replay */}
         <div className="card cp2" style={{ marginBottom: 14, padding: 12 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>👋 Guide de découverte</div>
+          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>{t("settings.guide")}</div>
           <div style={{ fontSize: 11, color: "var(--muted)", marginBottom: 8 }}>
-            Revoyez la présentation interactive de Cofeel.
+            {t("settings.guideHint")}
           </div>
           <button
             className="btn bo sm"
@@ -105,21 +105,21 @@ export default function SettingsPage({ user, onBack }: Props) {
               resetOnboarding(user.id);
               window.dispatchEvent(new CustomEvent("cofeel:replay-onboarding"));
             }}
-            aria-label="Revoir l'introduction"
+            aria-label={t("settings.replay")}
           >
-            ▶ Revoir l'introduction
+            {t("settings.replay")}
           </button>
         </div>
 
         {/* Exchange Rate */}
         {canManageRate && (
           <div className="card cp2" style={{ marginBottom: 14, padding: 12 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>💱 Taux de Change EUR/FCFA</div>
+            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>{t("settings.rateTitle")}</div>
             <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 8 }}>
-              Taux actuel : <strong style={{ color: "var(--goldL)" }}>{rateData?.rate ?? 655.957}</strong> FCFA pour 1 EUR
+              {t("settings.rateCurrent")} <strong style={{ color: "var(--goldL)" }}>{rateData?.rate ?? 655.957}</strong> {t("settings.ratePerEur")}
             </div>
             <div className="fg">
-              <label className="fl">Nouveau taux</label>
+              <label className="fl">{t("settings.rateNew")}</label>
               <input
                 className="fi"
                 type="number"
@@ -130,22 +130,22 @@ export default function SettingsPage({ user, onBack }: Props) {
               />
             </div>
             <button className="btn bg" onClick={handleSaveRate} disabled={!rate || updateRate.isPending}>
-              {saved ? "✅ Enregistré !" : "💾 Mettre à jour le taux"}
+              {saved ? t("settings.rateSaved") : t("settings.rateSave")}
             </button>
           </div>
         )}
 
         {/* Push Notifications */}
         <div className="card cp2" style={{ marginBottom: 14, padding: 12 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>🔔 Notifications Push</div>
+          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>{t("settings.pushTitle")}</div>
           {push.isSupported ? (
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <div>
                 <div style={{ fontSize: 12 }}>
-                  {push.isSubscribed ? "Notifications activées" : "Activer les notifications push"}
+                  {push.isSubscribed ? t("settings.pushOn") : t("settings.pushOff")}
                 </div>
                 <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 2 }}>
-                  Recevez des alertes de validation et contributions
+                  {t("settings.pushHint")}
                 </div>
               </div>
               <Toggle
@@ -154,12 +154,12 @@ export default function SettingsPage({ user, onBack }: Props) {
                   const { toast } = await import("sonner");
                   if (push.isSubscribed) {
                     await push.unsubscribe();
-                    toast.success("Notifications push désactivées");
+                    toast.success(t("settings.pushDisabled"));
                   } else {
                     const { VAPID_PUBLIC_KEY } = await import("@/lib/push");
                     const ok = await push.subscribe(VAPID_PUBLIC_KEY);
-                    if (ok) toast.success("Notifications push activées");
-                    else toast.error("Activation refusée par le navigateur");
+                    if (ok) toast.success(t("settings.pushEnabled"));
+                    else toast.error(t("settings.pushRefused"));
                   }
                 }}
 
@@ -167,7 +167,7 @@ export default function SettingsPage({ user, onBack }: Props) {
             </div>
           ) : (
             <div style={{ fontSize: 12, color: "var(--muted)" }}>
-              Les notifications push ne sont pas supportées dans ce navigateur.
+              {t("settings.pushUnsupported")}
             </div>
           )}
         </div>

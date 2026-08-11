@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { ROLE_LABELS, type ProfileWithRole } from "@/types/cofeel";
 
 interface Props {
@@ -27,60 +29,42 @@ interface Slide {
   tips?: string[];
 }
 
-function buildSlides(user: ProfileWithRole): Slide[] {
+function buildSlides(user: ProfileWithRole, t: TFunction): Slide[] {
   const firstName = user.name.split(" ")[0];
   const roleLabel = ROLE_LABELS[user.role];
 
   return [
     {
       icon: "👋",
-      title: `Bienvenue ${firstName} !`,
-      body: `Cofeel vous aide à gérer les contributions de votre communauté en toute transparence. Votre rôle actuel : ${roleLabel}.`,
-      tips: [
-        "Application 100% mobile, installable comme une app native",
-        "Vos données sont sécurisées et synchronisées en temps réel",
-      ],
+      title: t("onboarding.s1title", { name: firstName }),
+      body: t("onboarding.s1body", { role: roleLabel }),
+      tips: [t("onboarding.s1t1"), t("onboarding.s1t2")],
     },
     {
       icon: "🧭",
-      title: "Naviguer en 5 onglets",
-      body: "Tout est accessible depuis la barre du bas de l'écran.",
-      tips: [
-        "🏠 Accueil — vue d'ensemble de vos évènements",
-        "🎯 Évènements — détails et participation",
-        "✅ Valider — actions en attente (avec badge)",
-        "📊 Rapports — statistiques et graphiques",
-        "☰ Plus — membres, audit, paramètres",
-      ],
+      title: t("onboarding.s2title"),
+      body: t("onboarding.s2body"),
+      tips: [t("onboarding.s2t1"), t("onboarding.s2t2"), t("onboarding.s2t3"), t("onboarding.s2t4"), t("onboarding.s2t5")],
     },
     {
       icon: "💰",
-      title: "Le cycle d'une contribution",
-      body: "Chaque contribution suit 3 étapes pour garantir la fiabilité.",
-      tips: [
-        "1️⃣ Soumission — le contributeur enregistre son envoi",
-        "2️⃣ Validation Collector — vérification du reçu",
-        "3️⃣ Validation Superviseur — confirmation finale",
-        "❌ Un rejet 3 fois consécutif rend le rejet définitif",
-      ],
+      title: t("onboarding.s3title"),
+      body: t("onboarding.s3body"),
+      tips: [t("onboarding.s3t1"), t("onboarding.s3t2"), t("onboarding.s3t3"), t("onboarding.s3t4")],
     },
     {
       icon: "🎯",
-      title: "Vous êtes prêt !",
-      body: "Quelques astuces pour bien démarrer :",
-      tips: [
-        "🌙 Basculez en mode sombre via l'icône en haut",
-        "🔔 Activez les notifications push dans Paramètres",
-        "🌐 Changez la langue (FR / EN) dans Paramètres",
-        "❓ Vous pouvez revoir ce guide à tout moment depuis Paramètres",
-      ],
+      title: t("onboarding.s4title"),
+      body: t("onboarding.s4body"),
+      tips: [t("onboarding.s4t1"), t("onboarding.s4t2"), t("onboarding.s4t3"), t("onboarding.s4t4")],
     },
   ];
 }
 
 export default function OnboardingModal({ user, onClose }: Props) {
+  const { t } = useTranslation();
   const [step, setStep] = useState(0);
-  const slides = buildSlides(user);
+  const slides = buildSlides(user, t);
   const slide = slides[step];
   const isLast = step === slides.length - 1;
 
@@ -124,14 +108,14 @@ export default function OnboardingModal({ user, onClose }: Props) {
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div style={{ fontSize: 11, fontWeight: 700, color: "var(--gold)", letterSpacing: 1 }}>
-            DÉCOUVERTE · {step + 1}/{slides.length}
+            {t("onboarding.step", { step: step + 1, total: slides.length })}
           </div>
           <button
             onClick={finish}
-            aria-label="Passer l'introduction"
+            aria-label={t("onboarding.skipAria")}
             style={{ background: "transparent", border: "none", color: "var(--muted)", fontSize: 12, cursor: "pointer", padding: 4 }}
           >
-            Passer ✕
+            {t("onboarding.skip")}
           </button>
         </div>
 
@@ -166,7 +150,7 @@ export default function OnboardingModal({ user, onClose }: Props) {
             <button
               key={i}
               onClick={() => setStep(i)}
-              aria-label={`Aller à l'étape ${i + 1}`}
+              aria-label={t("onboarding.goToStep", { n: i + 1 })}
               style={{
                 width: i === step ? 24 : 8, height: 8, borderRadius: 4,
                 background: i === step ? "var(--gold)" : "var(--bd)",
@@ -179,12 +163,12 @@ export default function OnboardingModal({ user, onClose }: Props) {
         {/* Actions */}
         <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
           {step > 0 && (
-            <button className="btn bo" style={{ flex: 1 }} onClick={prev} aria-label="Précédent">
-              ← Précédent
+            <button className="btn bo" style={{ flex: 1 }} onClick={prev} aria-label={t("onboarding.prevAria")}>
+              {t("onboarding.prev")}
             </button>
           )}
-          <button className="btn bg" style={{ flex: step > 0 ? 2 : 1 }} onClick={next} aria-label={isLast ? "Terminer" : "Suivant"}>
-            {isLast ? "🚀 Commencer" : "Suivant →"}
+          <button className="btn bg" style={{ flex: step > 0 ? 2 : 1 }} onClick={next} aria-label={isLast ? t("onboarding.finishAria") : t("onboarding.nextAria")}>
+            {isLast ? t("onboarding.start") : t("onboarding.next")}
           </button>
         </div>
       </div>

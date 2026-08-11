@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useCreateGroup } from "@/hooks/useCofeelData";
 import { useAuth } from "@/hooks/useAuth";
-import { ROLE_LABELS, ROLE_COLORS, type ProfileWithRole, type Group } from "@/types/cofeel";
+import { ROLE_LABELS, type ProfileWithRole, type Group } from "@/types/cofeel";
 import "./cofeel.css";
 
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export default function GroupsManager({ groups, profiles, onBack }: Props) {
+  const { t } = useTranslation();
   const [showCreate, setShowCreate] = useState(false);
   const [name, setName] = useState("");
   const [type, setType] = useState<"groupe" | "daara">("groupe");
@@ -21,8 +23,8 @@ export default function GroupsManager({ groups, profiles, onBack }: Props) {
   const { isDemo } = useAuth();
 
   const handleCreate = () => {
-    if (isDemo) { alert("Mode démo : création désactivée"); return; }
-    if (!name.trim()) { alert("Le nom est obligatoire"); return; }
+    if (isDemo) { alert(t("groups.demoDisabled")); return; }
+    if (!name.trim()) { alert(t("groups.nameRequired")); return; }
     createGroup.mutate(
       { name, type, description: description || undefined, leader_id: leaderId || undefined },
       { onSuccess: () => { setShowCreate(false); setName(""); setDescription(""); setLeaderId(""); } }
@@ -32,53 +34,53 @@ export default function GroupsManager({ groups, profiles, onBack }: Props) {
   return (
     <div className="screen">
       <div className="pg">
-        <button className="btn bo sm" style={{ marginBottom: 12 }} onClick={onBack}>← Retour</button>
-        <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 12 }}>🏘️ Gestion des Groupes</div>
+        <button className="btn bo sm" style={{ marginBottom: 12 }} onClick={onBack}>{t("profile.back")}</button>
+        <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 12 }}>{t("groups.title")}</div>
 
         <button className="btn bg" style={{ marginBottom: 14, width: "100%" }} onClick={() => setShowCreate(!showCreate)}>
-          {showCreate ? "Annuler" : "＋ Créer un Groupe"}
+          {showCreate ? t("groups.cancel") : t("groups.create")}
         </button>
 
         {showCreate && (
           <div className="card cp2" style={{ marginBottom: 14, padding: 14 }}>
             <div className="fg">
-              <label className="fl">Nom *</label>
-              <input className="fi" value={name} onChange={(e) => setName(e.target.value)} placeholder="Nom du groupe" />
+              <label className="fl">{t("groups.name")}</label>
+              <input className="fi" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("groups.namePh")} />
             </div>
             <div className="fg">
-              <label className="fl">Type</label>
+              <label className="fl">{t("groups.type")}</label>
               <div className="mpills">
-                {(["groupe", "daara"] as const).map((t) => (
-                  <span key={t} className={`mpill${type === t ? " sel" : ""}`} onClick={() => setType(t)}>
-                    {t === "groupe" ? "🏘️ Groupe" : "📖 Daara"}
+                {(["groupe", "daara"] as const).map((tp) => (
+                  <span key={tp} className={`mpill${type === tp ? " sel" : ""}`} onClick={() => setType(tp)}>
+                    {tp === "groupe" ? t("groups.groupe") : t("groups.daara")}
                   </span>
                 ))}
               </div>
             </div>
             <div className="fg">
-              <label className="fl">Description</label>
-              <textarea className="fi" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description optionnelle..." />
+              <label className="fl">{t("groups.description")}</label>
+              <textarea className="fi" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("groups.descriptionPh")} />
             </div>
             <div className="fg">
-              <label className="fl">Chef de Groupe</label>
+              <label className="fl">{t("groups.leader")}</label>
               <select className="fi" value={leaderId} onChange={(e) => setLeaderId(e.target.value)}>
-                <option value="">— Aucun —</option>
+                <option value="">{t("groups.none")}</option>
                 {profiles.map((p) => (
                   <option key={p.id} value={p.id}>{p.name} · {ROLE_LABELS[p.role]}</option>
                 ))}
               </select>
             </div>
             <button className="btn bg" onClick={handleCreate} disabled={createGroup.isPending}>
-              {createGroup.isPending ? "Création..." : "Créer le Groupe"}
+              {createGroup.isPending ? t("groups.creating") : t("groups.submit")}
             </button>
           </div>
         )}
 
-        <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 8 }}>{groups.length} groupe(s)</div>
+        <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 8 }}>{t("groups.count", { count: groups.length })}</div>
 
         {groups.length === 0 ? (
           <div className="card cp2">
-            <div className="empty"><div className="empty-ic">🏘️</div><div className="empty-t">Aucun groupe</div></div>
+            <div className="empty"><div className="empty-ic">🏘️</div><div className="empty-t">{t("groups.empty")}</div></div>
           </div>
         ) : groups.map((g) => {
           const leader = profiles.find((p) => p.id === g.leader_id);
@@ -93,11 +95,11 @@ export default function GroupsManager({ groups, profiles, onBack }: Props) {
                   {g.description && <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>{g.description}</div>}
                 </div>
                 <span className={`chip ${g.type === "daara" ? "cb" : "cg"}`}>
-                  {g.type === "daara" ? "Daara" : "Groupe"}
+                  {g.type === "daara" ? t("groups.daara").slice(3) : t("groups.groupe").slice(3)}
                 </span>
               </div>
               <div style={{ display: "flex", gap: 12, marginTop: 8, fontSize: 11, color: "var(--muted)" }}>
-                <span>👥 {members.length} membre(s)</span>
+                <span>{t("groups.members", { count: members.length })}</span>
                 {leader && (
                   <span>👑 {leader.name}</span>
                 )}
