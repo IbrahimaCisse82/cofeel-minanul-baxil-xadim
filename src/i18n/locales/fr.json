@@ -369,5 +369,15 @@
     "none": "Aucune contribution validée pour cette date.",
     "pending": "Validation...",
     "submit": "📋 Valider la journée ({{total}})"
+  },
+  "steps": {
+    "collector": "Collecteur",
+    "supervisor": "Superviseur",
+    "final": "Finalisé"
+  },
+  "demo": {
+    "unavailable": "🎮 Mode Démo : cette action n'est pas disponible.",
+    "linkCopied": "Lien copié !",
+    "shareAria": "Partager la démo"
   }
 }

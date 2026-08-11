@@ -142,7 +142,7 @@ export default function CofeelApp() {
   }, [contributions, events, admin, profile]);
 
   const handleContribute = useCallback((data: any) => {
-    if (isDemo) { alert("🎮 Mode Démo : cette action n'est pas disponible."); setSheet(null); return; }
+    if (isDemo) { alert(t("demo.unavailable")); setSheet(null); return; }
     createContribution.mutate(data);
     auditLog({ action: "contribution.create", entity_type: "contribution", metadata: { event_id: data.event_id, amount: data.amount, method: data.method } });
     // Notifications are created server-side by DB triggers (immuables, non falsifiables)
@@ -173,7 +173,7 @@ export default function CofeelApp() {
   }, [validateContribution, contributions, auditLog]);
 
   const handleResubmit = useCallback((id: string, updates: any) => {
-    if (isDemo) { alert("🎮 Mode Démo : cette action n'est pas disponible."); return; }
+    if (isDemo) { alert(t("demo.unavailable")); return; }
     updateContribution.mutate({
       id,
       ...updates,
@@ -221,10 +221,10 @@ export default function CofeelApp() {
               onClick={() => {
                 const url = `${window.location.origin}/?demo=true&role=${profile.role}`;
                 navigator.clipboard.writeText(url).then(() => {
-                  import("sonner").then(({ toast }) => toast.success("Lien copié !"));
+                  import("sonner").then(({ toast }) => toast.success(t("demo.linkCopied")));
                 });
               }}
-              aria-label="Partager la démo"
+              aria-label={t("demo.shareAria")}
             >
               📤 Partager
             </button>

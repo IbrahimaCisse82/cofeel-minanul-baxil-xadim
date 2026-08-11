@@ -369,5 +369,15 @@
     "none": "No validated contribution for this date.",
     "pending": "Validating...",
     "submit": "📋 Validate the day ({{total}})"
+  },
+  "steps": {
+    "collector": "Collector",
+    "supervisor": "Supervisor",
+    "final": "Finalized"
+  },
+  "demo": {
+    "unavailable": "🎮 Demo mode: this action is unavailable.",
+    "linkCopied": "Link copied!",
+    "shareAria": "Share the demo"
   }
 }
