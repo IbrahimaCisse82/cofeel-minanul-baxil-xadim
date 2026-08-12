@@ -400,5 +400,26 @@
     "unavailable": "🎮 Demo mode: this action is unavailable.",
     "linkCopied": "Link copied!",
     "shareAria": "Share the demo"
+  },
+  "invite": {
+    "invalidLink": "Invalid invitation link",
+    "invalidOrUsed": "Invalid or already used invitation",
+    "expired": "This invitation has expired",
+    "nameRequired": "Name is required",
+    "phoneRequired": "Phone number is required",
+    "passwordTooShort": "Password must be at least 6 characters",
+    "unknownError": "Unknown error",
+    "loading": "Loading...",
+    "backToLogin": "Back to sign in",
+    "success": "Registration successful! You can now sign in.",
+    "signIn": "Sign In →",
+    "invited": "You are invited!",
+    "complete": "Complete your registration",
+    "fullName": "Full Name",
+    "namePlaceholder": "First Last",
+    "phone": "Phone Number",
+    "password": "Password",
+    "submitting": "Creating account...",
+    "submit": "Complete my Registration →"
   }
 }

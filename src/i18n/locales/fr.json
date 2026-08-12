@@ -400,5 +400,26 @@
     "unavailable": "🎮 Mode Démo : cette action n'est pas disponible.",
     "linkCopied": "Lien copié !",
     "shareAria": "Partager la démo"
+  },
+  "invite": {
+    "invalidLink": "Lien d'invitation invalide",
+    "invalidOrUsed": "Invitation invalide ou déjà utilisée",
+    "expired": "Cette invitation a expiré",
+    "nameRequired": "Le nom est obligatoire",
+    "phoneRequired": "Le numéro est obligatoire",
+    "passwordTooShort": "Le mot de passe doit faire au moins 6 caractères",
+    "unknownError": "Erreur inconnue",
+    "loading": "Chargement...",
+    "backToLogin": "Retour à la connexion",
+    "success": "Inscription réussie ! Vous pouvez maintenant vous connecter.",
+    "signIn": "Se Connecter →",
+    "invited": "Vous êtes invité(e) !",
+    "complete": "Complétez votre inscription",
+    "fullName": "Nom Complet",
+    "namePlaceholder": "Prénom Nom",
+    "phone": "Numéro de Téléphone",
+    "password": "Mot de Passe",
+    "submitting": "Création du compte...",
+    "submit": "Finaliser mon Inscription →"
   }
 }
