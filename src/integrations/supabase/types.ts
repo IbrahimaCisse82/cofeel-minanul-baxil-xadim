@@ -691,6 +691,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_see_event: {
+        Args: { _event_id: string; _user_id: string }
+        Returns: boolean
+      }
+      get_invitation_by_token: {
+        Args: { _token: string }
+        Returns: {
+          daara_id: string
+          expires_at: string
+          group_id: string
+          id: string
+          name: string
+          phone: string
+          role: Database["public"]["Enums"]["app_role"]
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -699,6 +715,8 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
+      is_staff: { Args: { _user_id: string }; Returns: boolean }
+      my_profile_id: { Args: { _user_id: string }; Returns: string }
       validate_contribution: {
         Args: { _action: string; _contribution_id: string; _reason?: string }
         Returns: {
