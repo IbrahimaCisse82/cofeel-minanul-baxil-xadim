@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { useTranslation } from "react-i18next";
 import "@/components/cofeel.css";
 
 const COUNTRIES = [
@@ -11,6 +12,7 @@ const COUNTRIES = [
 ] as const;
 
 export default function InvitePage() {
+  const { t } = useTranslation();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const token = params.get("token") || "";
@@ -29,7 +31,7 @@ export default function InvitePage() {
 
   useEffect(() => {
     if (!token) {
-      setInvError("Lien d'invitation invalide");
+      setInvError(t("invite.invalidLink"));
       setLoadingInv(false);
       return;
     }
@@ -41,9 +43,9 @@ export default function InvitePage() {
       .single()
       .then(({ data, error }) => {
         if (error || !data) {
-          setInvError("Invitation invalide ou déjà utilisée");
+          setInvError(t("invite.invalidOrUsed"));
         } else if (new Date(data.expires_at) < new Date()) {
-          setInvError("Cette invitation a expiré");
+          setInvError(t("invite.expired"));
         } else {
           setInvitation(data);
           if (data.name) setName(data.name);
@@ -55,9 +57,9 @@ export default function InvitePage() {
 
   const handleSubmit = async () => {
     setError("");
-    if (!name.trim()) { setError("Le nom est obligatoire"); return; }
-    if (!phone.trim()) { setError("Le numéro est obligatoire"); return; }
-    if (password.length < 6) { setError("Le mot de passe doit faire au moins 6 caractères"); return; }
+    if (!name.trim()) { setError(t("invite.nameRequired")); return; }
+    if (!phone.trim()) { setError(t("invite.phoneRequired")); return; }
+    if (password.length < 6) { setError(t("invite.passwordTooShort")); return; }
 
     setSubmitting(true);
     try {
@@ -71,7 +73,7 @@ export default function InvitePage() {
 
       setDone(true);
     } catch (e: any) {
-      setError(e.message || "Erreur inconnue");
+      setError(e.message || t("invite.unknownError"));
     }
     setSubmitting(false);
   };
@@ -81,7 +83,7 @@ export default function InvitePage() {
       <div className="cofeel-app">
         <div className="lsc">
           <div className="ltit">Cofeel</div>
-          <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 12 }}>Chargement...</div>
+          <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 12 }}>{t("invite.loading")}</div>
         </div>
       </div>
     );
@@ -94,7 +96,7 @@ export default function InvitePage() {
           <div className="ltit">Cofeel</div>
           <div className="al al-e" style={{ width: "100%", marginTop: 16 }}>❌ {invError}</div>
           <button className="btn bo" style={{ marginTop: 16 }} onClick={() => navigate("/")}>
-            Retour à la connexion
+            {t("invite.backToLogin")}
           </button>
         </div>
       </div>
@@ -107,10 +109,10 @@ export default function InvitePage() {
         <div className="lsc su">
           <div className="ltit">Cofeel</div>
           <div className="al al-s" style={{ width: "100%", marginTop: 16 }}>
-            ✅ Inscription réussie ! Vous pouvez maintenant vous connecter.
+            ✅ {t("invite.success")}
           </div>
           <button className="btn bg" style={{ width: "100%", marginTop: 12 }} onClick={() => navigate("/")}>
-            Se Connecter →
+            {t("invite.signIn")}
           </button>
         </div>
       </div>
@@ -128,17 +130,17 @@ export default function InvitePage() {
         </div>
         <div className="ltit">Cofeel</div>
         <div style={{ fontSize: 13, fontWeight: 700, color: "var(--goldL)", letterSpacing: 1, marginTop: 2 }}>
-          Vous êtes invité(e) !
+          {t("invite.invited")}
         </div>
-        <div className="lsub">Complétez votre inscription</div>
+        <div className="lsub">{t("invite.complete")}</div>
 
         <div className="fg" style={{ width: "100%" }}>
-          <label className="fl">Nom Complet</label>
-          <input className="fi" value={name} onChange={(e) => setName(e.target.value)} placeholder="Prénom Nom" />
+          <label className="fl">{t("invite.fullName")}</label>
+          <input className="fi" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("invite.namePlaceholder")} />
         </div>
 
         <div className="fg" style={{ width: "100%" }}>
-          <label className="fl">Numéro de Téléphone</label>
+          <label className="fl">{t("invite.phone")}</label>
           <div style={{ display: "flex", alignItems: "center", gap: 0 }}>
             <button
               type="button"
@@ -167,7 +169,7 @@ export default function InvitePage() {
         </div>
 
         <div className="fg" style={{ width: "100%" }}>
-          <label className="fl">Mot de Passe</label>
+          <label className="fl">{t("invite.password")}</label>
           <input className="fi" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
         </div>
 
@@ -179,7 +181,7 @@ export default function InvitePage() {
           onClick={handleSubmit}
           style={{ width: "100%", opacity: submitting ? 0.6 : 1 }}
         >
-          {submitting ? "Création du compte..." : "Finaliser mon Inscription →"}
+          {submitting ? t("invite.submitting") : t("invite.submit")}
         </button>
 
         <div style={{ marginTop: 24, fontSize: 11, color: "var(--muted)", textAlign: "center" }}>
