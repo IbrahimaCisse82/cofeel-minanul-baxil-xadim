@@ -36,16 +36,11 @@ export default function InvitePage() {
       return;
     }
     supabase
-      .from("invitations")
-      .select("*")
-      .eq("token", token)
-      .eq("used", false)
-      .single()
+      .rpc("get_invitation_by_token", { _token: token })
+      .maybeSingle()
       .then(({ data, error }) => {
         if (error || !data) {
           setInvError(t("invite.invalidOrUsed"));
-        } else if (new Date(data.expires_at) < new Date()) {
-          setInvError(t("invite.expired"));
         } else {
           setInvitation(data);
           if (data.name) setName(data.name);
