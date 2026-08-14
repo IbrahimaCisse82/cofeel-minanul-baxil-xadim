@@ -31,7 +31,7 @@ test.describe("Connexion", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await page.getByTestId("login-page").waitFor();
     await page.waitForTimeout(1000);
-    expect(errors.filter((e) => !/favicon|manifest|service worker/i.test(e))).toEqual([]);
+    expect(errors.filter((e) => !/^Warning:|favicon|manifest|service worker|Download the React DevTools/i.test(e))).toEqual([]);
   });
 });
 

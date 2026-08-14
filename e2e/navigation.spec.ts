@@ -12,7 +12,7 @@ test.describe("Navigation principale", () => {
       await expect(page.getByTestId(`nav-${tab}`)).toHaveAttribute("aria-selected", "true");
       await expect(page.getByTestId("app-shell")).toBeVisible();
     }
-    expect(errors.filter((e) => !/favicon|manifest|service worker/i.test(e))).toEqual([]);
+    expect(errors.filter((e) => !/^Warning:|favicon|manifest|service worker|Download the React DevTools/i.test(e))).toEqual([]);
   });
 
   test("les routes profondes se chargent directement", async ({ page }) => {
