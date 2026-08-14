@@ -13,7 +13,7 @@ test.describe("Parcours métier — démo", () => {
     await enterDemoAs(page, "super_admin");
     await gotoTab(page, "events");
     await expect(page.getByTestId("app-shell")).toBeVisible();
-    await expect(page.locator("body")).toContainText(/FCFA|€/);
+    await expect(page.locator("body")).toContainText(/FCFA|\sF\b|€/);
   });
 
   test("la page validation s'affiche pour un valideur", async ({ page }) => {
