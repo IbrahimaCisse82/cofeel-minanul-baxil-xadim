@@ -211,10 +211,10 @@ export default function CofeelApp() {
   const navBadges: Record<string, number> = { validate: pendingV, more: unreadN };
 
   return (
-    <div className="cofeel-app">
+    <div className="cofeel-app" data-testid="app-shell">
       <div className="pscreen">
         {isDemo && (
-          <div style={{ background: "linear-gradient(90deg, #E8B95A, #F59E0B)", color: "#06080F", textAlign: "center", padding: "4px 8px", fontSize: 11, fontWeight: 700, letterSpacing: 0.5, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
+          <div data-testid="demo-banner" style={{ background: "linear-gradient(90deg, #E8B95A, #F59E0B)", color: "#06080F", textAlign: "center", padding: "4px 8px", fontSize: 11, fontWeight: 700, letterSpacing: 0.5, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
             🎮 DÉMO — {ROLE_LABELS[profile.role]} ({profile.name})
             <button
               style={{ fontSize: 10, padding: "2px 8px", borderRadius: 8, border: "1px solid #06080F44", background: "#06080F22", cursor: "pointer", color: "#06080F", fontWeight: 700 }}
@@ -244,7 +244,7 @@ export default function CofeelApp() {
               <span className="tb-name">Cofeel</span>
             </div>
           ) : (
-            <span className="tb-title">{t(PAGE_KEYS[page] || "nav.home")}</span>
+            <span className="tb-title" data-testid="page-title">{t(PAGE_KEYS[page] || "nav.home")}</span>
           )}
           <div className="tbr">
             <ThemeToggleButton theme={theme} onToggle={toggleTheme} />
@@ -294,7 +294,7 @@ export default function CofeelApp() {
           {NAV_ITEMS.map((n) => {
             const badge = navBadges[n.id] || 0;
             return (
-              <div key={n.id} className={`bni${page === n.id ? " on" : ""}`} onClick={() => setPage(n.id)} role="tab" tabIndex={0} aria-label={t(n.lb)} aria-selected={page === n.id} onKeyDown={(e) => e.key === "Enter" && setPage(n.id)}>
+              <div key={n.id} data-testid={`nav-${n.id}`} className={`bni${page === n.id ? " on" : ""}`} onClick={() => setPage(n.id)} role="tab" tabIndex={0} aria-label={t(n.lb)} aria-selected={page === n.id} onKeyDown={(e) => e.key === "Enter" && setPage(n.id)}>
                 {badge > 0 && <div className="nbadge">{badge}</div>}
                 <div className="bni-ic">{n.ic}</div>
                 <div className="bni-lb" style={{ color: page === n.id ? "var(--gold)" : "var(--muted)" }}>{t(n.lb)}</div>

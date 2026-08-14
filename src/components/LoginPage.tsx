@@ -148,7 +148,7 @@ export default function LoginPage() {
 
   return (
     <div className="cofeel-app">
-      <div className="lsc su">
+      <div className="lsc su" data-testid="login-page">
         <div className="lorb">
           <svg width="52" height="52" viewBox="0 0 60 60" fill="none">
             <text x="4" y="44" fontFamily="Playfair Display,serif" fontWeight="700" fontSize="44" fill="#06080F">C</text>
@@ -182,6 +182,7 @@ export default function LoginPage() {
                 </button>
                 <input
                   className="fi"
+                  data-testid="login-phone"
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
@@ -193,13 +194,14 @@ export default function LoginPage() {
             </div>
             <div className="fg" style={{ width: "100%" }}>
               <label className="fl">{t("login.password")}</label>
-              <input className="fi" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
+              <input className="fi" data-testid="login-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
             </div>
 
             {error && <div className="al al-e" style={{ width: "100%" }}>❌ {error}</div>}
 
             <button
               className="btn bg"
+              data-testid="login-submit"
               disabled={submitting || !phone || !password}
               onClick={handleSubmit}
               style={{ width: "100%", opacity: submitting ? 0.6 : 1 }}
@@ -280,10 +282,11 @@ export default function LoginPage() {
           <div style={{ fontSize: 12, fontWeight: 700, color: "var(--gold)", textAlign: "center", marginBottom: 10, letterSpacing: 0.5 }}>
             {t("login.demoTitle")}
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+          <div data-testid="demo-section" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
             {DEMO_ACCOUNTS.map((acc) => (
               <button
                 key={acc.role}
+                data-testid={`demo-btn-${acc.role}`}
                 className="btn bo"
                 onClick={() => enterDemo(acc.role)}
                 style={{

@@ -18,6 +18,8 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const DEMO_STORAGE_KEY = "cofeel:demo-role";
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
@@ -39,21 +41,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Auto-enter demo from URL params ?demo=true&role=xxx
+  // Auto-enter demo from URL params ?demo=true&role=xxx, or restore a demo session
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("demo") === "true") {
       const role = (params.get("role") as AppRole) || "taloube";
-      // Clean URL
+      // Clean URL (keep current path)
       const url = new URL(window.location.href);
       url.searchParams.delete("demo");
       url.searchParams.delete("role");
-      window.history.replaceState({}, "", url.pathname);
+      window.history.replaceState({}, "", url.pathname + url.search);
       enterDemo(role);
       return;
     }
+    // Restore demo session on reload / deep link
+    try {
+      const stored = sessionStorage.getItem(DEMO_STORAGE_KEY) as AppRole | null;
+      if (stored) enterDemo(stored);
+    } catch { /* storage unavailable */ }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
@@ -122,6 +130,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = async () => {
     if (isDemo) {
+      try { sessionStorage.removeItem(DEMO_STORAGE_KEY); } catch { /* noop */ }
       setIsDemo(false);
       setUser(null);
       setSession(null);
@@ -155,6 +164,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setProfile(demoProfile);
     setIsDemo(true);
     setLoading(false);
+    try { sessionStorage.setItem(DEMO_STORAGE_KEY, account.role); } catch { /* noop */ }
   };
 
   return (
