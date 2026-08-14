@@ -12,11 +12,12 @@ i18n
       fr: { translation: fr },
       en: { translation: en },
     },
+    lng: undefined,
     fallbackLng: "fr",
     supportedLngs: ["fr", "en"],
     interpolation: { escapeValue: false },
     detection: {
-      order: ["localStorage", "navigator"],
+      order: ["localStorage"],
       caches: ["localStorage"],
       lookupLocalStorage: "cofeel_lang",
     },
