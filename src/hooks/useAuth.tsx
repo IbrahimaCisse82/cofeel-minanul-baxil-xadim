@@ -135,6 +135,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = async () => {
     if (isDemo) {
       try { sessionStorage.removeItem(DEMO_STORAGE_KEY); } catch { /* noop */ }
+      demoRef.current = false;
       setIsDemo(false);
       setUser(null);
       setSession(null);
