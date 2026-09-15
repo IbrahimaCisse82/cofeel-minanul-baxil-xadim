@@ -164,6 +164,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       updated_at: new Date().toISOString(),
       role: account.role,
     };
+    demoRef.current = true;
     setUser(demoUser);
     setSession(demoSession);
     setProfile(demoProfile);
