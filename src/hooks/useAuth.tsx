@@ -68,6 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (_event, session) => {
+        if (demoRef.current && !session) return;
         setSession(session);
         setUser(session?.user ?? null);
 
@@ -81,6 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
 
     supabase.auth.getSession().then(({ data: { session } }) => {
+      if (demoRef.current && !session) { setLoading(false); return; }
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
