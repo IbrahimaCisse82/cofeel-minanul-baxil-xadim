@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useCallback, useRef, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { User, Session } from "@supabase/supabase-js";
 import type { ProfileWithRole, AppRole } from "@/types/cofeel";
@@ -26,6 +26,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<ProfileWithRole | null>(null);
   const [loading, setLoading] = useState(true);
   const [isDemo, setIsDemo] = useState(false);
+  // Keeps the Supabase auth listeners from wiping a restored demo session
+  const demoRef = useRef(false);
 
   const fetchProfile = useCallback(async (userId: string) => {
     const [profileRes, roleRes] = await Promise.all([
@@ -66,6 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (_event, session) => {
+        if (demoRef.current && !session) return;
         setSession(session);
         setUser(session?.user ?? null);
 
@@ -79,6 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
 
     supabase.auth.getSession().then(({ data: { session } }) => {
+      if (demoRef.current && !session) { setLoading(false); return; }
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
@@ -131,6 +135,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = async () => {
     if (isDemo) {
       try { sessionStorage.removeItem(DEMO_STORAGE_KEY); } catch { /* noop */ }
+      demoRef.current = false;
       setIsDemo(false);
       setUser(null);
       setSession(null);
@@ -159,6 +164,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       updated_at: new Date().toISOString(),
       role: account.role,
     };
+    demoRef.current = true;
     setUser(demoUser);
     setSession(demoSession);
     setProfile(demoProfile);
