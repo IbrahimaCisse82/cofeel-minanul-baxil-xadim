@@ -277,7 +277,7 @@ export default function CofeelApp() {
           <>
             {page === "home" && <HomePage user={profile} events={events} contributions={contributions} personalObjs={personalObjs} setSheet={setSheet} />}
             {page === "events" && <EventsPage user={profile} events={events} contributions={contributions} profiles={profiles} setSheet={setSheet} onStatusChange={handleStatusChange} onForceClose={handleForceClose} />}
-            {page === "validate" && <ValidatePage user={profile} events={events} contributions={contributions} profiles={profiles} onValidate={handleValidate} onReject={handleReject} onResubmit={handleResubmit} />}
+            {page === "validate" && (canValidate ? <ValidatePage user={profile} events={events} contributions={contributions} profiles={profiles} onValidate={handleValidate} onReject={handleReject} onResubmit={handleResubmit} />}
           </>
         )}
         {page === "reports" && <ReportsPage profiles={profiles} events={events} contributions={contributions} />}
