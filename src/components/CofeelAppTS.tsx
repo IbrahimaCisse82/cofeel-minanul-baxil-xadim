@@ -210,6 +210,15 @@ export default function CofeelApp() {
 
   const navBadges: Record<string, number> = { validate: pendingV, more: unreadN };
 
+  // Navigation adaptée au rôle : l'onglet Validation n'apparaît que pour les rôles
+  // habilités à valider (ou s'il reste des éléments à traiter).
+  const canValidate =
+    admin ||
+    hasPermission(profile.role, "validateAsCollector") ||
+    hasPermission(profile.role, "validateAsSupervisor") ||
+    pendingV > 0;
+  const navItems = NAV_ITEMS.filter((n) => n.id !== "validate" || canValidate);
+
   return (
     <div className="cofeel-app" data-testid="app-shell">
       <div className="pscreen">
