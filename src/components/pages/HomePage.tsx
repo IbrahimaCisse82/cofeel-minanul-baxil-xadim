@@ -24,6 +24,7 @@ export default function HomePage({ user, events, contributions, personalObjs, se
   const allTotal = useMemo(() => events.reduce((s, e) => s + (e.total_collected || 0), 0), [events]);
   const pendingCount = useMemo(() => contributions.filter((c) => !c.supervisor_ok && c.status !== "rejected").length, [contributions]);
   const myPObjs = useMemo(() => personalObjs.filter((p) => p.user_id === user.user_id), [personalObjs, user.user_id]);
+  const canValidate = hasPermission(user.role, "validateAsCollector") || hasPermission(user.role, "validateAsSupervisor");
 
   return (
     <div className="screen">
