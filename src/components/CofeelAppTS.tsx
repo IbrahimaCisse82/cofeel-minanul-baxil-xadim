@@ -277,7 +277,11 @@ export default function CofeelApp() {
           <>
             {page === "home" && <HomePage user={profile} events={events} contributions={contributions} personalObjs={personalObjs} setSheet={setSheet} />}
             {page === "events" && <EventsPage user={profile} events={events} contributions={contributions} profiles={profiles} setSheet={setSheet} onStatusChange={handleStatusChange} onForceClose={handleForceClose} />}
-            {page === "validate" && (canValidate ? <ValidatePage user={profile} events={events} contributions={contributions} profiles={profiles} onValidate={handleValidate} onReject={handleReject} onResubmit={handleResubmit} />}
+            {page === "validate" && (canValidate ? (
+              <ValidatePage user={profile} events={events} contributions={contributions} profiles={profiles} onValidate={handleValidate} onReject={handleReject} onResubmit={handleResubmit} />
+            ) : (
+              <div className="screen"><div className="pg"><div className="card cp2"><div className="empty"><div className="empty-ic">🔒</div><div className="empty-t">{t("validate.noAccess", "Aucune validation ne vous est attribuée.")}</div></div></div></div></div>
+            ))}
           </>
         )}
         {page === "reports" && <ReportsPage profiles={profiles} events={events} contributions={contributions} />}
