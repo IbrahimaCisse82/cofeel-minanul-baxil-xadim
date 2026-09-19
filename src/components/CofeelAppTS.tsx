@@ -300,7 +300,7 @@ export default function CofeelApp() {
 
         {/* BOTTOM NAV */}
         <nav className="bnav" role="tablist" aria-label="Navigation principale">
-          {NAV_ITEMS.map((n) => {
+          {navItems.map((n) => {
             const badge = navBadges[n.id] || 0;
             return (
               <div key={n.id} data-testid={`nav-${n.id}`} className={`bni${page === n.id ? " on" : ""}`} onClick={() => setPage(n.id)} role="tab" tabIndex={0} aria-label={t(n.lb)} aria-selected={page === n.id} onKeyDown={(e) => e.key === "Enter" && setPage(n.id)}>
