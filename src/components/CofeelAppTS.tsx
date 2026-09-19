@@ -210,6 +210,15 @@ export default function CofeelApp() {
 
   const navBadges: Record<string, number> = { validate: pendingV, more: unreadN };
 
+  // Navigation adaptée au rôle : l'onglet Validation n'apparaît que pour les rôles
+  // habilités à valider (ou s'il reste des éléments à traiter).
+  const canValidate =
+    admin ||
+    hasPermission(profile.role, "validateAsCollector") ||
+    hasPermission(profile.role, "validateAsSupervisor") ||
+    pendingV > 0;
+  const navItems = NAV_ITEMS.filter((n) => n.id !== "validate" || canValidate);
+
   return (
     <div className="cofeel-app" data-testid="app-shell">
       <div className="pscreen">
@@ -268,7 +277,11 @@ export default function CofeelApp() {
           <>
             {page === "home" && <HomePage user={profile} events={events} contributions={contributions} personalObjs={personalObjs} setSheet={setSheet} />}
             {page === "events" && <EventsPage user={profile} events={events} contributions={contributions} profiles={profiles} setSheet={setSheet} onStatusChange={handleStatusChange} onForceClose={handleForceClose} />}
-            {page === "validate" && <ValidatePage user={profile} events={events} contributions={contributions} profiles={profiles} onValidate={handleValidate} onReject={handleReject} onResubmit={handleResubmit} />}
+            {page === "validate" && (canValidate ? (
+              <ValidatePage user={profile} events={events} contributions={contributions} profiles={profiles} onValidate={handleValidate} onReject={handleReject} onResubmit={handleResubmit} />
+            ) : (
+              <div className="screen"><div className="pg"><div className="card cp2"><div className="empty"><div className="empty-ic">🔒</div><div className="empty-t">{t("validate.noAccess", "Aucune validation ne vous est attribuée.")}</div></div></div></div></div>
+            ))}
           </>
         )}
         {page === "reports" && <ReportsPage profiles={profiles} events={events} contributions={contributions} />}
@@ -291,7 +304,7 @@ export default function CofeelApp() {
 
         {/* BOTTOM NAV */}
         <nav className="bnav" role="tablist" aria-label="Navigation principale">
-          {NAV_ITEMS.map((n) => {
+          {navItems.map((n) => {
             const badge = navBadges[n.id] || 0;
             return (
               <div key={n.id} data-testid={`nav-${n.id}`} className={`bni${page === n.id ? " on" : ""}`} onClick={() => setPage(n.id)} role="tab" tabIndex={0} aria-label={t(n.lb)} aria-selected={page === n.id} onKeyDown={(e) => e.key === "Enter" && setPage(n.id)}>
