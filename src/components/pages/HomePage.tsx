@@ -7,6 +7,7 @@ import {
   ROLE_COLORS, METHOD_LABELS,
   type ProfileWithRole, type EventWithObjectives, type Contribution, type PersonalObjective,
 } from "@/types/cofeel";
+import { hasPermission } from "@/types/permissions";
 
 interface Props {
   user: ProfileWithRole;
