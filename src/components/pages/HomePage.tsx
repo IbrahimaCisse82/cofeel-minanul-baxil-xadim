@@ -39,7 +39,9 @@ export default function HomePage({ user, events, contributions, personalObjs, se
             { ic: "💰", v: fmt(allTotal), l: t("home.totalCollected"), bar: "linear-gradient(90deg,var(--gold),var(--goldL))", cls: "gold" },
             { ic: "🎯", v: String(activeEvts.length), l: t("home.activeEvents"), bar: "linear-gradient(90deg,var(--green),#4ADE80)", cls: "green" },
             { ic: "💸", v: fmt(myTotal), l: t("home.myContributions"), bar: "linear-gradient(90deg,var(--blue),#60A5FA)", cls: "blue" },
-            { ic: "⏳", v: String(pendingCount), l: t("home.toValidate"), bar: "linear-gradient(90deg,var(--purple),#C4B5FD)", cls: "purple" },
+            canValidate
+              ? { ic: "⏳", v: String(pendingCount), l: t("home.toValidate"), bar: "linear-gradient(90deg,var(--purple),#C4B5FD)", cls: "purple" }
+              : { ic: "🎯", v: String(myPObjs.length), l: t("home.myPersonalGoals"), bar: "linear-gradient(90deg,var(--purple),#C4B5FD)", cls: "purple" },
           ].map((s, i) => (
             <div key={i} className={`st ${s.cls}`}>
               <div className="st-bar" style={{ background: s.bar }} />
