@@ -7,6 +7,7 @@ const corsHeaders = {
 };
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/twilio";
+const MAX_SENDS_PER_HOUR = 5;
 
 // Simple input validation
 function validatePhone(phone: string): boolean {
@@ -106,32 +107,44 @@ Deno.serve(async (req) => {
     }
     // No need to sign out - persistSession: false means no session is stored
 
-    // Rate limiting: check for recent OTP
-    const { data: recentOtp } = await supabase
+    // Rate limiting (history kept: old codes are marked used, never deleted,
+    // so the hourly cap and blocks cannot be bypassed by re-requesting a code)
+    const json429 = (msg: string) => new Response(JSON.stringify({ error: msg }), {
+      status: 429,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+    const hourAgo = new Date(Date.now() - 3600_000).toISOString();
+    const { data: recent } = await supabase
       .from("otp_codes")
-      .select("created_at")
+      .select("created_at, blocked_until")
       .eq("phone", phone)
-      .eq("used", false)
+      .gte("created_at", hourAgo)
       .order("created_at", { ascending: false })
-      .limit(1)
-      .single();
+      .limit(MAX_SENDS_PER_HOUR + 1);
 
-    if (recentOtp) {
-      const elapsed = Date.now() - new Date(recentOtp.created_at).getTime();
+    const rows = recent ?? [];
+    const blocked = rows.find((r) => r.blocked_until && new Date(r.blocked_until).getTime() > Date.now());
+    if (blocked) {
+      const mins = Math.ceil((new Date(blocked.blocked_until!).getTime() - Date.now()) / 60000);
+      return json429(`Trop de tentatives. Réessayez dans ${mins} min.`);
+    }
+    if (rows.length >= MAX_SENDS_PER_HOUR) {
+      return json429("Limite de codes atteinte. Réessayez dans une heure.");
+    }
+    if (rows[0]) {
+      const elapsed = Date.now() - new Date(rows[0].created_at).getTime();
       if (elapsed < 60000) {
-        const wait = Math.ceil((60000 - elapsed) / 1000);
-        return new Response(JSON.stringify({ error: `Veuillez patienter ${wait}s avant de redemander un code.` }), {
-          status: 429,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+        return json429(`Veuillez patienter ${Math.ceil((60000 - elapsed) / 1000)}s avant de redemander un code.`);
       }
     }
 
-    // Generate 6-digit OTP
-    const code = String(Math.floor(100000 + Math.random() * 900000));
+    // Cryptographically secure 6-digit OTP
+    const buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    const code = String(100000 + (buf[0] % 900000));
 
-    // Invalidate old OTPs for this phone
-    await supabase.from("otp_codes").delete().eq("phone", phone).eq("used", false);
+    // Invalidate (not delete) previous pending codes
+    await supabase.from("otp_codes").update({ used: true }).eq("phone", phone).eq("used", false);
 
     // Store OTP
     const { error: insertErr } = await supabase.from("otp_codes").insert({
