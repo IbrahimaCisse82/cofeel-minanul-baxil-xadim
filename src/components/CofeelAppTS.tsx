@@ -5,7 +5,7 @@ import { useAuditLog } from "@/hooks/useAuditLog";
 import {
   useProfiles, useGroups, useEvents, useContributions,
   usePersonalObjectives, useNotifications, useCreateContribution,
-  useCreateNotification, useUpdateContribution, useValidateContribution,
+  useCreateNotification, useResubmitContribution, useForceCloseEvent, useValidateContribution,
   useSaveObjectives, useCreatePersonalObjective, useDeletePersonalObjective,
   useMarkNotificationsRead, useUpdateEvent,
   useInvitations, useCreateInvitation,
@@ -101,7 +101,8 @@ export default function CofeelApp() {
 
   const createContribution = useCreateContribution();
   const createNotification = useCreateNotification();
-  const updateContribution = useUpdateContribution();
+  const resubmitContribution = useResubmitContribution();
+  const forceCloseEvent = useForceCloseEvent();
   const validateContribution = useValidateContribution();
   const updateEvent = useUpdateEvent();
   const saveObjectives = useSaveObjectives();
@@ -172,17 +173,11 @@ export default function CofeelApp() {
     });
   }, [validateContribution, contributions, auditLog]);
 
-  const handleResubmit = useCallback((id: string, updates: any) => {
+  const handleResubmit = useCallback((id: string, updates: { amount?: number; notes?: string | null }) => {
     if (isDemo) { alert(t("demo.unavailable")); return; }
-    updateContribution.mutate({
-      id,
-      ...updates,
-      status: "pending_collector",
-      collector_ok: false,
-      supervisor_ok: false,
-    });
+    resubmitContribution.mutate({ id, amount: updates?.amount, notes: updates?.notes });
     auditLog({ action: "contribution.resubmit", entity_type: "contribution", entity_id: id });
-  }, [updateContribution, isDemo, auditLog]);
+  }, [resubmitContribution, isDemo, auditLog, t]);
 
   const handleStatusChange = useCallback((id: string, status: "active" | "closed") => {
     updateEvent.mutate({ id, status });
@@ -190,16 +185,11 @@ export default function CofeelApp() {
   }, [updateEvent, auditLog]);
 
   const handleForceClose = useCallback((eventId: string) => {
-    const pendingContribs = contributions.filter(
-      (c) => c.event_id === eventId && !c.supervisor_ok && c.status !== "rejected" && c.status !== "permanently_rejected"
-    );
-    pendingContribs.forEach((c) => {
-      updateContribution.mutate({ id: c.id, status: "expired" as any });
-      auditLog({ action: "contribution.expire", entity_type: "contribution", entity_id: c.id, metadata: { event_id: eventId } });
+    if (isDemo) { alert(t("demo.unavailable")); return; }
+    forceCloseEvent.mutate(eventId, {
+      onSuccess: (expired) => auditLog({ action: "event.force_close", entity_type: "event", entity_id: eventId, metadata: { expired_contributions: expired } }),
     });
-    updateEvent.mutate({ id: eventId, status: "closed" });
-    auditLog({ action: "event.force_close", entity_type: "event", entity_id: eventId, metadata: { expired_contributions: pendingContribs.length } });
-  }, [contributions, updateContribution, updateEvent, auditLog]);
+  }, [forceCloseEvent, isDemo, auditLog, t]);
 
   const handleSaveObjectives = useCallback((objs: any[]) => {
     if (sheet?.event) saveObjectives.mutate({ eventId: sheet.event.id, objectives: objs });
