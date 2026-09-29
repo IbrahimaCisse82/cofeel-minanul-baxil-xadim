@@ -103,3 +103,22 @@ export function useValidateContribution() {
     },
   });
 }
+
+/** Server-side resubmission (owner only, max 3 rejections enforced in DB). */
+export function useResubmitContribution() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (args: { id: string; amount?: number; notes?: string | null }) => {
+      const { error } = await (supabase.rpc as any)("resubmit_contribution", {
+        _contribution_id: args.id,
+        _amount: args.amount ?? null,
+        _notes: args.notes ?? null,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["contributions"] });
+      qc.invalidateQueries({ queryKey: ["contributions_paginated"] });
+    },
+  });
+}

@@ -72,3 +72,20 @@ export function useCreateDailyValidation() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["events"] }),
   });
 }
+
+/** Atomic force-close: expires pending contributions + closes event in one transaction. */
+export function useForceCloseEvent() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (eventId: string) => {
+      const { data, error } = await (supabase.rpc as any)("force_close_event", { _event_id: eventId });
+      if (error) throw error;
+      return data as number;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["events"] });
+      qc.invalidateQueries({ queryKey: ["contributions"] });
+      qc.invalidateQueries({ queryKey: ["contributions_paginated"] });
+    },
+  });
+}
