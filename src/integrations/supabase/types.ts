@@ -695,6 +695,7 @@ export type Database = {
         Args: { _event_id: string; _user_id: string }
         Returns: boolean
       }
+      force_close_event: { Args: { _event_id: string }; Returns: number }
       get_invitation_by_token: {
         Args: { _token: string }
         Returns: {
@@ -717,6 +718,37 @@ export type Database = {
       is_admin: { Args: { _user_id: string }; Returns: boolean }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
       my_profile_id: { Args: { _user_id: string }; Returns: string }
+      resubmit_contribution: {
+        Args: { _amount?: number; _contribution_id: string; _notes?: string }
+        Returns: {
+          amount: number
+          collector_ok: boolean
+          created_at: string
+          currency: string
+          date: string
+          eur_amount: number | null
+          event_id: string
+          id: string
+          method: Database["public"]["Enums"]["payment_method"]
+          notes: string | null
+          objective_id: string | null
+          personal_obj_id: string | null
+          rejection_count: number
+          rejection_reason: string | null
+          screenshot_name: string | null
+          status: Database["public"]["Enums"]["contribution_status"]
+          supervisor_ok: boolean
+          time: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "contributions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       validate_contribution: {
         Args: { _action: string; _contribution_id: string; _reason?: string }
         Returns: {
