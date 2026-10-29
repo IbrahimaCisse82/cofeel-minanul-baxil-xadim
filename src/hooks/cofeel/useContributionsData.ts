@@ -4,23 +4,28 @@ import { useAuth } from "@/hooks/useAuth";
 import { DEMO_CONTRIBUTIONS } from "@/data/demoData";
 import type { Contribution, PaymentMethod, ContributionStatus } from "@/types/cofeel";
 
-export function useContributions(from = 0, to = 999) {
+const CHUNK = 1000;
+
+/** Loads every contribution in 1000-row chunks so results are never silently truncated. */
+export function useContributions() {
   const { isDemo } = useAuth();
   return useQuery({
-    queryKey: ["contributions", isDemo, from, to],
-    queryFn: async () => {
-      if (isDemo) return DEMO_CONTRIBUTIONS;
-      const { data, error, count } = await supabase
-        .from("contributions")
-        .select("*", { count: "exact" })
-        .order("created_at", { ascending: false })
-        .range(from, to);
-      if (error) throw error;
-      return { data: data as Contribution[], count: count ?? 0 };
-    },
-    select: (result) => {
-      if (Array.isArray(result)) return result as Contribution[];
-      return result.data;
+    queryKey: ["contributions", isDemo],
+    queryFn: async (): Promise<Contribution[]> => {
+      if (isDemo) return DEMO_CONTRIBUTIONS as Contribution[];
+      const all: Contribution[] = [];
+      for (let from = 0; ; from += CHUNK) {
+        const { data, error } = await supabase
+          .from("contributions")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: true })
+          .range(from, from + CHUNK - 1);
+        if (error) throw error;
+        all.push(...((data ?? []) as Contribution[]));
+        if (!data || data.length < CHUNK) break;
+      }
+      return all;
     },
   });
 }
