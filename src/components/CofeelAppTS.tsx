@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { useState, useCallback, useEffect, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -142,50 +143,64 @@ export default function CofeelApp() {
     }).length;
   }, [contributions, events, admin, profile]);
 
+  // Audit entries are written only after the server confirms the action succeeded.
+  const failToast = useCallback((err: unknown) => {
+    toast.error((err as Error)?.message || t("common.error", "Une erreur est survenue"));
+  }, [t]);
+
   const handleContribute = useCallback((data: any) => {
-    if (isDemo) { alert(t("demo.unavailable")); setSheet(null); return; }
-    createContribution.mutate(data);
-    auditLog({ action: "contribution.create", entity_type: "contribution", metadata: { event_id: data.event_id, amount: data.amount, method: data.method } });
+    if (isDemo) { toast.error(t("demo.unavailable")); setSheet(null); return; }
+    createContribution.mutate(data, {
+      onSuccess: () => auditLog({ action: "contribution.create", entity_type: "contribution", metadata: { event_id: data.event_id, amount: data.amount, method: data.method } }),
+      onError: failToast,
+    });
     // Notifications are created server-side by DB triggers (immuables, non falsifiables)
     setSheet(null);
-  }, [isDemo, createContribution, auditLog]);
-
+  }, [isDemo, createContribution, auditLog, failToast, t]);
 
   const handleValidate = useCallback((id: string, type: "collector" | "supervisor") => {
     const action = type === "collector" ? "validate_collector" : "validate_supervisor";
-    validateContribution.mutate({ id, action });
-    auditLog({
-      action: type === "collector" ? "contribution.validate_collector" : "contribution.validate_supervisor",
-      entity_type: "contribution",
-      entity_id: id,
+    validateContribution.mutate({ id, action }, {
+      onSuccess: () => auditLog({
+        action: type === "collector" ? "contribution.validate_collector" : "contribution.validate_supervisor",
+        entity_type: "contribution",
+        entity_id: id,
+      }),
+      onError: failToast,
     });
-  }, [validateContribution, auditLog]);
+  }, [validateContribution, auditLog, failToast]);
 
   const handleReject = useCallback((id: string, reason?: string) => {
     const contrib = contributions.find((c) => c.id === id);
     const newCount = (contrib?.rejection_count || 0) + 1;
-    validateContribution.mutate({ id, action: "reject", reason });
-    auditLog({
-      action: "contribution.reject",
-      entity_type: "contribution",
-      entity_id: id,
-      metadata: { reason, rejection_count: newCount, final: newCount >= 3 },
+    validateContribution.mutate({ id, action: "reject", reason }, {
+      onSuccess: () => auditLog({
+        action: "contribution.reject",
+        entity_type: "contribution",
+        entity_id: id,
+        metadata: { reason, rejection_count: newCount, final: newCount >= 3 },
+      }),
+      onError: failToast,
     });
-  }, [validateContribution, contributions, auditLog]);
+  }, [validateContribution, contributions, auditLog, failToast]);
 
   const handleResubmit = useCallback((id: string, updates: { amount?: number; notes?: string | null }) => {
-    if (isDemo) { alert(t("demo.unavailable")); return; }
-    resubmitContribution.mutate({ id, amount: updates?.amount, notes: updates?.notes });
-    auditLog({ action: "contribution.resubmit", entity_type: "contribution", entity_id: id });
-  }, [resubmitContribution, isDemo, auditLog, t]);
+    if (isDemo) { toast.error(t("demo.unavailable")); return; }
+    resubmitContribution.mutate({ id, amount: updates?.amount, notes: updates?.notes }, {
+      onSuccess: () => auditLog({ action: "contribution.resubmit", entity_type: "contribution", entity_id: id }),
+      onError: failToast,
+    });
+  }, [resubmitContribution, isDemo, auditLog, failToast, t]);
 
   const handleStatusChange = useCallback((id: string, status: "active" | "closed") => {
-    updateEvent.mutate({ id, status });
-    auditLog({ action: status === "closed" ? "event.close" : "event.reopen", entity_type: "event", entity_id: id });
-  }, [updateEvent, auditLog]);
+    updateEvent.mutate({ id, status }, {
+      onSuccess: () => auditLog({ action: status === "closed" ? "event.close" : "event.reopen", entity_type: "event", entity_id: id }),
+      onError: failToast,
+    });
+  }, [updateEvent, auditLog, failToast]);
 
   const handleForceClose = useCallback((eventId: string) => {
-    if (isDemo) { alert(t("demo.unavailable")); return; }
+    if (isDemo) { toast.error(t("demo.unavailable")); return; }
     forceCloseEvent.mutate(eventId, {
       onSuccess: (expired) => auditLog({ action: "event.force_close", entity_type: "event", entity_id: eventId, metadata: { expired_contributions: expired } }),
     });

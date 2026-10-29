@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/hooks/useAuth";
@@ -17,7 +18,7 @@ export default function ProfilePage({ user, onBack }: { user: ProfileWithRole; o
 
   const handleSave = () => {
     if (isDemo) {
-      alert(t("profile.demoDisabled"));
+      toast.error(t("profile.demoDisabled"));
       return;
     }
     updateProfile.mutate({ id: user.id, name, phone, avatar });

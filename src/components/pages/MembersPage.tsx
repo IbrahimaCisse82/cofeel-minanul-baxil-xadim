@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { Av, RoleBadge, Toggle } from "@/components/ui-cofeel";
@@ -34,13 +35,13 @@ export default function MembersPage({ user, profiles, groups, onBack }: Props) {
   });
 
   const handleToggleActive = useCallback((p: ProfileWithRole) => {
-    if (isDemo) { alert(t("members.demoDisabled")); return; }
+    if (isDemo) { toast.error(t("members.demoDisabled")); return; }
     updateProfile.mutate({ id: p.id, active: !p.active });
     auditLog({ action: p.active ? "member.deactivate" : "member.activate", entity_type: "profile", entity_id: p.id, metadata: { name: p.name } });
   }, [updateProfile, isDemo, auditLog, t]);
 
   const handleRoleChange = useCallback((p: ProfileWithRole) => {
-    if (isDemo) { alert(t("members.demoDisabled")); return; }
+    if (isDemo) { toast.error(t("members.demoDisabled")); return; }
     updateRole.mutate({ userId: p.user_id, role: editRole });
     auditLog({ action: "member.role_change", entity_type: "user_role", entity_id: p.id, metadata: { name: p.name, from: p.role, to: editRole } });
     setEditingId(null);

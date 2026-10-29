@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Sheet } from "@/components/ui-cofeel";
@@ -64,8 +65,8 @@ export function ContributeSheet({ event: ev, userId, personalObjs, contributions
 
   const checkDuplicateAndSubmit = () => {
     const amount = fcfaAmount;
-    if (!amount || amount <= 0 || !f.time) { alert(t("contribute.invalid")); return; }
-    if (amount > 100_000_000) { alert(t("contribute.tooHigh")); return; }
+    if (!amount || amount <= 0 || !f.time) { toast.error(t("contribute.invalid")); return; }
+    if (amount > 100_000_000) { toast.error(t("contribute.tooHigh")); return; }
 
     // Check for duplicate (same user, same amount, same method, same event, within 10 minutes)
     const tenMinAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();

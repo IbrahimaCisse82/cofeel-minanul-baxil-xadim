@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Av, Pb } from "@/components/ui-cofeel";
@@ -27,7 +28,7 @@ function CreateEventForm({ profiles, onSubmit }: { profiles: ProfileWithRole[]; 
 
   const handleSubmit = () => {
     if (!f.title || !f.endDate || !f.managerId || !f.collectorId || !f.supervisorId) {
-      alert(t("events.requiredFields"));
+      toast.error(t("events.requiredFields"));
       return;
     }
     onSubmit({
@@ -194,7 +195,7 @@ export default function EventsPage({ user, events, contributions, profiles, setS
             <div className="shh"><span className="sht">{t("events.createTitle")}</span><button className="shx" onClick={() => setShowCreate(false)}>✕</button></div>
             <div className="shb">
               <CreateEventForm profiles={profiles} onSubmit={(data) => {
-                if (isDemo) { alert(t("events.demoDisabled")); return; }
+                if (isDemo) { toast.error(t("events.demoDisabled")); return; }
                 createEvent.mutate({ ...data, created_by: user.user_id });
                 setShowCreate(false);
               }} />
