@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Sheet } from "@/components/ui-cofeel";
@@ -56,7 +57,7 @@ export function PersonalObjSheet({ userId, events, personalObjs, onClose, onCrea
         <textarea className="fi" rows={2} value={f.note} onChange={(e) => s("note", e.target.value)} />
       </div>
       <button className="btn bg" onClick={() => {
-        if (!f.title || !f.targetAmount || !f.eventId) { alert(t("personalObj.fillFields")); return; }
+        if (!f.title || !f.targetAmount || !f.eventId) { toast.error(t("personalObj.fillFields")); return; }
         onCreate({ user_id: userId, event_id: f.eventId, title: f.title, target_amount: +f.targetAmount, note: f.note || undefined });
         setF({ eventId: activeEvts[0]?.id || "", title: "", targetAmount: "", note: "" });
       }}>

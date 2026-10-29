@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { useState, useCallback, useEffect, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -143,7 +144,7 @@ export default function CofeelApp() {
   }, [contributions, events, admin, profile]);
 
   const handleContribute = useCallback((data: any) => {
-    if (isDemo) { alert(t("demo.unavailable")); setSheet(null); return; }
+    if (isDemo) { toast.error(t("demo.unavailable")); setSheet(null); return; }
     createContribution.mutate(data);
     auditLog({ action: "contribution.create", entity_type: "contribution", metadata: { event_id: data.event_id, amount: data.amount, method: data.method } });
     // Notifications are created server-side by DB triggers (immuables, non falsifiables)
@@ -174,7 +175,7 @@ export default function CofeelApp() {
   }, [validateContribution, contributions, auditLog]);
 
   const handleResubmit = useCallback((id: string, updates: { amount?: number; notes?: string | null }) => {
-    if (isDemo) { alert(t("demo.unavailable")); return; }
+    if (isDemo) { toast.error(t("demo.unavailable")); return; }
     resubmitContribution.mutate({ id, amount: updates?.amount, notes: updates?.notes });
     auditLog({ action: "contribution.resubmit", entity_type: "contribution", entity_id: id });
   }, [resubmitContribution, isDemo, auditLog, t]);
@@ -185,7 +186,7 @@ export default function CofeelApp() {
   }, [updateEvent, auditLog]);
 
   const handleForceClose = useCallback((eventId: string) => {
-    if (isDemo) { alert(t("demo.unavailable")); return; }
+    if (isDemo) { toast.error(t("demo.unavailable")); return; }
     forceCloseEvent.mutate(eventId, {
       onSuccess: (expired) => auditLog({ action: "event.force_close", entity_type: "event", entity_id: eventId, metadata: { expired_contributions: expired } }),
     });

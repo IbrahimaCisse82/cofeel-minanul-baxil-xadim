@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCreateGroup } from "@/hooks/useCofeelData";
@@ -23,8 +24,8 @@ export default function GroupsManager({ groups, profiles, onBack }: Props) {
   const { isDemo } = useAuth();
 
   const handleCreate = () => {
-    if (isDemo) { alert(t("groups.demoDisabled")); return; }
-    if (!name.trim()) { alert(t("groups.nameRequired")); return; }
+    if (isDemo) { toast.error(t("groups.demoDisabled")); return; }
+    if (!name.trim()) { toast.error(t("groups.nameRequired")); return; }
     createGroup.mutate(
       { name, type, description: description || undefined, leader_id: leaderId || undefined },
       { onSuccess: () => { setShowCreate(false); setName(""); setDescription(""); setLeaderId(""); } }

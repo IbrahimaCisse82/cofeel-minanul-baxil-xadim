@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -56,9 +57,9 @@ export default function SettingsPage({ user, onBack }: Props) {
   });
 
   const handleSaveRate = () => {
-    if (isDemo) { alert(t("settings.demoDisabled")); return; }
+    if (isDemo) { toast.error(t("settings.demoDisabled")); return; }
     const n = parseFloat(rate);
-    if (!n || n <= 0) { alert(t("settings.rateInvalid")); return; }
+    if (!n || n <= 0) { toast.error(t("settings.rateInvalid")); return; }
     updateRate.mutate(n);
   };
 
