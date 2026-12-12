@@ -91,6 +91,46 @@ Deno.serve(async (req) => {
       });
     }
 
+    // 1b. L'invitation est nominative : le numéro doit être celui invité
+    if (invitation.phone && invitation.phone !== phone) {
+      return new Response(JSON.stringify({ error: "Ce lien d'invitation est réservé à un autre numéro" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // 1c. Un rôle au-delà de taloube/dieuwrigne doit avoir été attribué par un administrateur
+    if (!["taloube", "dieuwrigne"].includes(invitation.role)) {
+      const { data: creatorRoles } = await admin
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", invitation.created_by);
+      const creatorIsAdmin = (creatorRoles ?? []).some((r) => r.role === "admin" || r.role === "super_admin");
+      if (!creatorIsAdmin) {
+        console.error("process-invitation: rôle non autorisé", { invitation: invitation.id, role: invitation.role });
+        return new Response(JSON.stringify({ error: "Invitation invalide" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
+    // 1d. Consommation atomique : une invitation ne sert qu'une fois, même en cas de requêtes simultanées
+    const { data: claimed } = await admin
+      .from("invitations")
+      .update({ used: true })
+      .eq("id", invitation.id)
+      .eq("used", false)
+      .select("id");
+    if (!claimed || claimed.length === 0) {
+      return new Response(JSON.stringify({ error: "Invitation invalide ou déjà utilisée" }), {
+        status: 409,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const releaseInvitation = () =>
+      admin.from("invitations").update({ used: false }).eq("id", invitation.id).is("used_by", null);
+
     // 2. Create auth user
     const digits = phone.replace(/\D/g, "");
     const email = `${digits}@cofeel.local`;
@@ -103,6 +143,7 @@ Deno.serve(async (req) => {
     });
 
     if (authError) {
+      await releaseInvitation();
       return new Response(JSON.stringify({ error: authError.message }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -129,10 +170,10 @@ Deno.serve(async (req) => {
         .eq("user_id", userId);
     }
 
-    // 5. Mark invitation as used
+    // 5. Rattache l'invitation (déjà marquée utilisée en 1d) au nouveau compte
     await admin
       .from("invitations")
-      .update({ used: true, used_by: userId })
+      .update({ used_by: userId })
       .eq("id", invitation.id);
 
     return new Response(JSON.stringify({ success: true, email }), {

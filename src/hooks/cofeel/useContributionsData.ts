@@ -53,7 +53,20 @@ export function useCreateContribution() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (contrib: NewContribution) => {
-      const { data, error } = await supabase.from("contributions").insert(contrib).select().single();
+      // RPC serveur : statut et validations imposés, événement actif et montant vérifiés
+      const { data, error } = await supabase.rpc("create_contribution", {
+        _event_id: contrib.event_id,
+        _amount: contrib.amount,
+        _method: contrib.method,
+        _date: contrib.date,
+        _time: contrib.time,
+        _objective_id: contrib.objective_id,
+        _personal_obj_id: contrib.personal_obj_id,
+        _notes: contrib.notes,
+        _screenshot_name: contrib.screenshot_name,
+        _currency: contrib.currency,
+        _eur_amount: contrib.eur_amount,
+      });
       if (error) throw error;
       return data;
     },

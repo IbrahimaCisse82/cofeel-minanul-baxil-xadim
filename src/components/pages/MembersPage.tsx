@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { Av, RoleBadge, Toggle } from "@/components/ui-cofeel";
 import { useUpdateProfile, useUpdateUserRole } from "@/hooks/useCofeelData";
 import { useAuth } from "@/hooks/useAuth";
-import { useAuditLog } from "@/hooks/useAuditLog";
 import {
   ROLE_LABELS, ROLE_COLORS,
   type ProfileWithRole, type Group, type AppRole,
@@ -26,7 +25,6 @@ export default function MembersPage({ user, profiles, groups, onBack }: Props) {
   const [editRole, setEditRole] = useState<AppRole>("taloube");
   const updateProfile = useUpdateProfile();
   const updateRole = useUpdateUserRole();
-  const auditLog = useAuditLog();
 
   const filtered = profiles.filter((p) => {
     const matchSearch = !search || p.name.toLowerCase().includes(search.toLowerCase()) || (p.phone || "").includes(search);
@@ -36,16 +34,18 @@ export default function MembersPage({ user, profiles, groups, onBack }: Props) {
 
   const handleToggleActive = useCallback((p: ProfileWithRole) => {
     if (isDemo) { toast.error(t("members.demoDisabled")); return; }
-    updateProfile.mutate({ id: p.id, active: !p.active });
-    auditLog({ action: p.active ? "member.deactivate" : "member.activate", entity_type: "profile", entity_id: p.id, metadata: { name: p.name } });
-  }, [updateProfile, isDemo, auditLog, t]);
+    updateProfile.mutate({ id: p.id, active: !p.active }, {
+      onError: (e) => toast.error((e as Error)?.message || t("common.error", "Une erreur est survenue")),
+    });
+  }, [updateProfile, isDemo, t]);
 
   const handleRoleChange = useCallback((p: ProfileWithRole) => {
     if (isDemo) { toast.error(t("members.demoDisabled")); return; }
-    updateRole.mutate({ userId: p.user_id, role: editRole });
-    auditLog({ action: "member.role_change", entity_type: "user_role", entity_id: p.id, metadata: { name: p.name, from: p.role, to: editRole } });
+    updateRole.mutate({ userId: p.user_id, role: editRole }, {
+      onError: (e) => toast.error((e as Error)?.message || t("common.error", "Une erreur est survenue")),
+    });
     setEditingId(null);
-  }, [updateRole, editRole, isDemo, auditLog, t]);
+  }, [updateRole, editRole, isDemo, t]);
 
   return (
     <div className="screen">

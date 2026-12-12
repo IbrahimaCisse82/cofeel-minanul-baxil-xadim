@@ -51,6 +51,7 @@ export interface NewContribution {
   event_id: string;
   objective_id?: string;
   personal_obj_id?: string;
+  /** Informatif : le serveur utilise toujours l'utilisateur connecté */
   user_id: string;
   /** Toujours en FCFA (montant converti si saisi en EUR) */
   amount: number;

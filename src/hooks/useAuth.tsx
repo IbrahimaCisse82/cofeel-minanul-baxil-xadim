@@ -93,16 +93,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => subscription.unsubscribe();
   }, [fetchProfile]);
 
-  const phoneToEmail = (phone: string): string => {
-    const digits = phone.replace(/\D/g, "");
-    return `${digits}@cofeel.local`;
-  };
-
   const sendOtp = async (phone: string, password: string) => {
-    const email = phoneToEmail(phone);
-    // First verify credentials by calling send-otp edge function
+    // Le serveur dérive l'identifiant du numéro : le code part vers le numéro du compte
     const { data, error } = await supabase.functions.invoke("send-otp", {
-      body: { phone, email, password },
+      body: { phone, password },
     });
 
     if (error) return { error: new Error(error.message || "Erreur d'envoi du code") };
@@ -111,9 +105,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const verifyOtp = async (phone: string, code: string, password: string) => {
-    const email = phoneToEmail(phone);
     const { data, error } = await supabase.functions.invoke("verify-otp", {
-      body: { phone, code, email, password },
+      body: { phone, code, password },
     });
 
     if (error) return { error: new Error(error.message || "Erreur de vérification") };

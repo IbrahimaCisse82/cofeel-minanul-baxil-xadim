@@ -13,11 +13,16 @@ export function useNotifications(userId?: string, from = 0, to = 99) {
       if (isDemo) return DEMO_NOTIFICATIONS;
       const { data, error } = await supabase
         .from("notifications")
-        .select("*")
+        // notification_reads : lectures de l'utilisateur courant uniquement (RLS)
+        .select("*, notification_reads(user_id)")
         .order("created_at", { ascending: false })
         .range(from, to);
       if (error) throw error;
-      return data as Notification[];
+      // Annonce générale : « lue » si l'utilisateur l'a marquée ; notification personnelle : indicateur de la ligne
+      return (data ?? []).map(({ notification_reads, ...n }) => ({
+        ...n,
+        read: n.target_user_id ? n.read : (notification_reads?.length ?? 0) > 0,
+      })) as Notification[];
     },
   });
 }
@@ -37,7 +42,7 @@ export function useMarkNotificationsRead() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (ids: string[]) => {
-      const { error } = await supabase.from("notifications").update({ read: true }).in("id", ids);
+      const { error } = await supabase.rpc("mark_notifications_read", { _ids: ids });
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["notifications"] }),

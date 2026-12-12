@@ -243,7 +243,8 @@
     "settingsTile": "Paramètres",
     "settingsHint": "Langue, taux, notifications, permissions",
     "signOut": "🚪 Se Déconnecter",
-    "inviteError": "Impossible de créer l'invitation"
+    "inviteError": "Impossible de créer l'invitation",
+    "smsError": "Échec de l'envoi du SMS"
   },
   "reports": {
     "title": "📊 Rapports & Statistiques",
@@ -304,7 +305,8 @@
     "active": "✅ Actif",
     "inactive": "❌ Inactif",
     "memberSince": "Membre depuis",
-    "demoDisabled": "🎮 Mode Démo : modification non disponible."
+    "demoDisabled": "🎮 Mode Démo : modification non disponible.",
+    "phoneLocked": "Le numéro sert d'identifiant de connexion : seul un administrateur peut le modifier."
   },
   "groups": {
     "title": "🏘️ Gestion des Groupes",

@@ -33,9 +33,9 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { phone, code, email, password } = body as Record<string, string>;
+    const { phone, code, password } = body as Record<string, string>;
 
-    if (!phone || !code || !email || !password) {
+    if (!phone || !code || !password) {
       return new Response(JSON.stringify({ error: "Champs manquants" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -48,6 +48,9 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    // Identifiant dérivé du numéro côté serveur (même règle que send-otp et process-invitation)
+    const email = `${phone.replace(/\D/g, "")}@cofeel.local`;
 
     if (!validateCode(code)) {
       return new Response(JSON.stringify({ error: "Le code doit contenir 6 chiffres" }), {

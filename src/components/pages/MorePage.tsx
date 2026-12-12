@@ -139,16 +139,22 @@ export default function MorePage({
     return `${window.location.origin}/invite?token=${token}`;
   }, []);
 
-  const sendSms = useCallback(async (phone: string, link: string, name?: string) => {
+  // Le serveur retrouve le numéro, le nom et le lien à partir du jeton d'invitation :
+  // il n'envoie jamais un texte ou un lien fourni par le client.
+  const sendSms = useCallback(async (phone: string, token: string) => {
     setSendingSms(phone);
     try {
-      const res = await supabase.functions.invoke("send-invitation-sms", { body: { phone, inviteLink: link, name } });
+      const res = await supabase.functions.invoke("send-invitation-sms", { body: { token } });
       if (res.error) throw res.error;
+      if (res.data?.error) throw new Error(res.data.error);
       setSmsSent(phone);
       setTimeout(() => setSmsSent(""), 3000);
-    } catch (e) { console.error("SMS send error:", e); }
+    } catch (e) {
+      console.error("SMS send error:", e);
+      toast.error((e instanceof Error && e.message) || t("more.smsError"));
+    }
     setSendingSms("");
-  }, []);
+  }, [t]);
 
   const openWhatsApp = useCallback((phone: string, link: string, name?: string) => {
     const greeting = name ? `Salam ${name} !` : "Salam !";
@@ -167,16 +173,16 @@ export default function MorePage({
     setCreating(true);
     try {
       const result = await onCreateInvitation({
-        role: invRole, group_id: invGroupId || undefined,
+        role: invRole, group_id: invGroupId || (admin ? undefined : leaderGroups[0]?.id),
         created_by: user.user_id, name: invName || undefined, phone: fullPhone,
       });
-      if (result?.token) await sendSms(fullPhone, getInviteLink(result.token), invName);
+      if (result?.token) await sendSms(fullPhone, result.token);
     } catch (e) {
       console.error("Invitation error:", e);
       toast.error((e instanceof Error && e.message) || t("more.inviteError"));
     }
     resetForm();
-  }, [getFullPhone, onCreateInvitation, invRole, invGroupId, user.user_id, invName, getInviteLink, sendSms, resetForm, t]);
+  }, [getFullPhone, onCreateInvitation, invRole, invGroupId, admin, leaderGroups, user.user_id, invName, sendSms, resetForm, t]);
 
   const handleCreateAndWhatsApp = useCallback(async () => {
     const fullPhone = getFullPhone();
@@ -184,7 +190,7 @@ export default function MorePage({
     setCreating(true);
     try {
       const result = await onCreateInvitation({
-        role: invRole, group_id: invGroupId || undefined,
+        role: invRole, group_id: invGroupId || (admin ? undefined : leaderGroups[0]?.id),
         created_by: user.user_id, name: invName || undefined, phone: fullPhone,
       });
       if (result?.token) openWhatsApp(fullPhone, getInviteLink(result.token), invName);
@@ -193,7 +199,7 @@ export default function MorePage({
       toast.error((e instanceof Error && e.message) || t("more.inviteError"));
     }
     resetForm();
-  }, [getFullPhone, onCreateInvitation, invRole, invGroupId, user.user_id, invName, getInviteLink, openWhatsApp, resetForm, t]);
+  }, [getFullPhone, onCreateInvitation, invRole, invGroupId, admin, leaderGroups, user.user_id, invName, getInviteLink, openWhatsApp, resetForm, t]);
 
   const copyLink = useCallback((token: string) => {
     navigator.clipboard.writeText(getInviteLink(token));
@@ -317,7 +323,7 @@ export default function MorePage({
                 <div className="fg">
                   <label className="fl">{t("more.group")}</label>
                   <select className="fi" value={invGroupId} onChange={(e) => setInvGroupId(e.target.value)}>
-                    <option value="">{t("more.none")}</option>
+                    {admin && <option value="">{t("more.none")}</option>}
                     {(admin ? groups : leaderGroups).map((g) => (
                       <option key={g.id} value={g.id}>{g.name}</option>
                     ))}
@@ -363,7 +369,7 @@ export default function MorePage({
                         <button
                           className="btn bo xs" style={{ fontSize: 10 }}
                           disabled={sendingSmS === inv.token}
-                          onClick={() => inv.phone && sendSms(inv.phone, getInviteLink(inv.token), inv.name)}
+                          onClick={() => inv.phone && sendSms(inv.phone, inv.token)}
                         >
                           {sendingSmS === inv.token ? "⏳" : smsSent === inv.phone ? t("more.sent") : t("more.sms")}
                         </button>

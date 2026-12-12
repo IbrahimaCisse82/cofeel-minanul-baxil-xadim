@@ -126,6 +126,6 @@ export const DEMO_NOTIFICATIONS: Notification[] = [
 
 // ── INVITATIONS ──
 export const DEMO_INVITATIONS: Invitation[] = [
-  { id: "inv1", token: "demo-token-1", name: "Abdoulaye Sy", phone: "+221778001122", role: "taloube", group_id: "g1", daara_id: null, used: false, used_by: null, created_by: "demo-user-id", expires_at: daysAgo(-5), created_at: daysAgo(1) },
-  { id: "inv2", token: "demo-token-2", name: "Mariama Gueye", phone: "+221779112233", role: "dieuwrigne", group_id: "g2", daara_id: null, used: true, used_by: "u7", created_by: "demo-user-id", expires_at: daysAgo(-2), created_at: daysAgo(30) },
+  { id: "inv1", token: "demo-token-1", name: "Abdoulaye Sy", phone: "+221778001122", role: "taloube", group_id: "g1", daara_id: null, used: false, used_by: null, created_by: "demo-user-id", expires_at: daysAgo(-5), created_at: daysAgo(1), sms_count: 0, last_sms_at: null },
+  { id: "inv2", token: "demo-token-2", name: "Mariama Gueye", phone: "+221779112233", role: "dieuwrigne", group_id: "g2", daara_id: null, used: true, used_by: "u7", created_by: "demo-user-id", expires_at: daysAgo(-2), created_at: daysAgo(30), sms_count: 0, last_sms_at: null },
 ];

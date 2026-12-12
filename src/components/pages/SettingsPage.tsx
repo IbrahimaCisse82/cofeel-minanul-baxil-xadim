@@ -2,7 +2,6 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/hooks/useAuth";
-import { useAuditLog } from "@/hooks/useAuditLog";
 import { useExchangeRate, useUpdateExchangeRate, DEFAULT_EUR_FCFA_RATE } from "@/hooks/cofeel/useExchangeRateData";
 import { hasPermission } from "@/types/permissions";
 import { PERMISSIONS_MATRIX, PERMISSION_LABELS } from "@/types/permissions";
@@ -23,7 +22,6 @@ export default function SettingsPage({ user, onBack }: Props) {
   const [showPermissions, setShowPermissions] = useState(false);
   const push = usePushNotifications();
 
-  const auditLog = useAuditLog();
   const { data: rateData } = useExchangeRate();
   const currentRate = rateData?.rate ?? DEFAULT_EUR_FCFA_RATE;
   const [rate, setRate] = useState("");
@@ -38,10 +36,9 @@ export default function SettingsPage({ user, onBack }: Props) {
     if (isDemo) { toast.error(t("settings.demoDisabled")); return; }
     const n = parseFloat(rate);
     if (!n || n <= 0 || !Number.isFinite(n)) { toast.error(t("settings.rateInvalid")); return; }
-    const previous = currentRate;
     updateRate.mutate({ rate: n, userId: user.user_id }, {
       onSuccess: (newRate) => {
-        auditLog({ action: "settings.exchange_rate", entity_type: "exchange_rate_settings", metadata: { previous, rate: newRate } });
+        // Journal d'audit : trigger trg_audit_exchange_rate côté serveur
         toast.success(t("settings.rateSavedToast", { rate: newRate }));
         setRate("");
         setSaved(true);

@@ -243,7 +243,8 @@
     "settingsTile": "Settings",
     "settingsHint": "Language, rate, notifications, permissions",
     "signOut": "🚪 Sign Out",
-    "inviteError": "Could not create the invitation"
+    "inviteError": "Could not create the invitation",
+    "smsError": "Could not send the SMS"
   },
   "reports": {
     "title": "📊 Reports & Statistics",
@@ -304,7 +305,8 @@
     "active": "✅ Active",
     "inactive": "❌ Inactive",
     "memberSince": "Member since",
-    "demoDisabled": "🎮 Demo mode: editing unavailable."
+    "demoDisabled": "🎮 Demo mode: editing unavailable.",
+    "phoneLocked": "Your number is your login: only an administrator can change it."
   },
   "groups": {
     "title": "🏘️ Group Management",

@@ -12,7 +12,6 @@ export default function ProfilePage({ user, onBack }: { user: ProfileWithRole; o
   const { isDemo } = useAuth();
   const updateProfile = useUpdateProfile();
   const [name, setName] = useState(user.name);
-  const [phone, setPhone] = useState(user.phone || "");
   const [avatar, setAvatar] = useState(user.avatar || "");
   const [saved, setSaved] = useState(false);
 
@@ -21,7 +20,7 @@ export default function ProfilePage({ user, onBack }: { user: ProfileWithRole; o
       toast.error(t("profile.demoDisabled"));
       return;
     }
-    updateProfile.mutate({ id: user.id, name, phone, avatar });
+    updateProfile.mutate({ id: user.id, name, avatar });
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -62,7 +61,8 @@ export default function ProfilePage({ user, onBack }: { user: ProfileWithRole; o
 
           <div className="fg">
             <label className="fl">{t("profile.phone")}</label>
-            <input className="fi" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+            <input className="fi" type="tel" value={user.phone || ""} readOnly disabled aria-readonly="true" />
+            <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 4 }}>{t("profile.phoneLocked")}</div>
           </div>
 
           <div className="fg">

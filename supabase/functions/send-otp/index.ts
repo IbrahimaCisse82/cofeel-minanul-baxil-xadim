@@ -14,8 +14,10 @@ function validatePhone(phone: string): boolean {
   return /^\+\d{10,15}$/.test(phone);
 }
 
-function validateEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+/** L'identifiant de connexion est dérivé du numéro côté serveur : le code OTP part
+ *  donc forcément vers le numéro du compte (jamais vers un numéro choisi par le client). */
+function phoneToEmail(phone: string): string {
+  return `${phone.replace(/\D/g, "")}@cofeel.local`;
 }
 
 Deno.serve(async (req) => {
@@ -34,10 +36,10 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { phone, email, password } = body as Record<string, string>;
+    const { phone, password } = body as Record<string, string>;
 
-    if (!phone || !email || !password) {
-      return new Response(JSON.stringify({ error: "phone, email and password required" }), {
+    if (!phone || !password) {
+      return new Response(JSON.stringify({ error: "phone and password required" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -50,12 +52,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    if (!validateEmail(email)) {
-      return new Response(JSON.stringify({ error: "Format d'email invalide" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    const email = phoneToEmail(phone);
 
     if (password.length < 6 || password.length > 128) {
       return new Response(JSON.stringify({ error: "Mot de passe invalide" }), {
@@ -83,15 +80,6 @@ Deno.serve(async (req) => {
       });
     }
 
-    const authUser = { id: profileRow.user_id };
-
-    if (!profileRow.active) {
-      return new Response(JSON.stringify({ error: "Compte désactivé" }), {
-        status: 403,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
     // Verify password using admin API - verifyUser doesn't exist, so we use
     // a scoped client that won't leak sessions server-side
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -106,6 +94,14 @@ Deno.serve(async (req) => {
       });
     }
     // No need to sign out - persistSession: false means no session is stored
+
+    // Vérifié seulement après le mot de passe : ne révèle pas quels comptes existent
+    if (!profileRow.active) {
+      return new Response(JSON.stringify({ error: "Compte désactivé" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // Rate limiting (history kept: old codes are marked used, never deleted,
     // so the hourly cap and blocks cannot be bypassed by re-requesting a code)

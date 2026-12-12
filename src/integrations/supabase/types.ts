@@ -413,6 +413,8 @@ export type Database = {
           token: string
           used: boolean
           used_by: string | null
+          sms_count: number
+          last_sms_at: string | null
         }
         Insert: {
           created_at?: string
@@ -427,6 +429,8 @@ export type Database = {
           token?: string
           used?: boolean
           used_by?: string | null
+          sms_count?: number
+          last_sms_at?: string | null
         }
         Update: {
           created_at?: string
@@ -441,6 +445,8 @@ export type Database = {
           token?: string
           used?: boolean
           used_by?: string | null
+          sms_count?: number
+          last_sms_at?: string | null
         }
         Relationships: [
           {
@@ -469,6 +475,32 @@ export type Database = {
             columns: ["group_id"]
             isOneToOne: false
             referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_reads: {
+        Row: {
+          notification_id: string
+          read_at: string
+          user_id: string
+        }
+        Insert: {
+          notification_id: string
+          read_at?: string
+          user_id: string
+        }
+        Update: {
+          notification_id?: string
+          read_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_reads_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: false
+            referencedRelation: "notifications"
             referencedColumns: ["id"]
           },
         ]
@@ -695,6 +727,26 @@ export type Database = {
         Args: { _event_id: string; _user_id: string }
         Returns: boolean
       }
+      create_contribution: {
+        Args: {
+          _amount: number
+          _currency?: string
+          _date?: string
+          _eur_amount?: number
+          _event_id: string
+          _method: Database["public"]["Enums"]["payment_method"]
+          _notes?: string
+          _objective_id?: string
+          _personal_obj_id?: string
+          _screenshot_name?: string
+          _time?: string
+        }
+        Returns: Database["public"]["Tables"]["contributions"]["Row"]
+      }
+      fmt_contribution_amount: {
+        Args: { _amount: number; _currency: string; _eur: number }
+        Returns: string
+      }
       force_close_event: { Args: { _event_id: string }; Returns: number }
       get_invitation_by_token: {
         Args: { _token: string }
@@ -716,7 +768,12 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
+      is_group_leader: {
+        Args: { _group_id: string; _user_id: string }
+        Returns: boolean
+      }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      mark_notifications_read: { Args: { _ids: string[] }; Returns: undefined }
       my_profile_id: { Args: { _user_id: string }; Returns: string }
       resubmit_contribution: {
         Args: { _amount?: number; _contribution_id: string; _notes?: string }
@@ -748,6 +805,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      shares_group: {
+        Args: { _daara_id: string; _group_id: string; _viewer: string }
+        Returns: boolean
       }
       validate_contribution: {
         Args: { _action: string; _contribution_id: string; _reason?: string }
