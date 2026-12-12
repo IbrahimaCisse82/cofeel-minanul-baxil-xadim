@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { hasPermission, canSuperviseEnhanced, PERMISSIONS_MATRIX } from "@/types/permissions";
+import type { EventRow } from "@/types/cofeel";
 
 describe("permissions", () => {
   describe("hasPermission", () => {
@@ -30,17 +31,17 @@ describe("permissions", () => {
 
   describe("canSuperviseEnhanced", () => {
     it("returns true for event supervisor", () => {
-      const event = { supervisor_id: "p1", collector_id: "p2" } as any;
+      const event = { supervisor_id: "p1", collector_id: "p2" } as EventRow;
       expect(canSuperviseEnhanced("p1", "dieuwrigne", event)).toBe(true);
     });
 
     it("returns true for dieuwrigne_universelle regardless", () => {
-      const event = { supervisor_id: "p2", collector_id: "p3" } as any;
+      const event = { supervisor_id: "p2", collector_id: "p3" } as EventRow;
       expect(canSuperviseEnhanced("p1", "dieuwrigne_universelle", event)).toBe(true);
     });
 
     it("returns false for taloube", () => {
-      const event = { supervisor_id: "p2", collector_id: "p3" } as any;
+      const event = { supervisor_id: "p2", collector_id: "p3" } as EventRow;
       expect(canSuperviseEnhanced("p1", "taloube", event)).toBe(false);
     });
   });

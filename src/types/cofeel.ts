@@ -1,4 +1,4 @@
-import type { Tables, Enums } from "@/integrations/supabase/types";
+import type { Database, Tables, Enums } from "@/integrations/supabase/types";
 
 // ══════════════════════════════════════════════════════════════════
 // APP TYPES
@@ -19,6 +19,19 @@ export type PersonalObjective = Tables<"personal_objectives">;
 export type Contribution = Tables<"contributions">;
 export type DailyValidation = Tables<"daily_validations">;
 export type Notification = Tables<"notifications">;
+export type Invitation = Tables<"invitations">;
+export type AuditLogRow = Tables<"audit_logs">;
+/** Données publiques renvoyées par la RPC get_invitation_by_token */
+export type InvitationPreview = Database["public"]["Functions"]["get_invitation_by_token"]["Returns"][number];
+
+export interface NewInvitation {
+  role?: AppRole;
+  group_id?: string;
+  daara_id?: string;
+  created_by: string;
+  name?: string;
+  phone?: string;
+}
 
 // Extended types with joined data
 export interface ProfileWithRole extends Profile {
@@ -29,6 +42,65 @@ export interface EventWithObjectives extends EventRow {
   event_objectives: EventObjective[];
   daily_validations: DailyValidation[];
 }
+
+// ══════════════════════════════════════════════════════════════════
+// INPUT TYPES (formulaires → mutations)
+// ══════════════════════════════════════════════════════════════════
+
+export interface NewContribution {
+  event_id: string;
+  objective_id?: string;
+  personal_obj_id?: string;
+  user_id: string;
+  /** Toujours en FCFA (montant converti si saisi en EUR) */
+  amount: number;
+  method: PaymentMethod;
+  date: string;
+  time: string;
+  screenshot_name?: string;
+  notes?: string;
+  currency?: "FCFA" | "EUR";
+  /** Montant saisi en euros, uniquement si currency = "EUR" */
+  eur_amount?: number;
+}
+
+export interface NewEvent {
+  title: string;
+  description?: string;
+  start_date: string;
+  end_date: string;
+  manager_id?: string;
+  collector_id?: string;
+  supervisor_id?: string;
+  created_by?: string;
+}
+
+export interface NewPersonalObjective {
+  user_id: string;
+  event_id: string;
+  title: string;
+  target_amount: number;
+  note?: string;
+}
+
+export interface ObjectiveDraft {
+  id?: string;
+  title: string;
+  target_amount: number;
+  collected?: number;
+}
+
+export interface ResubmitUpdates {
+  amount?: number;
+  notes?: string | null;
+}
+
+/** Feuille (bottom sheet) ouverte dans l'application */
+export type SheetState =
+  | { type: "contribute"; event: EventWithObjectives }
+  | { type: "objectives"; event: EventWithObjectives }
+  | { type: "personal_obj" }
+  | null;
 
 // ══════════════════════════════════════════════════════════════════
 // ROLE DISPLAY MAP

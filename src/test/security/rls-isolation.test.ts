@@ -1,6 +1,9 @@
 /**
  * Test d'isolation RLS — appels directs à l'API REST avec la clé publique
  * (utilisateur non authentifié). Aucune table ne doit répondre de données.
+ *
+ * Test d'intégration : il interroge le vrai projet Supabase, donc il est
+ * ignoré par `npm test`. Lancez-le avec `npm run test:rls`.
  */
 import { describe, it, expect } from "vitest";
 
@@ -35,7 +38,7 @@ async function anonSelect(table: string) {
   return { status: res.status, text };
 }
 
-describe("Isolation RLS — accès anonyme direct à l'API", () => {
+describe.skipIf(process.env.RUN_RLS_TESTS !== "1")("Isolation RLS — accès anonyme direct à l'API", () => {
   for (const table of TABLES) {
     it(`refuse toute lecture anonyme sur ${table}`, async () => {
       const { status, text } = await anonSelect(table);

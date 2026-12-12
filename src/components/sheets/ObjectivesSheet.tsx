@@ -14,7 +14,7 @@ export function ObjectivesSheet({ event: ev, onClose, onSave }: Props) {
   const [objs, setObjs] = useState(ev.event_objectives?.map((o) => ({ ...o })) || []);
   const add = () =>
     setObjs([...objs, { id: crypto.randomUUID(), title: "", target_amount: 0, collected: 0, event_id: ev.id, created_at: "", updated_at: "" }]);
-  const upd = (id: string, k: string, v: any) => setObjs(objs.map((o) => (o.id === id ? { ...o, [k]: v } : o)));
+  const upd = (id: string, k: "title" | "target_amount", v: string | number) => setObjs(objs.map((o) => (o.id === id ? { ...o, [k]: v } : o)));
   const del = (id: string) => setObjs(objs.filter((o) => o.id !== id));
 
   return (

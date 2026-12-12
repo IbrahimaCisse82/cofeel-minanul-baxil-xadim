@@ -1,6 +1,7 @@
 import type {
   ProfileWithRole, EventWithObjectives, Contribution,
   PersonalObjective, Group, Notification, AppRole, PaymentMethod,
+  ContributionStatus, Invitation,
 } from "@/types/cofeel";
 
 const now = new Date().toISOString();
@@ -37,10 +38,10 @@ export const DEMO_ACCOUNTS: { userId: string; profileId: string; role: AppRole; 
 
 // ── GROUPS ──
 export const DEMO_GROUPS: Group[] = [
-  { id: "g1", name: "Groupe Touba", type: "groupe" as any, leader_id: "p1", description: "Groupe principal de Touba", created_at: daysAgo(90), updated_at: now },
-  { id: "g2", name: "Groupe Dakar", type: "groupe" as any, leader_id: "p4", description: "Groupe de la capitale", created_at: daysAgo(60), updated_at: now },
-  { id: "g3", name: "Daara Serigne Touba", type: "daara" as any, leader_id: "p2", description: "Daara affilié au Groupe Touba", created_at: daysAgo(50), updated_at: now },
-  { id: "g4", name: "Daara Mbacké", type: "daara" as any, leader_id: "p7", description: "Daara affilié au Groupe Dakar", created_at: daysAgo(35), updated_at: now },
+  { id: "g1", name: "Groupe Touba", type: "groupe", leader_id: "p1", description: "Groupe principal de Touba", created_at: daysAgo(90), updated_at: now },
+  { id: "g2", name: "Groupe Dakar", type: "groupe", leader_id: "p4", description: "Groupe de la capitale", created_at: daysAgo(60), updated_at: now },
+  { id: "g3", name: "Daara Serigne Touba", type: "daara", leader_id: "p2", description: "Daara affilié au Groupe Touba", created_at: daysAgo(50), updated_at: now },
+  { id: "g4", name: "Daara Mbacké", type: "daara", leader_id: "p7", description: "Daara affilié au Groupe Dakar", created_at: daysAgo(35), updated_at: now },
 ];
 
 // ── EVENTS ──
@@ -75,14 +76,14 @@ export const DEMO_EVENTS: EventWithObjectives[] = [
 ];
 
 // ── CONTRIBUTIONS ──
-const mkContrib = (id: string, eventId: string, userId: string, amount: number, method: PaymentMethod, daysBack: number, status: string, collOk: boolean, supOk: boolean, objId?: string, notes?: string, rejectionReason?: string, rejectionCount = 0): Contribution => ({
+const mkContrib = (id: string, eventId: string, userId: string, amount: number, method: PaymentMethod, daysBack: number, status: ContributionStatus, collOk: boolean, supOk: boolean, objId?: string, notes?: string, rejectionReason?: string, rejectionCount = 0): Contribution => ({
   id, event_id: eventId, user_id: userId, amount, method,
-  date: dateAgo(daysBack), time: "14:30", status: status as any,
+  date: dateAgo(daysBack), time: "14:30", status,
   collector_ok: collOk, supervisor_ok: supOk,
   objective_id: objId || null, personal_obj_id: null,
   screenshot_name: null, notes: notes || null,
   created_at: daysAgo(daysBack), updated_at: daysAgo(daysBack),
-  currency: "FCFA", eur_amount: null as any,
+  currency: "FCFA", eur_amount: null,
   rejection_reason: rejectionReason || null, rejection_count: rejectionCount,
 });
 
@@ -124,7 +125,7 @@ export const DEMO_NOTIFICATIONS: Notification[] = [
 ];
 
 // ── INVITATIONS ──
-export const DEMO_INVITATIONS = [
+export const DEMO_INVITATIONS: Invitation[] = [
   { id: "inv1", token: "demo-token-1", name: "Abdoulaye Sy", phone: "+221778001122", role: "taloube", group_id: "g1", daara_id: null, used: false, used_by: null, created_by: "demo-user-id", expires_at: daysAgo(-5), created_at: daysAgo(1) },
   { id: "inv2", token: "demo-token-2", name: "Mariama Gueye", phone: "+221779112233", role: "dieuwrigne", group_id: "g2", daara_id: null, used: true, used_by: "u7", created_by: "demo-user-id", expires_at: daysAgo(-2), created_at: daysAgo(30) },
 ];

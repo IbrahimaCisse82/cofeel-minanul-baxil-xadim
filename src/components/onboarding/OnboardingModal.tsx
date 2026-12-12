@@ -15,11 +15,11 @@ export function hasSeenOnboarding(userId: string): boolean {
 }
 
 export function markOnboardingSeen(userId: string) {
-  try { localStorage.setItem(ONBOARDING_KEY(userId), "1"); } catch {}
+  try { localStorage.setItem(ONBOARDING_KEY(userId), "1"); } catch { /* stockage indisponible (navigation privée) */ }
 }
 
 export function resetOnboarding(userId: string) {
-  try { localStorage.removeItem(ONBOARDING_KEY(userId)); } catch {}
+  try { localStorage.removeItem(ONBOARDING_KEY(userId)); } catch { /* stockage indisponible (navigation privée) */ }
 }
 
 interface Slide {

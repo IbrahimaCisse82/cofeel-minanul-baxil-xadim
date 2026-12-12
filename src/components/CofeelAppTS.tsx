@@ -14,7 +14,7 @@ import {
 import {
   fmt, isAdmin,
   ROLE_LABELS, ROLE_COLORS, METHOD_LABELS,
-  type PaymentMethod,
+  type NewContribution, type ObjectiveDraft, type SheetState,
 } from "@/types/cofeel";
 import { hasPermission, canSuperviseEnhanced } from "@/types/permissions";
 import { Av } from "@/components/ui-cofeel";
@@ -84,7 +84,7 @@ export default function CofeelApp() {
     navigate(PAGE_TO_ROUTE[p] || "/");
   }, [navigate]);
 
-  const [sheet, setSheet] = useState<any>(null);
+  const [sheet, setSheet] = useState<SheetState>(null);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const auditLog = useAuditLog();
@@ -148,7 +148,7 @@ export default function CofeelApp() {
     toast.error((err as Error)?.message || t("common.error", "Une erreur est survenue"));
   }, [t]);
 
-  const handleContribute = useCallback((data: any) => {
+  const handleContribute = useCallback((data: NewContribution) => {
     if (isDemo) { toast.error(t("demo.unavailable")); setSheet(null); return; }
     createContribution.mutate(data, {
       onSuccess: () => auditLog({ action: "contribution.create", entity_type: "contribution", metadata: { event_id: data.event_id, amount: data.amount, method: data.method } }),
@@ -206,8 +206,8 @@ export default function CofeelApp() {
     });
   }, [forceCloseEvent, isDemo, auditLog, t]);
 
-  const handleSaveObjectives = useCallback((objs: any[]) => {
-    if (sheet?.event) saveObjectives.mutate({ eventId: sheet.event.id, objectives: objs });
+  const handleSaveObjectives = useCallback((objs: ObjectiveDraft[]) => {
+    if (sheet?.type === "objectives") saveObjectives.mutate({ eventId: sheet.event.id, objectives: objs });
     setSheet(null);
   }, [saveObjectives, sheet]);
 

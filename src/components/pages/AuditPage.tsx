@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { RoleBadge } from "@/components/ui-cofeel";
-import { relTime, type ProfileWithRole } from "@/types/cofeel";
+import { relTime, type ProfileWithRole, type AuditLogRow } from "@/types/cofeel";
 import { usePagination } from "@/hooks/usePagination";
 import { useTranslation } from "react-i18next";
 
@@ -47,7 +47,7 @@ export default function AuditPage({ profiles, onBack }: Props) {
 
       const { data, count, error } = await q;
       if (error) throw error;
-      return { logs: (data ?? []) as any[], count: count ?? 0 };
+      return { logs: (data ?? []) as AuditLogRow[], count: count ?? 0 };
     },
   });
 
@@ -101,7 +101,7 @@ export default function AuditPage({ profiles, onBack }: Props) {
         {logs.length === 0 && !isDemo ? (
           <div className="card cp2"><div className="empty"><div className="empty-ic">📋</div><div className="empty-t">{t("audit.empty")}</div></div></div>
         ) : (
-          logs.map((log: any) => {
+          logs.map((log: AuditLogRow) => {
             const actor = profiles.find((p) => p.user_id === log.user_id);
             return (
               <div key={log.id} className="card cp2" style={{ marginBottom: 6, padding: "10px 12px" }}>

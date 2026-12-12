@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { DEMO_CONTRIBUTIONS } from "@/data/demoData";
-import type { Contribution, PaymentMethod, ContributionStatus } from "@/types/cofeel";
+import type { Contribution, ContributionStatus, NewContribution } from "@/types/cofeel";
 
 const CHUNK = 1000;
 
@@ -52,11 +52,7 @@ export function useContributionsPaginated(page = 0, pageSize = 50) {
 export function useCreateContribution() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (contrib: {
-      event_id: string; objective_id?: string; personal_obj_id?: string;
-      user_id: string; amount: number; method: PaymentMethod;
-      date: string; time: string; screenshot_name?: string; notes?: string;
-    }) => {
+    mutationFn: async (contrib: NewContribution) => {
       const { data, error } = await supabase.from("contributions").insert(contrib).select().single();
       if (error) throw error;
       return data;
@@ -72,7 +68,7 @@ export function useUpdateContribution() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, ...updates }: { id: string; collector_ok?: boolean; supervisor_ok?: boolean; status?: ContributionStatus; rejection_reason?: string | null; rejection_count?: number }) => {
-      const { error } = await supabase.from("contributions").update(updates as any).eq("id", id);
+      const { error } = await supabase.from("contributions").update(updates).eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -94,10 +90,11 @@ export function useValidateContribution() {
       action: "validate_collector" | "validate_supervisor" | "reject";
       reason?: string;
     }) => {
-      const { data, error } = await (supabase.rpc as any)("validate_contribution", {
+      const { data, error } = await supabase.rpc("validate_contribution", {
         _contribution_id: args.id,
         _action: args.action,
-        _reason: args.reason ?? null,
+        // paramètre optionnel : DEFAULT NULL côté SQL
+        _reason: args.reason ?? undefined,
       });
       if (error) throw error;
       return data;
@@ -114,10 +111,11 @@ export function useResubmitContribution() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (args: { id: string; amount?: number; notes?: string | null }) => {
-      const { error } = await (supabase.rpc as any)("resubmit_contribution", {
+      const { error } = await supabase.rpc("resubmit_contribution", {
         _contribution_id: args.id,
-        _amount: args.amount ?? null,
-        _notes: args.notes ?? null,
+        // paramètres optionnels : DEFAULT NULL côté SQL
+        _amount: args.amount ?? undefined,
+        _notes: args.notes ?? undefined,
       });
       if (error) throw error;
     },

@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:rls": "RUN_RLS_TESTS=1 vitest run src/test/security",
     "test:watch": "vitest"
   },
   "dependencies": {

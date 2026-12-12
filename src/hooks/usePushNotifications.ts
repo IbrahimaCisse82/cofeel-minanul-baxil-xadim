@@ -58,7 +58,7 @@ export function usePushNotifications() {
         endpoint: json.endpoint!,
         p256dh: json.keys!.p256dh,
         auth: json.keys!.auth,
-      } as any, { onConflict: "user_id,endpoint" });
+      }, { onConflict: "user_id,endpoint" });
 
       if (error) throw error;
       setIsSubscribed(true);
@@ -80,7 +80,7 @@ export function usePushNotifications() {
       if (sub) {
         await supabase.from("push_subscriptions")
           .delete()
-          .eq("endpoint", sub.endpoint as any);
+          .eq("endpoint", sub.endpoint);
         await sub.unsubscribe();
       }
       setIsSubscribed(false);

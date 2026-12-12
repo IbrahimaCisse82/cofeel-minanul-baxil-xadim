@@ -2,14 +2,14 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Sheet } from "@/components/ui-cofeel";
-import { fmt, type EventWithObjectives, type PersonalObjective } from "@/types/cofeel";
+import { fmt, type EventWithObjectives, type PersonalObjective, type NewPersonalObjective } from "@/types/cofeel";
 
 interface Props {
   userId: string;
   events: EventWithObjectives[];
   personalObjs: PersonalObjective[];
   onClose: () => void;
-  onCreate: (o: any) => void;
+  onCreate: (o: NewPersonalObjective) => void;
   onDelete: (id: string) => void;
 }
 

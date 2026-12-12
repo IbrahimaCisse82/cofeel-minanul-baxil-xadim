@@ -14,7 +14,6 @@ export function reportError(
   context: Record<string, unknown> = {},
 ): void {
   const err = error instanceof Error ? error : new Error(String(error));
-  // eslint-disable-next-line no-console
   console.error("[cofeel]", err.message, context, err.stack);
 
   if (!import.meta.env.PROD || !SUPABASE_URL || !ANON_KEY) return;

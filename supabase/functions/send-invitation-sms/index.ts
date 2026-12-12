@@ -98,7 +98,7 @@ Deno.serve(async (req) => {
     return new Response(JSON.stringify({ success: true }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("send-invitation-sms error:", err);
     return new Response(JSON.stringify({ error: "Erreur serveur" }), {
       status: 500,

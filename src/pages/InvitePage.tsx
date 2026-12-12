@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useTranslation } from "react-i18next";
+import type { InvitationPreview } from "@/types/cofeel";
 import "@/components/cofeel.css";
 
 const COUNTRIES = [
@@ -17,7 +18,7 @@ export default function InvitePage() {
   const navigate = useNavigate();
   const token = params.get("token") || "";
 
-  const [invitation, setInvitation] = useState<any>(null);
+  const [invitation, setInvitation] = useState<InvitationPreview | null>(null);
   const [loadingInv, setLoadingInv] = useState(true);
   const [invError, setInvError] = useState("");
 
@@ -48,7 +49,7 @@ export default function InvitePage() {
         }
         setLoadingInv(false);
       });
-  }, [token]);
+  }, [token, t]);
 
   const handleSubmit = async () => {
     setError("");
@@ -67,8 +68,8 @@ export default function InvitePage() {
       if (res.data?.error) throw new Error(res.data.error);
 
       setDone(true);
-    } catch (e: any) {
-      setError(e.message || t("invite.unknownError"));
+    } catch (e) {
+      setError((e instanceof Error && e.message) || t("invite.unknownError"));
     }
     setSubmitting(false);
   };

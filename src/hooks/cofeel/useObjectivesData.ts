@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { DEMO_PERSONAL_OBJECTIVES } from "@/data/demoData";
-import type { PersonalObjective } from "@/types/cofeel";
+import type { PersonalObjective, NewPersonalObjective } from "@/types/cofeel";
 
 export function usePersonalObjectives() {
   const { isDemo } = useAuth();
@@ -20,7 +20,7 @@ export function usePersonalObjectives() {
 export function useCreatePersonalObjective() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (obj: { user_id: string; event_id: string; title: string; target_amount: number; note?: string }) => {
+    mutationFn: async (obj: NewPersonalObjective) => {
       const { data, error } = await supabase.from("personal_objectives").insert(obj).select().single();
       if (error) throw error;
       return data;

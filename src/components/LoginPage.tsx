@@ -78,8 +78,8 @@ export default function LoginPage() {
       const { error } = await sendOtp(fp, password);
       if (error) { setError(error.message); }
       else { setOtpStep(true); startCooldown(); }
-    } catch (e: any) {
-      setError(e.message || t("login.unknownError"));
+    } catch (e) {
+      setError((e instanceof Error && e.message) || t("login.unknownError"));
     }
     setSubmitting(false);
   };
@@ -117,8 +117,8 @@ export default function LoginPage() {
     try {
       const { error } = await verifyOtp(fullPhone, code, password);
       if (error) { setError(error.message); }
-    } catch (e: any) {
-      setError(e.message || t("login.unknownError"));
+    } catch (e) {
+      setError((e instanceof Error && e.message) || t("login.unknownError"));
     }
     setSubmitting(false);
   };
@@ -265,7 +265,7 @@ export default function LoginPage() {
                   const { error } = await sendOtp(fullPhone, password);
                   if (error) setError(error.message);
                   else { setOtpDigits(["", "", "", "", "", ""]); startCooldown(); }
-                } catch (e: any) { setError(e.message); }
+                } catch (e) { setError((e instanceof Error && e.message) || t("login.unknownError")); }
                 setSubmitting(false);
               }}
             >

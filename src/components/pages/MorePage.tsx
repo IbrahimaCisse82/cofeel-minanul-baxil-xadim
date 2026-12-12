@@ -1,10 +1,11 @@
 import { useState, useCallback, useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Av, RoleBadge } from "@/components/ui-cofeel";
 import {
   isAdmin, relTime, ROLE_LABELS, ROLE_COLORS,
-  type ProfileWithRole, type Group, type AppRole,
+  type ProfileWithRole, type Group, type AppRole, type Invitation, type NewInvitation,
   type Notification as NotifType,
 } from "@/types/cofeel";
 
@@ -20,10 +21,10 @@ interface Props {
   notifications: NotifType[];
   profiles: ProfileWithRole[];
   groups: Group[];
-  invitations: any[];
+  invitations: Invitation[];
   onMarkRead: (ids: string[]) => void;
   onSignOut: () => void;
-  onCreateInvitation: (inv: any) => Promise<any> | void;
+  onCreateInvitation: (inv: NewInvitation) => Promise<Invitation>;
   onOpenMembers: () => void;
   onOpenGroups: () => void;
   onOpenAudit: () => void;
@@ -120,7 +121,7 @@ export default function MorePage({
 
   const myN = useMemo(() => [...notifications].sort((a, b) => b.created_at.localeCompare(a.created_at)), [notifications]);
   const unread = useMemo(() => myN.filter((n) => !n.read), [myN]);
-  const pendingInvites = useMemo(() => invitations.filter((i: any) => !i.used).length, [invitations]);
+  const pendingInvites = useMemo(() => invitations.filter((i) => !i.used).length, [invitations]);
 
   const admin = isAdmin(user.role);
   const leaderGroups = useMemo(() => groups.filter((g) => {
@@ -170,9 +171,12 @@ export default function MorePage({
         created_by: user.user_id, name: invName || undefined, phone: fullPhone,
       });
       if (result?.token) await sendSms(fullPhone, getInviteLink(result.token), invName);
-    } catch (e) { console.error("Invitation error:", e); }
+    } catch (e) {
+      console.error("Invitation error:", e);
+      toast.error((e instanceof Error && e.message) || t("more.inviteError"));
+    }
     resetForm();
-  }, [getFullPhone, onCreateInvitation, invRole, invGroupId, user.user_id, invName, getInviteLink, sendSms, resetForm]);
+  }, [getFullPhone, onCreateInvitation, invRole, invGroupId, user.user_id, invName, getInviteLink, sendSms, resetForm, t]);
 
   const handleCreateAndWhatsApp = useCallback(async () => {
     const fullPhone = getFullPhone();
@@ -184,9 +188,12 @@ export default function MorePage({
         created_by: user.user_id, name: invName || undefined, phone: fullPhone,
       });
       if (result?.token) openWhatsApp(fullPhone, getInviteLink(result.token), invName);
-    } catch (e) { console.error("Invitation error:", e); }
+    } catch (e) {
+      console.error("Invitation error:", e);
+      toast.error((e instanceof Error && e.message) || t("more.inviteError"));
+    }
     resetForm();
-  }, [getFullPhone, onCreateInvitation, invRole, invGroupId, user.user_id, invName, getInviteLink, openWhatsApp, resetForm]);
+  }, [getFullPhone, onCreateInvitation, invRole, invGroupId, user.user_id, invName, getInviteLink, openWhatsApp, resetForm, t]);
 
   const copyLink = useCallback((token: string) => {
     navigator.clipboard.writeText(getInviteLink(token));
@@ -335,7 +342,7 @@ export default function MorePage({
 
             {invitations.length > 0 && (
               <div>
-                {invitations.slice(0, 10).map((inv: any) => (
+                {invitations.slice(0, 10).map((inv) => (
                   <div key={inv.id} className="card cp2" style={{ marginBottom: 6, padding: "10px 12px" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                       <div style={{ flex: 1, minWidth: 0 }}>

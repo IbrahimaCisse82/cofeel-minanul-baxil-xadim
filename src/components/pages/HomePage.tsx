@@ -5,7 +5,7 @@ import { ContributionEvolutionChart, PaymentMethodChart, GoalsProgressChart } fr
 import {
   fmt, pct,
   ROLE_COLORS, METHOD_LABELS,
-  type ProfileWithRole, type EventWithObjectives, type Contribution, type PersonalObjective,
+  type ProfileWithRole, type EventWithObjectives, type Contribution, type PersonalObjective, type SheetState,
 } from "@/types/cofeel";
 import { hasPermission } from "@/types/permissions";
 
@@ -14,7 +14,7 @@ interface Props {
   events: EventWithObjectives[];
   contributions: Contribution[];
   personalObjs: PersonalObjective[];
-  setSheet: (s: any) => void;
+  setSheet: (s: SheetState) => void;
 }
 
 export default function HomePage({ user, events, contributions, personalObjs, setSheet }: Props) {

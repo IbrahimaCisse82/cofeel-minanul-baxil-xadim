@@ -9,6 +9,7 @@ import {
   fmt, pct, today, isAdmin,
   ROLE_LABELS, ROLE_COLORS,
   type ProfileWithRole, type EventWithObjectives, type Contribution,
+  type NewEvent, type SheetState,
 } from "@/types/cofeel";
 
 interface Props {
@@ -16,15 +17,16 @@ interface Props {
   events: EventWithObjectives[];
   contributions: Contribution[];
   profiles: ProfileWithRole[];
-  setSheet: (s: any) => void;
+  setSheet: (s: SheetState) => void;
   onStatusChange: (id: string, status: "active" | "closed") => void;
   onForceClose: (eventId: string) => void;
 }
 
-function CreateEventForm({ profiles, onSubmit }: { profiles: ProfileWithRole[]; onSubmit: (data: any) => void }) {
+function CreateEventForm({ profiles, onSubmit }: { profiles: ProfileWithRole[]; onSubmit: (data: NewEvent) => void }) {
   const { t } = useTranslation();
   const [f, setF] = useState({ title: "", description: "", startDate: today(), endDate: "", managerId: "", collectorId: "", supervisorId: "" });
-  const s = (k: string, v: string) => setF((prev) => ({ ...prev, [k]: v }));
+  type FormKey = keyof typeof f;
+  const s = (k: FormKey, v: string) => setF((prev) => ({ ...prev, [k]: v }));
 
   const handleSubmit = () => {
     if (!f.title || !f.endDate || !f.managerId || !f.collectorId || !f.supervisorId) {
@@ -46,9 +48,9 @@ function CreateEventForm({ profiles, onSubmit }: { profiles: ProfileWithRole[]; 
         <div className="fg"><label className="fl">{t("events.start")}</label><input type="date" className="fi" value={f.startDate} onChange={(e) => s("startDate", e.target.value)} /></div>
         <div className="fg"><label className="fl">{t("events.end")}</label><input type="date" className="fi" value={f.endDate} onChange={(e) => s("endDate", e.target.value)} /></div>
       </div>
-      {[["managerId", t("events.manager")], ["collectorId", t("events.collector")], ["supervisorId", t("events.supervisor")]].map(([k, lbl]) => (
+      {([["managerId", t("events.manager")], ["collectorId", t("events.collector")], ["supervisorId", t("events.supervisor")]] as [FormKey, string][]).map(([k, lbl]) => (
         <div key={k} className="fg"><label className="fl">{lbl} *</label>
-          <select className="fi" value={(f as any)[k]} onChange={(e) => s(k, e.target.value)}>
+          <select className="fi" value={f[k]} onChange={(e) => s(k, e.target.value)}>
             <option value="">{t("events.choose")}</option>
             {profiles.map((u) => <option key={u.id} value={u.id}>{u.name} · {ROLE_LABELS[u.role]}</option>)}
           </select>

@@ -7,7 +7,7 @@ import { canSuperviseEnhanced } from "@/types/permissions";
 import {
   fmt, isAdmin, canCollect,
   ROLE_COLORS, METHOD_LABELS,
-  type ProfileWithRole, type EventWithObjectives, type Contribution,
+  type ProfileWithRole, type EventWithObjectives, type Contribution, type ResubmitUpdates,
 } from "@/types/cofeel";
 
 interface Props {
@@ -17,7 +17,7 @@ interface Props {
   profiles: ProfileWithRole[];
   onValidate: (id: string, type: "collector" | "supervisor") => void;
   onReject: (id: string, reason?: string) => void;
-  onResubmit: (id: string, updates: any) => void;
+  onResubmit: (id: string, updates: ResubmitUpdates) => void;
 }
 
 export default function ValidatePage({ user, contributions, events, profiles, onValidate, onReject, onResubmit }: Props) {
@@ -25,7 +25,7 @@ export default function ValidatePage({ user, contributions, events, profiles, on
   const admin = isAdmin(user.role);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editData, setEditData] = useState<any>({});
+  const [editData, setEditData] = useState<ResubmitUpdates>({});
 
   const pending = useMemo(() => {
     return contributions.filter((c) => {

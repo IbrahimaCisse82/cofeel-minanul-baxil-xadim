@@ -61,7 +61,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const stored = sessionStorage.getItem(DEMO_STORAGE_KEY) as AppRole | null;
       if (stored) enterDemo(stored);
     } catch { /* storage unavailable */ }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
 

@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { DEMO_EVENTS } from "@/data/demoData";
-import type { EventRow, EventWithObjectives } from "@/types/cofeel";
+import type { EventRow, EventWithObjectives, NewEvent, ObjectiveDraft } from "@/types/cofeel";
 
 export function useEvents() {
   const { isDemo } = useAuth();
@@ -23,10 +23,7 @@ export function useEvents() {
 export function useCreateEvent() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (event: {
-      title: string; description?: string; start_date: string; end_date: string;
-      manager_id?: string; collector_id?: string; supervisor_id?: string; created_by?: string;
-    }) => {
+    mutationFn: async (event: NewEvent) => {
       const { data, error } = await supabase.from("events").insert(event).select().single();
       if (error) throw error;
       return data;
@@ -49,7 +46,7 @@ export function useUpdateEvent() {
 export function useSaveObjectives() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ eventId, objectives }: { eventId: string; objectives: { id?: string; title: string; target_amount: number; collected?: number }[] }) => {
+    mutationFn: async ({ eventId, objectives }: { eventId: string; objectives: ObjectiveDraft[] }) => {
       await supabase.from("event_objectives").delete().eq("event_id", eventId);
       if (objectives.length > 0) {
         const { error } = await supabase.from("event_objectives").insert(
@@ -78,7 +75,7 @@ export function useForceCloseEvent() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (eventId: string) => {
-      const { data, error } = await (supabase.rpc as any)("force_close_event", { _event_id: eventId });
+      const { data, error } = await supabase.rpc("force_close_event", { _event_id: eventId });
       if (error) throw error;
       return data as number;
     },
