@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:rls": "RUN_RLS_TESTS=1 vitest run src/test/security",
+    "test:db": "scripts/test-db-security.sh",
     "test:watch": "vitest"
   },
   "dependencies": {
