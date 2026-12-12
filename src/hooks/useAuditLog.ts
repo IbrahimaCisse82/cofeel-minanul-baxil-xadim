@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useCallback } from "react";
+import type { Json } from "@/integrations/supabase/types";
 
 export type AuditAction =
   | "contribution.validate_collector"
@@ -16,7 +17,8 @@ export type AuditAction =
   | "member.deactivate"
   | "member.activate"
   | "member.role_change"
-  | "invitation.create";
+  | "invitation.create"
+  | "settings.exchange_rate";
 
 interface AuditEntry {
   action: AuditAction;
@@ -35,7 +37,7 @@ export function useAuditLog() {
         action: entry.action,
         entity_type: entry.entity_type,
         entity_id: entry.entity_id ?? null,
-        metadata: (entry.metadata ?? {}) as any,
+        metadata: (entry.metadata ?? {}) as Json,
       }]);
       if (error) console.error("Audit log error:", error);
     },

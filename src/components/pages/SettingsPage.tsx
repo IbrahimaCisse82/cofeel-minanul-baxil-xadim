@@ -1,9 +1,9 @@
 import { toast } from "sonner";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useAuditLog } from "@/hooks/useAuditLog";
+import { useExchangeRate, useUpdateExchangeRate, DEFAULT_EUR_FCFA_RATE } from "@/hooks/cofeel/useExchangeRateData";
 import { hasPermission } from "@/types/permissions";
 import { PERMISSIONS_MATRIX, PERMISSION_LABELS } from "@/types/permissions";
 import { ROLE_LABELS, type AppRole, type ProfileWithRole } from "@/types/cofeel";
@@ -19,48 +19,36 @@ interface Props {
 export default function SettingsPage({ user, onBack }: Props) {
   const { isDemo } = useAuth();
   const { t, i18n } = useTranslation();
-  const qc = useQueryClient();
   const canManageRate = hasPermission(user.role, "manageExchangeRate");
   const [showPermissions, setShowPermissions] = useState(false);
   const push = usePushNotifications();
 
-  const { data: rateData } = useQuery({
-    queryKey: ["exchange_rate"],
-    queryFn: async () => {
-      if (isDemo) return { rate: 655.957 };
-      const { data, error } = await supabase
-        .from("exchange_rate_settings")
-        .select("*")
-        .eq("currency_pair", "EUR/FCFA")
-        .single();
-      if (error) return { rate: 655.957 };
-      return data;
-    },
-  });
-
+  const auditLog = useAuditLog();
+  const { data: rateData } = useExchangeRate();
+  const currentRate = rateData?.rate ?? DEFAULT_EUR_FCFA_RATE;
   const [rate, setRate] = useState("");
   const [saved, setSaved] = useState(false);
+  const updateRate = useUpdateExchangeRate();
 
-  const updateRate = useMutation({
-    mutationFn: async (newRate: number) => {
-      const { error } = await supabase
-        .from("exchange_rate_settings")
-        .update({ rate: newRate, updated_by: user.user_id })
-        .eq("currency_pair", "EUR/FCFA");
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["exchange_rate"] });
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
-    },
-  });
+  // Garde-fou : un écart de plus de 10 % par rapport à la parité fixe est probablement une faute de frappe
+  const parsedRate = parseFloat(rate);
+  const rateFarFromParity = parsedRate > 0 && Math.abs(parsedRate - DEFAULT_EUR_FCFA_RATE) / DEFAULT_EUR_FCFA_RATE > 0.1;
 
   const handleSaveRate = () => {
     if (isDemo) { toast.error(t("settings.demoDisabled")); return; }
     const n = parseFloat(rate);
-    if (!n || n <= 0) { toast.error(t("settings.rateInvalid")); return; }
-    updateRate.mutate(n);
+    if (!n || n <= 0 || !Number.isFinite(n)) { toast.error(t("settings.rateInvalid")); return; }
+    const previous = currentRate;
+    updateRate.mutate({ rate: n, userId: user.user_id }, {
+      onSuccess: (newRate) => {
+        auditLog({ action: "settings.exchange_rate", entity_type: "exchange_rate_settings", metadata: { previous, rate: newRate } });
+        toast.success(t("settings.rateSavedToast", { rate: newRate }));
+        setRate("");
+        setSaved(true);
+        setTimeout(() => setSaved(false), 2000);
+      },
+      onError: (err) => toast.error((err as Error)?.message || t("common.error", "Une erreur est survenue")),
+    });
   };
 
   const roles = Object.keys(ROLE_LABELS) as AppRole[];
@@ -117,7 +105,12 @@ export default function SettingsPage({ user, onBack }: Props) {
           <div className="card cp2" style={{ marginBottom: 14, padding: 12 }}>
             <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>{t("settings.rateTitle")}</div>
             <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 8 }}>
-              {t("settings.rateCurrent")} <strong style={{ color: "var(--goldL)" }}>{rateData?.rate ?? 655.957}</strong> {t("settings.ratePerEur")}
+              {t("settings.rateCurrent")} <strong style={{ color: "var(--goldL)" }}>{currentRate}</strong> {t("settings.ratePerEur")}
+              {rateData?.updated_at && (
+                <div style={{ fontSize: 10, marginTop: 2 }}>
+                  {t("settings.rateUpdatedAt", { date: new Date(rateData.updated_at).toLocaleString(i18n.language) })}
+                </div>
+              )}
             </div>
             <div className="fg">
               <label className="fl">{t("settings.rateNew")}</label>
@@ -125,13 +118,19 @@ export default function SettingsPage({ user, onBack }: Props) {
                 className="fi"
                 type="number"
                 step="0.001"
-                placeholder={String(rateData?.rate ?? 655.957)}
+                placeholder={String(currentRate)}
+                min="0"
                 value={rate}
                 onChange={(e) => setRate(e.target.value)}
               />
+              {rateFarFromParity && (
+                <div className="al al-w" style={{ marginTop: 6, fontSize: 11 }}>
+                  {t("settings.rateFarWarning", { ref: DEFAULT_EUR_FCFA_RATE })}
+                </div>
+              )}
             </div>
             <button className="btn bg" onClick={handleSaveRate} disabled={!rate || updateRate.isPending}>
-              {saved ? t("settings.rateSaved") : t("settings.rateSave")}
+              {updateRate.isPending ? t("common.loading", "…") : saved ? t("settings.rateSaved") : t("settings.rateSave")}
             </button>
           </div>
         )}

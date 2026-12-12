@@ -9,3 +9,4 @@ export * from "./cofeel/useContributionsData";
 export * from "./cofeel/useObjectivesData";
 export * from "./cofeel/useNotificationsData";
 export * from "./cofeel/useInvitationsData";
+export * from "./cofeel/useExchangeRateData";

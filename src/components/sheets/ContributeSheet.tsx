@@ -3,13 +3,11 @@ import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Sheet } from "@/components/ui-cofeel";
 import DuplicateConfirmModal from "@/components/modals/DuplicateConfirmModal";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
+import { useExchangeRate, eurToFcfa, DEFAULT_EUR_FCFA_RATE } from "@/hooks/cofeel/useExchangeRateData";
 import {
   fmt, today, nowT, METHOD_LABELS, METHODS,
   type EventWithObjectives, type PersonalObjective, type PaymentMethod,
-  type Contribution,
+  type Contribution, type NewContribution,
 } from "@/types/cofeel";
 
 interface Props {
@@ -18,28 +16,13 @@ interface Props {
   personalObjs: PersonalObjective[];
   contributions: Contribution[];
   onClose: () => void;
-  onSubmit: (data: any) => void;
+  onSubmit: (data: NewContribution) => void;
 }
 
 export function ContributeSheet({ event: ev, userId, personalObjs, contributions, onClose, onSubmit }: Props) {
   const { t } = useTranslation();
-  const { isDemo } = useAuth();
-
-  // Load exchange rate
-  const { data: rateData } = useQuery({
-    queryKey: ["exchange_rate"],
-    queryFn: async () => {
-      if (isDemo) return { rate: 655.957 };
-      const { data } = await supabase
-        .from("exchange_rate_settings")
-        .select("*")
-        .eq("currency_pair", "EUR/FCFA")
-        .single();
-      return data || { rate: 655.957 };
-    },
-  });
-
-  const rate = (rateData as any)?.rate ?? 655.957;
+  const { data: rateData } = useExchangeRate();
+  const rate = rateData?.rate ?? DEFAULT_EUR_FCFA_RATE;
 
   const [f, setF] = useState({
     objectiveId: ev.event_objectives?.[0]?.id || "",
@@ -54,13 +37,13 @@ export function ContributeSheet({ event: ev, userId, personalObjs, contributions
   });
   const [showDuplicateModal, setShowDuplicateModal] = useState<number | null>(null);
 
-  const s = (k: string, v: any) => setF((prev) => ({ ...prev, [k]: v }));
+  const s = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((prev) => ({ ...prev, [k]: v }));
   const myPO = personalObjs.filter((p) => p.user_id === userId && p.event_id === ev.id);
 
   const fcfaAmount = useMemo(() => {
     const amt = Number(f.amount);
     if (!amt) return 0;
-    return f.currency === "EUR" ? Math.round(amt * rate) : amt;
+    return f.currency === "EUR" ? eurToFcfa(amt, rate) : amt;
   }, [f.amount, f.currency, rate]);
 
   const checkDuplicateAndSubmit = () => {
@@ -97,6 +80,7 @@ export function ContributeSheet({ event: ev, userId, personalObjs, contributions
       notes: f.notes || undefined,
       screenshot_name: f.screenshotName || undefined,
       currency: f.currency,
+      // Montant saisi en euros : conservé tel quel par le trigger calc_contribution_eur_amount
       eur_amount: f.currency === "EUR" ? Number(f.amount) : undefined,
     });
     setShowDuplicateModal(null);

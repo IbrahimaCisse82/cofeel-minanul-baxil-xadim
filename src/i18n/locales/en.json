@@ -132,7 +132,10 @@
     "pushEnabled": "Push notifications enabled",
     "pushRefused": "Activation refused by the browser",
     "pushUnsupported": "Push notifications are not supported in this browser.",
-    "header": "⚙️ Settings"
+    "header": "⚙️ Settings",
+    "rateUpdatedAt": "Last updated: {{date}}",
+    "rateSavedToast": "Rate updated: {{rate}} FCFA per 1 EUR",
+    "rateFarWarning": "⚠️ This rate differs by more than 10% from the fixed peg ({{ref}}). Check the value before saving."
   },
   "audit": {
     "title": "Audit Log",
@@ -239,7 +242,8 @@
     "preferences": "Preferences",
     "settingsTile": "Settings",
     "settingsHint": "Language, rate, notifications, permissions",
-    "signOut": "🚪 Sign Out"
+    "signOut": "🚪 Sign Out",
+    "inviteError": "Could not create the invitation"
   },
   "reports": {
     "title": "📊 Reports & Statistics",
