@@ -21,6 +21,7 @@ export type Database = {
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           key: string
@@ -45,6 +46,7 @@ export type Database = {
           metadata: Json | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -88,6 +90,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           collector_ok?: boolean
@@ -186,6 +189,7 @@ export type Database = {
           validated_at: string
           validated_by: string
         }
+        ComputedFields: never
         Insert: {
           date: string
           event_id: string
@@ -229,6 +233,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           collected?: number
           created_at?: string
@@ -280,6 +285,7 @@ export type Database = {
           total_collected: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           collector_id?: string | null
           created_at?: string
@@ -343,6 +349,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           currency_pair?: string
@@ -371,6 +378,7 @@ export type Database = {
           type: Database["public"]["Enums"]["group_type"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -416,6 +424,7 @@ export type Database = {
           sms_count: number
           last_sms_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -515,6 +524,7 @@ export type Database = {
           target_user_id: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -546,6 +556,7 @@ export type Database = {
           phone: string
           used: boolean
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           blocked_until?: string | null
@@ -579,6 +590,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_id: string
@@ -630,6 +642,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           avatar?: string | null
@@ -682,6 +695,7 @@ export type Database = {
           p256dh: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -706,6 +720,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]

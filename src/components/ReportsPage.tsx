@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
+import { serializeCsv } from "@/lib/csv";
 import {
   fmt, pct, ROLE_LABELS, ROLE_COLORS, METHOD_LABELS,
   type ProfileWithRole, type EventWithObjectives, type Contribution,
@@ -77,7 +78,7 @@ export default function ReportsPage({ profiles, events, contributions }: Props) 
       const status = c.supervisor_ok ? "Validé" : c.status === "rejected" ? "Rejeté" : "En attente";
       return [c.date, c.time, p?.name || "—", ev?.title || "—", c.amount, METHOD_LABELS[c.method], status];
     });
-    const csv = [headers, ...rows].map((r) => r.join(";")).join("\n");
+    const csv = serializeCsv([headers, ...rows]);
     const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

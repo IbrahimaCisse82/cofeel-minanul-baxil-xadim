@@ -8,6 +8,13 @@
       "when": 1791252799927,
       "tag": "0000_sprint1_resubmit_force_close",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797454063467,
+      "tag": "0001_scope_event_and_group_visibility",
+      "breakpoints": true
     }
   ]
 }
